@@ -1,0 +1,624 @@
+<title>PEO–LiTFSI Mastery Exam</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap">
+<style>
+/* Layout: a single study column — header, topic mastery strip, one question card at a time, progress footer.
+   Colour code follows the deck: teal = PEO, violet = Li⁺, amber = TFSI⁻. */
+:root {
+  --bg: #F3F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #E9EEF1;
+  --ink: #14213D;
+  --text: #1F2937;
+  --muted: #5B6472;
+  --line: #CDD5DC;
+  --teal: #1F7A7A;
+  --teal-soft: #D3EBE8;
+  --li: #7B3FA0;
+  --li-soft: #EADCF3;
+  --amber: #B8741B;
+  --amber-soft: #FBE9CF;
+  --good: #2E7D4F;
+  --good-soft: #DCEFE3;
+  --bad: #C0392B;
+  --bad-soft: #F8DEDA;
+  --focus: #7B3FA0;
+  --font-display: "Literata", Cambria, Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1624; --surface: #182233; --surface-2: #213049; --ink: #EEF2F7; --text: #DCE3EC; --muted: #9AA8BA; --line: #33445E;
+    --teal: #4FB3AE; --teal-soft: #173B3E; --li: #C08BE0; --li-soft: #36264A; --amber: #E9A64B; --amber-soft: #3F3020;
+    --good: #5CC489; --good-soft: #173826; --bad: #F07A6C; --bad-soft: #3F2220; --focus: #C08BE0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1624; --surface: #182233; --surface-2: #213049; --ink: #EEF2F7; --text: #DCE3EC; --muted: #9AA8BA; --line: #33445E;
+  --teal: #4FB3AE; --teal-soft: #173B3E; --li: #C08BE0; --li-soft: #36264A; --amber: #E9A64B; --amber-soft: #3F3020;
+  --good: #5CC489; --good-soft: #173826; --bad: #F07A6C; --bad-soft: #3F2220; --focus: #C08BE0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; color: var(--ink); margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.formula { font-family: var(--font-mono); color: var(--li); }
+
+.modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.mode {
+  font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--text); cursor: pointer;
+}
+.mode[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mode:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.topic {
+  text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px;
+  cursor: pointer; display: grid; gap: 6px; color: var(--text); font: inherit;
+}
+.topic[aria-pressed="true"] { border-color: var(--teal); box-shadow: inset 0 0 0 1.5px var(--teal); }
+.topic .name { font-weight: 600; font-size: 14px; }
+.topic .meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--teal); border-radius: 3px; transition: width .3s ease; }
+.topics[hidden] { display: none; }
+
+.status { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status b { color: var(--ink); font-weight: 600; }
+.track { flex: 1 1 200px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; min-width: 120px; }
+.track > i { display: block; height: 100%; background: var(--li); width: 0; transition: width .3s ease; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 4vw, 30px); display: grid; gap: 18px; min-width: 0; }
+.qhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-family: var(--font-mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.chip.kind { background: var(--li-soft); color: var(--li); }
+.chip.slide { background: var(--teal-soft); color: var(--teal); }
+.stem { font-family: var(--font-display); font-weight: 600; font-size: clamp(19px, 3vw, 23px); line-height: 1.35; color: var(--ink); margin: 0; text-wrap: pretty; }
+.hint { color: var(--muted); font-size: 14px; margin: -8px 0 0; }
+
+.opts { display: grid; gap: 10px; }
+.opt {
+  display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; text-align: left; width: 100%;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--text); border-radius: 12px; padding: 12px 14px;
+  cursor: pointer; font: inherit; line-height: 1.45;
+}
+.opt:hover:not([disabled]) { border-color: var(--teal); }
+.opt .key { font-family: var(--font-mono); font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.opt[aria-pressed="true"] { border-color: var(--li); background: var(--li-soft); }
+.opt[aria-pressed="true"] .key { background: var(--li); color: var(--surface); }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.right .key { background: var(--good); color: var(--surface); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .key { background: var(--bad); color: var(--surface); }
+.opt[disabled] { cursor: default; }
+
+.numrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.numrow input {
+  font: 600 18px var(--font-mono); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); width: min(240px, 100%);
+}
+.numrow input.right { border-color: var(--good); background: var(--good-soft); }
+.numrow input.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.unit { font-family: var(--font-mono); color: var(--muted); }
+
+.order { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.order li {
+  display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; border: 1.5px solid var(--line);
+  border-radius: 12px; padding: 8px 10px 8px 12px; background: var(--surface);
+}
+.order li .n { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.order li.right { border-color: var(--good); background: var(--good-soft); }
+.order li.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.mv { display: flex; gap: 4px; }
+.mv button {
+  width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink);
+  font: 600 15px var(--font-mono); cursor: pointer;
+}
+.mv button[disabled] { opacity: .35; cursor: default; }
+
+.feedback { border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.feedback.good { background: var(--good-soft); }
+.feedback.bad { background: var(--bad-soft); }
+.feedback .verdict { font-weight: 600; color: var(--ink); }
+.feedback.good .verdict { color: var(--good); }
+.feedback.bad .verdict { color: var(--bad); }
+.feedback p { margin: 0; max-width: 68ch; }
+.feedback .ans { font-family: var(--font-mono); font-size: 14px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.actions .grp { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font: 600 15px var(--font-body); padding: 11px 18px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.btn.primary { background: var(--teal); border-color: var(--teal); color: var(--surface); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.kbd { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+.results { display: grid; gap: 18px; }
+.score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.score .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 9vw, 64px); color: var(--ink); line-height: 1; font-variant-numeric: tabular-nums; }
+.score .of { font-family: var(--font-mono); color: var(--muted); }
+.breakdown { display: grid; gap: 10px; }
+.brow { display: grid; grid-template-columns: minmax(140px, 220px) 1fr 64px; gap: 12px; align-items: center; font-size: 14px; }
+.brow .v { font-family: var(--font-mono); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.missed { display: grid; gap: 12px; }
+.missed .item { border-left: 0; background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.missed .item .q { font-weight: 600; color: var(--ink); }
+.missed .item .a { font-family: var(--font-mono); font-size: 13px; color: var(--good); }
+.missed .item p { margin: 0; font-size: 14px; color: var(--muted); }
+.empty { text-align: left; display: grid; gap: 10px; }
+.empty h2 { font-family: var(--font-display); margin: 0; color: var(--ink); font-size: 22px; }
+.empty p { margin: 0; color: var(--muted); }
+
+footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
+.reset { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.link { background: none; border: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+.link.danger { color: var(--bad); }
+
+@media (max-width: 520px) {
+  .brow { grid-template-columns: 1fr 52px; }
+  .brow .bar { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Study companion · LiTFSI in PEO deck (43 slides)</div>
+    <h1>PEO–LiTFSI Mastery Exam</h1>
+    <p class="lede">56 questions across the whole deck: dissolution, phase behaviour, Li⁺ transport, the gap to liquids, other host polymers, casting, and EIS. Calculations use the deck's numbers, e.g. <span class="formula">σ = L / (R<sub>b</sub>·A)</span>. Each answer points back to its slide.</p>
+    <div class="modes" role="group" aria-label="Exam mode">
+      <button class="mode" id="mode-practice" data-mode="practice" aria-pressed="true">Practice by topic</button>
+      <button class="mode" id="mode-mock" data-mode="mock" aria-pressed="false">Mock exam · 20 questions</button>
+      <button class="mode" id="mode-review" data-mode="review" aria-pressed="false">Review mistakes</button>
+    </div>
+  </header>
+
+  <section class="topics" id="topics" aria-label="Topics and your mastery"></section>
+
+  <div class="status" id="status"></div>
+
+  <main class="card" id="card" aria-live="polite"></main>
+
+  <footer>
+    <span>Progress is saved in this browser only. Keys: <span class="kbd">1–5</span> choose · <span class="kbd">Enter</span> check / next</span>
+    <span class="reset" id="reset"><button class="link" id="reset-start">Reset my progress</button></span>
+  </footer>
+</div>
+
+<script>
+const TOPICS = [
+  ["comp", "Components & history"],
+  ["diss", "Dissolution & structure"],
+  ["phase", "Phase, DSC & solubility"],
+  ["trans", "Li⁺ transport"],
+  ["gap", "Limits & closing the gap"],
+  ["beyond", "Beyond PEO"],
+  ["cast", "Casting & mould care"],
+  ["meas", "Measuring films"],
+];
+const TNAME = Object.fromEntries(TOPICS);
+
+// type: single | multi | num | order
+const Q = [
+  // ---------- Components ----------
+  { id: "c1", t: "comp", s: 3, type: "single", q: "Which feature of PEO lets it dissolve lithium salts?",
+    o: ["Ether-oxygen lone pairs that coordinate Li⁺", "Acidic protons that exchange with Li⁺", "Aromatic rings that stack with the anion", "Ionic end groups that bind TFSI⁻"], a: 0,
+    e: "The –CH₂–CH₂–O– repeat unit puts a Lewis-basic ether oxygen every third backbone atom; several of them chelate Li⁺, much like a crown ether." },
+  { id: "c2", t: "comp", s: 3, type: "single", q: "For pure high-molecular-weight PEO, which pair of transitions is right?",
+    o: ["Tg ≈ −60 °C, Tm ≈ 65 °C", "Tg ≈ 65 °C, Tm ≈ 160 °C", "Tg ≈ −15 °C, Tm ≈ 120 °C", "Tg ≈ −84 °C, no melting"], a: 0,
+    e: "PEO has a very low Tg (flexible chain) but is semicrystalline and melts near 65 °C. −15 °C is PTMC and −84 °C is MEEP." },
+  { id: "c3", t: "comp", s: 6, type: "multi", q: "Which of these are reasons TFSI⁻ suits PEO? Select all that apply.",
+    o: ["Its −1 charge is delocalised over N, S and O", "Two near-degenerate conformers (C₂ / C₁) disorder packing", "It plasticises PEO and widens the amorphous range", "It protects Al current collectors at high voltage"], a: [0, 1, 2],
+    e: "Delocalisation weakens ion pairing, conformational flexibility frustrates crystallisation, and LiTFSI lowers Tg compared with LiCF₃SO₃ or LiClO₄. The last option is the opposite: TFSI⁻ corrodes Al at high potentials (Krause 1997)." },
+  { id: "c4", t: "comp", s: 4, type: "single", q: "What did Berthier et al. (1983) show?",
+    o: ["Ion conduction happens mainly in the amorphous phase", "Crystalline PEO conducts better than the melt", "LiTFSI forms a 2:1 complex with PEO", "The Li⁺ transference number can be negative"], a: 0,
+    e: "NMR and conductivity showed that ions move in the amorphous regions, which is why suppressing crystallinity matters so much." },
+
+  // ---------- Dissolution & structure ----------
+  { id: "d1", t: "diss", s: 5, type: "single", q: "In ΔG = ΔH − TΔS for dissolving LiTFSI in PEO, which term drives dissolution?",
+    o: ["ΔH < 0: Li⁺–O(ether) bonds outweigh the small lattice cost", "ΔS ≫ 0: the salt disorders the polymer", "ΔH > 0, but TΔS wins at room temperature", "Both terms are close to zero"], a: 0,
+    e: "Dissolution is enthalpy-driven. Several Li⁺–O bonds per Li⁺ release more energy than the low lattice energy of LiTFSI costs; entropy actually works against it." },
+  { id: "d2", t: "diss", s: 5, type: "single", q: "Why can some salts precipitate out of PEO when it is heated?",
+    o: ["Dissolution has a negative entropy, so −TΔS grows with temperature", "PEO decomposes at 80 °C", "Lattice energy increases with temperature", "Li⁺ evaporates from the film"], a: 0,
+    e: "Chains lose conformational freedom when they wrap Li⁺ (ΔS < 0). As T rises, −TΔS becomes more positive and can tip ΔG above zero." },
+  { id: "d3", t: "diss", s: 7, type: "single", q: "Neutron diffraction on P(EO)₇.₅LiTFSI found that each Li⁺ is typically bound to…",
+    o: ["about 5 ether oxygens from two PEO strands", "2 ether oxygens from one strand", "8 oxygens, all from TFSI⁻", "4 fluorine atoms from CF₃ groups"], a: 0,
+    e: "Mao et al. (PRL 2000): on average five ether oxygens belonging to pairs of PEO coils, so Li⁺ also links chains together." },
+  { id: "d4", t: "diss", s: 8, type: "single", q: "In crystalline P(EO)₆:LiX, where do Li⁺ and the anions sit?",
+    o: ["Li⁺ in tunnels formed by two non-helical chains; anions outside", "Li⁺ inside a single helix, anions bonded directly to Li⁺", "Li⁺ and anions alternate along one straight chain", "Li⁺ between layers of anions, PEO outside"], a: 0,
+    e: "MacGlashan, Andreev & Bruce (1999). The single-helix arrangement with anions coordinating Li⁺ is the 3:1 complex, P(EO)₃:LiX." },
+  { id: "d5", t: "diss", s: 12, type: "single", q: "Why does Tg rise when LiTFSI is added to PEO?",
+    o: ["Li⁺ binds O from one or two chains and acts as a transient crosslink", "TFSI⁻ crystallises between chains", "The salt cuts PEO into shorter chains", "LiTFSI absorbs water, which stiffens PEO"], a: 0,
+    e: "Each Li⁺ ties up several EO units, often on two chains, slowing segmental relaxation (Mao et al., Nature 2000)." },
+
+  // ---------- Phase, DSC & solubility ----------
+  { id: "p1", t: "phase", s: 9, type: "multi", q: "Which EO:Li ratios correspond to reported stoichiometric crystalline complexes in PEO–LiTFSI?",
+    o: ["6:1", "3:1", "2:1", "12:1", "20:1"], a: [0, 1, 2],
+    e: "Marzantowicz et al. (2006) report 6:1, 3:1 and 2:1 compounds. 12:1 and 20:1 are just common electrolyte compositions." },
+  { id: "p2", t: "phase", s: 9, type: "single", q: "What is the ‘crystallinity gap’ in PEO–LiTFSI?",
+    o: ["EO:Li ≈ 6–12, where crystallisation is so slow that films are often amorphous at RT", "The temperature window between Tg and Tm", "Compositions where LiTFSI no longer dissolves", "The gap in conductivity between 25 °C and 70 °C"], a: 0,
+    e: "TFSI⁻ hinders nucleation, so salt-rich compositions stay amorphous for a long time (Lascaud 1994; Edman, Ferry & Doeff 2000)." },
+  { id: "p3", t: "phase", s: 10, type: "single", q: "A film with EO:Li = 8 is melted and cooled. What does its second DSC heating usually show?",
+    o: ["A Tg step but no PEO melting peak", "A large PEO melting peak at 65 °C", "Only complex melting near 140 °C", "No Tg at all"], a: 0,
+    e: "After heating, salt-rich films are amorphous because recrystallisation is so slow." },
+  { id: "p4", t: "phase", s: 10, type: "single", q: "The same EO:Li = 8 film, aged for weeks at RT, shows a small melting peak on the first heating but none on the second. Why?",
+    o: ["Recrystallisation is slow: ageing grows some crystals, heating erases them", "The DSC baseline drifted", "The salt evaporated during the first heating", "The first heating crosslinked the film"], a: 0,
+    e: "Thermal history matters. Always report first and second heating separately." },
+  { id: "p5", t: "phase", s: 10, type: "num", q: "An EO:Li = 20 film (w_PEO = 0.754) gives ΔHm = 60 J g⁻¹ of sample on first heating. Take ΔH°m = 196 J g⁻¹. What is the PEO crystallinity Xc?",
+    unit: "%", ans: 40.6, tol: 1.5, fmt: "40.6 %",
+    e: "Xc = ΔHm / (w_PEO · ΔH°m) = 60 / (0.754 × 196) = 0.406 → 40.6 %. Normalise to the PEO mass only, not the whole sample." },
+  { id: "p6", t: "phase", s: 11, type: "num", q: "At the solubility limit r = Li/EO = 0.50, what weight percent of the electrolyte is LiTFSI? (M(LiTFSI) = 287.1, M(EO) = 44.05 g mol⁻¹)",
+    unit: "wt%", ans: 76.5, tol: 1.0, fmt: "76.5 wt%",
+    e: "w = 0.5 × 287.1 / (44.05 + 0.5 × 287.1) = 143.6 / 187.6 = 0.765. That is about 3.3 g LiTFSI per gram of PEO." },
+  { id: "p7", t: "phase", s: 11, type: "single", q: "Grundy et al. (2022) studied PEO/LiTFSI near the solubility limit. Above r ≈ 0.28 they found…",
+    o: ["an amorphous phase at r ≈ 0.28 coexisting with a crystalline phase at r = 0.50", "a single amorphous phase up to r = 1", "pure crystalline PEO plus liquid salt", "that LiTFSI melts into the polymer"], a: 0,
+    e: "So r = 0.28 (EO:Li ≈ 3.6) is the end of the homogeneous amorphous phase and r = 0.50 (EO:Li = 2) is the solubility limit." },
+  { id: "p8", t: "phase", s: 11, type: "num", q: "Convert EO:Li = 8 into r = Li/EO.",
+    unit: "", ans: 0.125, tol: 0.002, fmt: "0.125",
+    e: "r = 1 / 8 = 0.125. Practical electrolytes sit at EO:Li 8–20, i.e. r = 0.05–0.125, far below the 0.50 limit." },
+
+  // ---------- Li+ transport ----------
+  { id: "t1", t: "trans", s: 13, type: "single", q: "Why does conductivity peak at an intermediate salt content?",
+    o: ["More salt adds carriers, but Tg and ion pairing rise and cut mobility", "PEO crystallises at high salt", "TFSI⁻ decomposes above EO:Li = 8", "Li⁺ stops dissolving above EO:Li = 20"], a: 0,
+    e: "σ = Σ n q μ. n grows with salt while μ falls, so σ has a maximum, typically around EO:Li ≈ 8–20." },
+  { id: "t2", t: "trans", s: 12, type: "single", q: "In the VTF form σ = A·T^(−1/2)·exp[−B / (T − T₀)], what is T₀?",
+    o: ["A temperature roughly 30–50 K below Tg where segmental motion would freeze", "The PEO melting point", "The temperature of the solubility limit", "The boiling point of the casting solvent"], a: 0,
+    e: "VTF curvature is the fingerprint of transport coupled to segmental motion; T₀ tracks Tg, so raising Tg lowers σ." },
+  { id: "t3", t: "trans", s: 15, type: "order", q: "Put the steps of one Li⁺ move along a PEO chain in order.",
+    items: ["Li⁺ sits in a cage of ~4–5 ether oxygens", "A segment twists: one O lets go while a new O swings in", "A new cage forms about one EO unit further along", "Many such steps add up, with rare jumps to another chain"],
+    e: "The chain must move first. Li⁺ steps only when a segment rearranges its oxygen cage, so Li⁺ motion follows PEO dynamics on the nanosecond scale." },
+  { id: "t4", t: "trans", s: 14, type: "multi", q: "Which transport modes did MD (Borodin & Smith 2006) identify for Li⁺ in PEO/LiTFSI? Select all that apply.",
+    o: ["Motion along a PEO chain", "Motion together with a PEO segment", "Hops between chains", "A Grotthuss-type relay like protons in water"], a: [0, 1, 2],
+    e: "Motion along the chain and motion with the segment contribute roughly equally; inter-chain hops are rarer. There is no Grotthuss relay for Li⁺." },
+  { id: "t5", t: "trans", s: 16, type: "single", q: "How does Li⁺ transport in PEO differ from a liquid carbonate electrolyte?",
+    o: ["In PEO Li⁺ moves only as segments rearrange its O cage; in a liquid it travels with its own solvent shell", "In PEO Li⁺ hops through vacancies in a rigid lattice", "In a liquid Li⁺ is fixed and only the anion moves", "There is no real difference"], a: 0,
+    e: "Liquid: vehicular, set by viscosity (D ≈ kT/6πηr). Polymer: segmental, VTF. Ceramic: hopping in a rigid lattice, Arrhenius." },
+  { id: "t6", t: "trans", s: 16, type: "single", q: "Which of these is a way to decouple Li⁺ motion from polymer segmental motion?",
+    o: ["Polymer-in-salt electrolytes (Angell 1993)", "Using higher-Mw PEO", "Cooling the cell", "Switching to LiClO₄"], a: 0,
+    e: "Decoupling routes in the deck: polymer-in-salt, crystalline P(EO)₆ tunnels (Gadjourova 2001) and ceramic networks. The other options do not change the mechanism." },
+  { id: "t7", t: "trans", s: 17, type: "single", q: "Why can conductivity estimated from PFG-NMR diffusion be higher than the measured σ?",
+    o: ["Neutral ion pairs diffuse but carry no net current", "NMR only sees Li⁺", "NMR is measured at a higher temperature", "Diffusion coefficients ignore the polymer"], a: 0,
+    e: "NMR counts every diffusing nucleus, including those in contact ion pairs and neutral aggregates, which move without carrying charge." },
+  { id: "t8", t: "trans", s: 18, type: "single", q: "What is the typical Li⁺ transference number of PEO–LiTFSI (Bruce–Vincent or PFG-NMR)?",
+    o: ["0.1–0.3", "0.5–0.7", "about 0.9", "exactly 1"], a: 0,
+    e: "Li⁺ is held by the chains while TFSI⁻ is weakly bound, so the anion carries most of the current. Concentrated-solution theory can even give negative t₊⁰ (Pesko 2017)." },
+  { id: "t9", t: "trans", s: 18, type: "single", q: "What happens in a cell because t₊ is low?",
+    o: ["Salt gradients build up, causing polarisation and a limiting current", "The electrolyte crystallises", "The cell voltage rises above 5 V", "Li⁺ plates on the cathode"], a: 0,
+    e: "TFSI⁻ moves toward the positive electrode faster than Li⁺ arrives at the negative one, so salt piles up on one side and depletes on the other." },
+  { id: "t10", t: "trans", s: 20, type: "num", q: "At 70 °C, PEO–LiTFSI has σ = 1×10⁻³ S cm⁻¹ and t₊ = 0.2. What is the Li⁺ part of the conductivity, σ·t₊, in mS cm⁻¹?",
+    unit: "mS cm⁻¹", ans: 0.2, tol: 0.01, fmt: "0.2 mS cm⁻¹",
+    e: "1 mS cm⁻¹ × 0.2 = 0.2 mS cm⁻¹. A liquid at 10 mS cm⁻¹ with t₊ ≈ 0.35 gives about 3.5 mS cm⁻¹." },
+
+  // ---------- Limits & the gap ----------
+  { id: "g1", t: "gap", s: 19, type: "multi", q: "Which are real limitations of plain PEO–LiTFSI? Select all that apply.",
+    o: ["Crystalline below ≈ 65 °C, so room-temperature σ is low", "Soft above Tm, so it cannot mechanically block Li protrusions", "The ether backbone oxidises near ~4 V vs Li/Li⁺", "TFSI⁻ corrodes Al current collectors at high potentials", "It is too stiff to process into films"], a: [0, 1, 2, 3],
+    e: "All but the last. PEO is easy to process; its problems are slow ions at RT, low t₊, softness when hot, limited oxidative window and Al corrosion by TFSI⁻." },
+  { id: "g2", t: "gap", s: 20, type: "single", q: "At 25 °C, how far is semicrystalline PEO–LiTFSI below 1 M LiPF₆ in EC/DMC (~10⁻² S cm⁻¹)?",
+    o: ["About 3–4 orders of magnitude", "About 1 order of magnitude", "About 6–7 orders of magnitude", "They are about equal"], a: 0,
+    e: "PEO–LiTFSI is ~10⁻⁶–10⁻⁵ S cm⁻¹ at 25 °C. The usual practical target for solid polymer electrolytes is ≈ 10⁻⁴ S cm⁻¹." },
+  { id: "g3", t: "gap", s: 21, type: "num", q: "A 20 µm PEO film at 70 °C has σ = 1×10⁻³ S cm⁻¹. What is its area-specific resistance (ASR)?",
+    unit: "Ω cm²", ans: 2.0, tol: 0.05, fmt: "2.0 Ω cm²",
+    e: "ASR = L/σ = 0.0020 cm / 1×10⁻³ S cm⁻¹ = 2.0 Ω cm², about the same as a liquid electrolyte in a 20 µm separator (~1.6 Ω cm²)." },
+  { id: "g4", t: "gap", s: 24, type: "single", q: "Gel polymer electrolytes reach ~10⁻³ S cm⁻¹ at room temperature. What is the main price?",
+    o: ["Liquid, and its flammability, are back in the cell", "They only work above 100 °C", "They cannot dissolve LiTFSI", "Their t₊ is exactly zero"], a: 0,
+    e: "The closer σ gets to a liquid, the more of the solid-state advantage you give up." },
+  { id: "g5", t: "gap", s: 24, type: "single", q: "Why should the ~10⁻³ S cm⁻¹ reported for in-situ poly-DOL be read with care?",
+    o: ["Part of the conductivity comes from unpolymerised liquid DOL", "It was measured at 150 °C", "It is an electronic, not ionic, conductivity", "The film was 1 mm thick"], a: 0,
+    e: "In Zhao et al. (2019) the conductivity depends on the Al(OTf)₃ level, and the higher values come with more residual DOL, so treat it as quasi-solid." },
+  { id: "g6", t: "gap", s: 23, type: "single", q: "What do single-ion BAB block copolymers (Bouchet 2013) mainly improve?",
+    o: ["The Li⁺ transference number (above 0.85)", "Room-temperature σ, up to 10⁻² S cm⁻¹", "Oxidative stability beyond 6 V", "Crystallinity of PEO"], a: 0,
+    e: "Tethering the anion makes Li⁺ the only mobile ion, but σ stays modest (≈ 1.3×10⁻⁵ S cm⁻¹ at 60 °C)." },
+  { id: "g7", t: "gap", s: 25, type: "single", q: "Which result in the deck shows a thin, supported PEO film is practical?",
+    o: ["8.6 µm nanoporous polyimide filled with PEO/LiTFSI: 2.3×10⁻⁴ S cm⁻¹ at 30 °C", "A 500 µm free-standing PEO film at 25 °C", "PEO swollen with 50 wt% carbonate", "A PEO film crosslinked by UV only"], a: 0,
+    e: "Wan et al. (2019). The vertical channels raised conductivity and the polyimide scaffold survived bending, cutting and nail tests." },
+
+  // ---------- Beyond PEO ----------
+  { id: "b1", t: "beyond", s: 26, type: "single", q: "Which group coordinates Li⁺ in PEC and PTMC?",
+    o: ["Carbonate C=O", "Ether O", "Nitrile C≡N", "Ester C(=O)–O"], a: 0,
+    e: "PEC and PTMC are polycarbonates. PCL is the polyester; PAN carries nitriles." },
+  { id: "b2", t: "beyond", s: 28, type: "single", q: "What is the general trade-off between ether hosts and carbonate/ester hosts?",
+    o: ["Ethers: fast segments but bind Li⁺ tightly (low t₊). Carbonates/esters: higher t₊ but stiffer chains (lower σ)", "Ethers: high t₊ but slow segments. Carbonates: low t₊ but fast segments", "Both give the same σ and t₊", "Carbonates cannot dissolve lithium salts"], a: 0,
+    e: "That is why the σ ≥ 10⁻⁴, t₊ ≥ 0.5 corner of the σ–t₊ map is still nearly empty." },
+  { id: "b3", t: "beyond", s: 27, type: "single", q: "What is the main practical drawback of MEEP polyphosphazene?",
+    o: ["It flows under pressure and needs crosslinking", "Its Tg is too high for conduction", "It cannot dissolve lithium salts", "It crystallises at 65 °C"], a: 0,
+    e: "MEEP has a very low Tg (≈ −84 °C) and conducts better than PEO, but it is dimensionally unstable." },
+  { id: "b4", t: "beyond", s: 27, type: "single", q: "What unusual behaviour does PEC with LiFSI show?",
+    o: ["Conductivity rises with salt content up to high concentrations", "Conductivity falls to zero above EO:Li = 20", "It only conducts electrons", "It has a negative Tg shift with salt"], a: 0,
+    e: "Tominaga's group reported that σ of PEC electrolytes increases with LiFSI content, together with high Li⁺ transference numbers." },
+  { id: "b5", t: "beyond", s: 27, type: "single", q: "Which host has the highest reported t₊ but very low room-temperature σ?",
+    o: ["PTMC (Tg ≈ −15 °C)", "PEO", "Comb polysiloxane", "PDOL"], a: 0,
+    e: "PTMC binds Li⁺ weakly (t₊ ≈ 0.7–0.8) but its segments are slow. Copolymerising with ε-caprolactone, P(TMC-co-CL), raises σ toward 10⁻⁵–10⁻⁴ S cm⁻¹." },
+
+  // ---------- Casting & mould ----------
+  { id: "k1", t: "cast", s: 29, type: "order", q: "Put the solution-casting steps in order.",
+    items: ["Dry PEO (50 °C) and LiTFSI (≥ 100 °C) under vacuum", "Weigh to the target EO:Li in the glovebox", "Dissolve in dry MeCN at 3–8 wt%, stirring gently", "Cast into a levelled PTFE mould", "Evaporate slowly with the lid ajar (~24 h)", "Vacuum-dry at 50–60 °C for 24–48 h", "Age at RT, chill briefly, then peel"],
+    e: "Everything from weighing onward happens under Ar or in a dry room, because LiTFSI and PEO are hygroscopic." },
+  { id: "k2", t: "cast", s: 30, type: "num", q: "How much LiTFSI do you need for 2.000 g of PEO at EO:Li = 16?",
+    unit: "g", ans: 0.815, tol: 0.005, fmt: "0.815 g",
+    e: "m(LiTFSI)/m(PEO) = (287.1/44.05)/n = 6.517/16 = 0.4073; × 2.000 g = 0.815 g." },
+  { id: "k3", t: "cast", s: 30, type: "num", q: "You want a 100 µm film in a Ø 6 cm mould. With ρ ≈ 1.25 g cm⁻³, how much solid (PEO + LiTFSI) should you cast?",
+    unit: "g", ans: 0.353, tol: 0.008, fmt: "0.353 g",
+    e: "A = π × 3² = 28.3 cm²; m = ρ·A·t = 1.25 × 28.3 × 0.010 = 0.353 g, i.e. about 7 g of a 5 wt% MeCN solution." },
+  { id: "k4", t: "cast", s: 32, type: "single", q: "A well-dried, aged film at EO:Li = 10 is still tacky. What is the most likely cause?",
+    o: ["Its composition: in the crystallinity gap it is a tacky rubber by nature", "The mould was not levelled", "The PTFE mould was too clean", "It was vacuum-dried for too long"], a: 0,
+    e: "If only films with EO:Li ≲ 12 are tacky, the composition, not your technique, is the cause. Use EO:Li 16–20 for free-standing films, or reinforce or support high-salt films." },
+  { id: "k5", t: "cast", s: 32, type: "single", q: "How can you check a film for residual acetonitrile?",
+    o: ["TGA mass loss below ~150 °C, or an FTIR C≡N band near 2250–2280 cm⁻¹", "A DSC melting peak at 65 °C", "A blue colour under UV light", "Karl Fischer titration only"], a: 0,
+    e: "MeCN binds Li⁺ strongly and plasticises the film; vacuum-dry at 50–60 °C for 24–48 h or longer. Karl Fischer is for water." },
+  { id: "k6", t: "cast", s: 33, type: "single", q: "Why let a dried film age at RT for a few days before judging or peeling it?",
+    o: ["After drying it is largely molten, and PEO recrystallises slowly", "LiTFSI needs time to dissolve", "PTFE releases the film only after a week", "Residual MeCN must reabsorb"], a: 0,
+    e: "Tackiness falls and the DSC melting peak grows as the film ages (Edman, Ferry & Doeff 2000)." },
+  { id: "k7", t: "cast", s: 31, type: "order", q: "Order the mould-cleaning steps you do right after peeling a film.",
+    items: ["Scrape gently with a PTFE or plastic spatula", "Soak in warm DI water (40–60 °C, ~1 h)", "Wash with mild detergent and a soft sponge; rinse with DI water ×3", "Rinse with IPA or ethanol, air-dry and store covered"],
+    e: "PEO and LiTFSI both dissolve in water, so a warm soak removes most residue. Collect LiTFSI washings as fluorinated chemical waste." },
+  { id: "k8", t: "cast", s: 31, type: "multi", q: "Which are good practice before casting in a PTFE mould? Select all that apply.",
+    o: ["Bake at 100–120 °C for at least 2 h", "Move it into the antechamber while still warm", "Touch only the edges of the mould", "Bake at 300 °C to burn off residue", "Scrub out stains with steel wool"], a: [0, 1, 2],
+    e: "Never heat PTFE above about 250 °C (service limit ~260 °C; overheating releases toxic fumes), and avoid anything that scratches it." },
+
+  // ---------- Measuring films ----------
+  { id: "m1", t: "meas", s: 36, type: "single", q: "Why use stainless-steel blocking electrodes to measure σ?",
+    o: ["Li⁺ cannot cross the interface, giving a clean bulk arc plus a capacitive spike", "Steel has a lower resistance than lithium", "Lithium electrodes do not work in EIS", "Steel prevents PEO from crystallising"], a: 0,
+    e: "Li | SPE | Li cells add charge-transfer and SEI arcs, so they measure interfacial resistance, not bulk σ." },
+  { id: "m2", t: "meas", s: 36, type: "order", q: "Put the EIS conductivity protocol in order.",
+    items: ["Measure film thickness L at ≥ 5 points", "Assemble SS | film in insulating ring | SS in Ar", "Condition ~1 h at 80 °C so the film wets the steel", "Scan 1 MHz → 1 Hz at 10 mV AC", "Sweep temperature up and back down", "Fit Rb and compute σ = L/(Rb·A)"],
+    e: "Hold 30–60 min at each temperature and keep heating and cooling data separate." },
+  { id: "m3", t: "meas", s: 37, type: "num", q: "L = 120 µm, electrode Ø 14 mm, fitted Rb = 60 Ω. What is σ? (Enter like 1.2e-4)",
+    unit: "S cm⁻¹", ans: 1.30e-4, rel: 0.03, fmt: "1.30 × 10⁻⁴ S cm⁻¹",
+    e: "A = π × 0.70² = 1.539 cm²; σ = 0.0120 / (60 × 1.539) = 1.30 × 10⁻⁴ S cm⁻¹." },
+  { id: "m4", t: "meas", s: 37, type: "single", q: "Where do you read Rb on the Nyquist plot of a blocking-electrode cell?",
+    o: ["At the low-frequency end of the semicircle, where the spike starts", "At the top of the semicircle", "At the far end of the spike", "At the origin"], a: 0,
+    e: "If the arc has moved above 1 MHz (hot or thin films), take the real-axis intercept of the spike instead." },
+  { id: "m5", t: "meas", s: 37, type: "num", q: "Estimate the bulk (geometric) capacitance of a 150 µm film, A = 2.0 cm², εr ≈ 8. Give it in pF. (ε₀ = 8.854×10⁻¹⁴ F cm⁻¹)",
+    unit: "pF", ans: 94.4, rel: 0.04, fmt: "≈ 94 pF",
+    e: "C = ε₀εᵣA/L = 8.854×10⁻¹⁴ × 8 × 2.0 / 0.015 = 9.4×10⁻¹¹ F ≈ 94 pF, inside the 10⁻¹¹–10⁻¹⁰ F range expected for bulk." },
+  { id: "m6", t: "meas", s: 37, type: "single", q: "Your fitted capacitance for the ‘bulk’ arc is about 10⁻⁶ F. What does that tell you?",
+    o: ["The arc is an electrode or double-layer process, not the bulk", "The film is very conductive", "The film is too thick", "Everything is normal"], a: 0,
+    e: "Irvine, Sinclair & West (1990): bulk ~10⁻¹²–10⁻¹⁰ F; double layer ~10⁻⁷–10⁻⁵ F." },
+  { id: "m7", t: "meas", s: 38, type: "multi", q: "Which are good practice for EIS conductivity? Select all that apply.",
+    o: ["Condition ~1 h at 80 °C before the first scan", "Hold 30–60 min at each temperature", "Report heating and cooling curves separately", "Use 20 µm films to make the thickness error small"], a: [0, 1, 2],
+    e: "Thin films make it worse: ±5 µm on 20 µm is ±25 %. Use 100–300 µm samples for σ." },
+  { id: "m8", t: "meas", s: 39, type: "single", q: "What film thickness is best for an EIS conductivity sample?",
+    o: ["100–300 µm", "5–10 µm", "10–20 µm", "more than 1 mm"], a: 0,
+    e: "Thick enough that a ±2 µm error is ~1 % and Rb is well above lead resistance; thin enough to reach thermal equilibrium quickly." },
+  { id: "m9", t: "meas", s: 39, type: "num", q: "What film thickness gives an ASR of 10 Ω cm² at σ = 1×10⁻⁴ S cm⁻¹?",
+    unit: "µm", ans: 10, tol: 0.3, fmt: "10 µm",
+    e: "L = ASR × σ = 10 × 1×10⁻⁴ = 1×10⁻³ cm = 10 µm. Competitive cells target 10–20 µm, which usually needs a scaffold." },
+];
+
+// ---------- storage ----------
+const KEY = "peo-litfsi-exam-v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const record = (id, ok) => { const r = store[id] || { a: 0, c: 0, last: null }; r.a++; if (ok) r.c++; r.last = ok; store[id] = r; save(); };
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function shuffle(a, seed) { const r = a.slice(); let s = seed || Math.floor(Math.random() * 1e9); const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+function parseNum(str) {
+  if (str == null) return NaN;
+  let s = String(str).trim().replace(/[−–]/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
+  const m = s.match(/^([+-]?[\d.]+)(?:[x×*·]10\^?([+-]?\d+))$/i);
+  if (m) return parseFloat(m[1]) * Math.pow(10, parseInt(m[2], 10));
+  if (/^[+-]?[\d.]+(e[+-]?\d+)?$/i.test(s)) return parseFloat(s);
+  return NaN;
+}
+const kindLabel = { single: "One answer", multi: "Select all", num: "Calculate", order: "Put in order" };
+
+// ---------- state ----------
+const S = {
+  mode: "practice", topic: "all", list: [], idx: 0,
+  work: {},      // per-question working state for this run: {sel, order, val, checked, ok}
+  mockDone: false,
+};
+
+function buildList() {
+  if (S.mode === "practice") S.list = Q.filter((q) => S.topic === "all" || q.t === S.topic).map((q) => q.id);
+  else if (S.mode === "review") S.list = Q.filter((q) => store[q.id] && store[q.id].last === false).map((q) => q.id);
+  else {
+    // stratified: 2 per topic, then fill to 20
+    const picked = [];
+    TOPICS.forEach(([k]) => shuffle(Q.filter((q) => q.t === k)).slice(0, 2).forEach((q) => picked.push(q.id)));
+    shuffle(Q.filter((q) => !picked.includes(q.id))).slice(0, 20 - picked.length).forEach((q) => picked.push(q.id));
+    S.list = shuffle(picked);
+  }
+  S.idx = 0; S.work = {}; S.mockDone = false;
+}
+const qById = (id) => Q.find((q) => q.id === id);
+function W(id) {
+  if (!S.work[id]) {
+    const q = qById(id);
+    S.work[id] = { sel: q.type === "multi" ? [] : null, order: q.type === "order" ? shuffleOrder(q) : null, val: "", checked: false, ok: null };
+  }
+  return S.work[id];
+}
+function shuffleOrder(q) { let o; do { o = shuffle(q.items.map((_, i) => i)); } while (o.every((v, i) => v === i)); return o; }
+
+function grade(q, w) {
+  if (q.type === "single") return w.sel === q.a;
+  if (q.type === "multi") return w.sel.length === q.a.length && q.a.every((i) => w.sel.includes(i));
+  if (q.type === "order") return w.order.every((v, i) => v === i);
+  const v = parseNum(w.val); if (!isFinite(v)) return false;
+  if (q.rel) return Math.abs(v - q.ans) <= q.rel * Math.abs(q.ans);
+  return Math.abs(v - q.ans) <= q.tol;
+}
+function answered(q, w) {
+  if (q.type === "single") return w.sel !== null;
+  if (q.type === "multi") return w.sel.length > 0;
+  if (q.type === "order") return true;
+  return w.val.trim() !== "";
+}
+function answerText(q) {
+  if (q.type === "single") return q.o[q.a];
+  if (q.type === "multi") return q.a.map((i) => q.o[i]).join(" · ");
+  if (q.type === "order") return q.items.map((t, i) => `${i + 1}. ${t}`).join("  ");
+  return q.fmt;
+}
+
+// ---------- render: topics + status ----------
+function renderTopics() {
+  const el = $("#topics");
+  el.hidden = S.mode !== "practice";
+  const stat = (filter) => { let a = 0, c = 0, n = 0; Q.filter(filter).forEach((q) => { n++; const r = store[q.id]; if (r) { a++; if (r.last) c++; } }); return { a, c, n }; };
+  const tile = (key, name, st) => {
+    const pct = st.n ? Math.round((st.c / st.n) * 100) : 0;
+    return `<button class="topic" id="topic-${key}" data-topic="${key}" aria-pressed="${S.topic === key}">
+      <span class="name">${esc(name)}</span>
+      <span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+      <span class="meta"><span>${st.c}/${st.n} mastered</span><span>${pct}%</span></span></button>`;
+  };
+  el.innerHTML = tile("all", "All topics", stat(() => true)) + TOPICS.map(([k, n]) => tile(k, n, stat((q) => q.t === k))).join("");
+}
+function renderStatus() {
+  const el = $("#status");
+  if (!S.list.length || (S.mode === "mock" && S.mockDone)) { el.innerHTML = ""; return; }
+  const done = S.list.filter((id) => S.work[id] && S.work[id].checked).length;
+  const right = S.list.filter((id) => S.work[id] && S.work[id].ok).length;
+  const label = S.mode === "mock" ? "Mock exam" : S.mode === "review" ? "Mistakes" : (S.topic === "all" ? "All topics" : TNAME[S.topic]);
+  const pct = Math.round(((S.idx + 1) / S.list.length) * 100);
+  el.innerHTML = `<span><b>${esc(label)}</b></span><span>Question <b>${S.idx + 1}</b> / ${S.list.length}</span>
+    <span class="track" aria-hidden="true"><i style="width:${pct}%"></i></span>
+    ${S.mode === "mock" ? `<span>answered <b>${done}</b></span>` : `<span>this run <b>${right}</b>/${done} right</span>`}`;
+}
+
+// ---------- render: question ----------
+function renderQuestion() {
+  const card = $("#card");
+  if (!S.list.length) {
+    card.innerHTML = S.mode === "review"
+      ? `<div class="empty"><h2>No mistakes to review</h2><p>Questions you answer wrongly in practice or in a mock exam collect here, so you can drill exactly what you missed. Answer some questions first, or reset nothing and enjoy the clean sheet.</p><div><button class="btn primary" id="go-practice">Start practising</button></div></div>`
+      : `<div class="empty"><h2>No questions here</h2><p>Pick another topic.</p></div>`;
+    const b = $("#go-practice"); if (b) b.onclick = () => setMode("practice");
+    return;
+  }
+  const id = S.list[S.idx], q = qById(id), w = W(id);
+  const showFb = w.checked && S.mode !== "mock";
+  let body = "";
+  if (q.type === "single" || q.type === "multi") {
+    body = `<div class="opts" role="group" aria-label="Answer options">` + q.o.map((t, i) => {
+      const on = q.type === "single" ? w.sel === i : w.sel.includes(i);
+      let cls = "";
+      if (showFb) { const correct = q.type === "single" ? q.a === i : q.a.includes(i); if (correct) cls = "right"; else if (on) cls = "wrong"; }
+      return `<button class="opt ${cls}" id="opt-${q.id}-${i}" data-i="${i}" aria-pressed="${on}" ${showFb ? "disabled" : ""}><span class="key">${q.type === "single" ? String.fromCharCode(65 + i) : (on ? "✓" : i + 1)}</span><span>${esc(t)}</span></button>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "num") {
+    const cls = showFb ? (w.ok ? "right" : "wrong") : "";
+    body = `<div class="numrow"><label class="unit" for="num-${q.id}">Your answer</label><input id="num-${q.id}" class="${cls}" inputmode="decimal" autocomplete="off" value="${esc(w.val)}" placeholder="e.g. 0.25 or 1.3e-4" ${showFb ? "disabled" : ""}><span class="unit">${esc(q.unit || "")}</span></div>`;
+  } else {
+    body = `<ol class="order" aria-label="Items to order">` + w.order.map((itemIdx, pos) => {
+      const cls = showFb ? (itemIdx === pos ? "right" : "wrong") : "";
+      return `<li class="${cls}"><span class="n">${pos + 1}</span><span>${esc(q.items[itemIdx])}</span>
+        <span class="mv"><button data-mv="${pos}" data-d="-1" aria-label="Move up" ${pos === 0 || showFb ? "disabled" : ""}>↑</button><button data-mv="${pos}" data-d="1" aria-label="Move down" ${pos === w.order.length - 1 || showFb ? "disabled" : ""}>↓</button></span></li>`;
+    }).join("") + `</ol>`;
+  }
+  const fb = showFb ? `<div class="feedback ${w.ok ? "good" : "bad"}"><span class="verdict">${w.ok ? "Correct" : "Not quite"}</span>
+      ${w.ok ? "" : `<p class="ans">Answer: ${esc(answerText(q))}</p>`}<p>${esc(q.e)}</p></div>` : "";
+  const last = S.idx === S.list.length - 1;
+  let primary;
+  if (S.mode === "mock") primary = last ? `<button class="btn primary" id="act-finish">Finish exam</button>` : `<button class="btn primary" id="act-next">Next</button>`;
+  else primary = w.checked ? (last ? `<button class="btn primary" id="act-restart">Start over</button>` : `<button class="btn primary" id="act-next">Next question</button>`)
+    : `<button class="btn primary" id="act-check" ${answered(q, w) ? "" : "disabled"}>Check answer</button>`;
+  card.innerHTML = `
+    <div class="qhead"><span class="chip">${esc(TNAME[q.t])}</span><span class="chip kind">${kindLabel[q.type]}</span><span class="chip slide">Slide ${q.s}</span></div>
+    <p class="stem">${esc(q.q)}</p>
+    ${q.type === "order" ? `<p class="hint">Use the arrows to move each step.</p>` : ""}
+    ${body}${fb}
+    <div class="actions"><div class="grp"><button class="btn" id="act-prev" ${S.idx === 0 ? "disabled" : ""}>Previous</button></div><div class="grp">${primary}</div></div>`;
+  bindQuestion(q, w);
+}
+
+function bindQuestion(q, w) {
+  const card = $("#card");
+  card.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+    const i = +b.dataset.i;
+    if (q.type === "single") w.sel = i; else w.sel = w.sel.includes(i) ? w.sel.filter((x) => x !== i) : [...w.sel, i];
+    if (S.mode === "mock") { w.checked = true; w.ok = grade(q, w); }
+    renderQuestion(); renderStatus();
+  });
+  const inp = card.querySelector("input");
+  if (inp) inp.oninput = () => { w.val = inp.value; if (S.mode === "mock") { w.checked = answered(q, w); w.ok = grade(q, w); renderStatus(); } const c = $("#act-check"); if (c) c.disabled = !answered(q, w); };
+  card.querySelectorAll("[data-mv]").forEach((b) => b.onclick = () => {
+    const p = +b.dataset.mv, d = +b.dataset.d; [w.order[p], w.order[p + d]] = [w.order[p + d], w.order[p]];
+    if (S.mode === "mock") { w.checked = true; w.ok = grade(q, w); }
+    renderQuestion(); renderStatus();
+    const again = card.querySelector(`[data-mv="${p + d}"][data-d="${d}"]`) || card.querySelector(`[data-mv="${p + d}"]`); if (again && !again.disabled) again.focus();
+  });
+  const on = (id, fn) => { const el = $("#" + id); if (el) el.onclick = fn; };
+  on("act-prev", () => { S.idx--; renderQuestion(); renderStatus(); });
+  on("act-next", () => { S.idx++; renderQuestion(); renderStatus(); });
+  on("act-check", () => { if (!answered(q, w)) return; w.checked = true; w.ok = grade(q, w); record(q.id, w.ok); renderQuestion(); renderStatus(); renderTopics(); });
+  on("act-restart", () => { buildList(); renderAll(); });
+  on("act-finish", finishMock);
+}
+
+// ---------- mock results ----------
+function finishMock() {
+  S.list.forEach((id) => { const q = qById(id), w = W(id); w.checked = true; w.ok = answered(q, w) && grade(q, w); record(id, w.ok); });
+  S.mockDone = true;
+  const right = S.list.filter((id) => S.work[id].ok).length, n = S.list.length;
+  const byT = TOPICS.map(([k, name]) => { const ids = S.list.filter((id) => qById(id).t === k); return { name, n: ids.length, c: ids.filter((id) => S.work[id].ok).length }; }).filter((r) => r.n);
+  const missed = S.list.filter((id) => !S.work[id].ok).map(qById);
+  const pct = Math.round((right / n) * 100);
+  const verdict = pct >= 85 ? "Mastered — ready to present this deck." : pct >= 65 ? "Solid. Drill the topics below 70 %." : "Keep going: practise the weak topics, then retake.";
+  $("#status").innerHTML = "";
+  $("#card").innerHTML = `<div class="results">
+    <div class="qhead"><span class="chip kind">Mock exam result</span></div>
+    <div class="score"><span class="big">${right}/${n}</span><span class="of">${pct}% · ${esc(verdict)}</span></div>
+    <div class="breakdown">${byT.map((r) => { const p = Math.round((r.c / r.n) * 100); return `<div class="brow"><span>${esc(r.name)}</span><span class="bar"><i style="width:${p}%"></i></span><span class="v">${r.c}/${r.n}</span></div>`; }).join("")}</div>
+    ${missed.length ? `<div class="missed"><span class="eyebrow">What you missed</span>${missed.map((q) => `<div class="item"><span class="q">${esc(q.q)}</span><span class="a">Answer: ${esc(answerText(q))}</span><p>${esc(q.e)} (Slide ${q.s})</p></div>`).join("")}</div>` : ""}
+    <div class="actions"><div class="grp"><button class="btn" id="res-review" ${missed.length ? "" : "disabled"}>Practise my mistakes</button></div><div class="grp"><button class="btn primary" id="res-retake">New mock exam</button></div></div>
+  </div>`;
+  $("#res-retake").onclick = () => { buildList(); renderAll(); };
+  $("#res-review").onclick = () => setMode("review");
+  renderTopics();
+}
+
+// ---------- modes, reset, keys ----------
+function setMode(m) {
+  S.mode = m;
+  document.querySelectorAll(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  buildList(); renderAll();
+}
+function renderAll() { renderTopics(); renderStatus(); renderQuestion(); }
+document.querySelectorAll(".mode").forEach((b) => b.onclick = () => setMode(b.dataset.mode));
+$("#topics").addEventListener("click", (e) => { const b = e.target.closest(".topic"); if (!b) return; S.topic = b.dataset.topic; buildList(); renderAll(); });
+
+function bindReset() {
+  const box = $("#reset");
+  $("#reset-start").onclick = () => {
+    box.innerHTML = `<span>Erase all saved answers?</span><button class="link danger" id="reset-yes">Erase</button><button class="link" id="reset-no">Keep</button>`;
+    $("#reset-yes").onclick = () => { store = {}; save(); box.innerHTML = `<span>Progress erased.</span>`; setTimeout(() => { box.innerHTML = `<button class="link" id="reset-start">Reset my progress</button>`; bindReset(); }, 1600); buildList(); renderAll(); };
+    $("#reset-no").onclick = () => { box.innerHTML = `<button class="link" id="reset-start">Reset my progress</button>`; bindReset(); };
+  };
+}
+bindReset();
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" && e.key !== "Enter") return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 5) { const b = document.querySelectorAll("#card .opt")[n - 1]; if (b && !b.disabled) { b.click(); e.preventDefault(); } return; }
+  if (e.key === "Enter") {
+    if (e.target.tagName === "BUTTON") return;
+    const b = $("#act-check") || $("#act-next") || $("#act-finish");
+    if (b && !b.disabled) { b.click(); e.preventDefault(); }
+  }
+});
+
+buildList();
+renderAll();
+</script>
