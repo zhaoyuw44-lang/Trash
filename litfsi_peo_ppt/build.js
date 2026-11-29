@@ -98,6 +98,11 @@ const ALT = {
   worlds: "Vehicular transport in liquids, segmental transport in polymers and hopping in ceramics",
   hosts: "Repeat units of eight host polymers with their Li+-coordinating groups highlighted",
   sigt: "Schematic map of room-temperature conductivity versus Li+ transference number for host families",
+  ec_profiles: "Salt concentration profiles across a lithium symmetric cell at zero, half and limiting current",
+  ec_sand: "Cell voltage versus time below and above the limiting current, diverging at Sand's time",
+  ec_bv: "Current decay from I0 to Iss in a Bruce-Vincent polarisation experiment",
+  ec_lsv: "Schematic linear sweep voltammetry showing oxidation onset of PEO-LiTFSI versus LFP and NMC potentials",
+  ec_symm: "Lithium symmetric cell voltage traces: stable, rising and short-circuit behaviour",
   clean: "Eight-step PTFE mould cleaning routine: four steps after use and four before the next cast",
 };
 const tag = (slide, text) =>
@@ -162,12 +167,13 @@ pres.addSection({ title: "Overview" });
     ["ic_eis", "Transport, limits & alternatives", "How Li⁺ moves, why PEO falls short, fixes, other polymers"],
     ["ic_mould", "Casting good films", "PTFE-mould workflow, mould cleaning, sticky films"],
     ["ic_ruler", "Measuring films", "EIS conductivity and the ideal film thickness"],
+    ["ic_volt", "Electrochemical performance", "Limiting current, Sand's time, t₊, stability, cycling"],
   ];
   rows.forEach(([ic, t, d], i) => {
-    const y = 1.55 + i * 0.83;
-    fig(s, ic, 6.7, y, 0.7, 0.7);
-    s.addText(t, { x: 7.6, y: y - 0.04, w: 5.1, h: 0.38, fontSize: 18, bold: true, color: C.text2, margin: 0, isTextBox: true });
-    s.addText(d, { x: 7.6, y: y + 0.33, w: 5.1, h: 0.36, fontSize: 14, color: C.accent6, margin: 0, isTextBox: true });
+    const y = 1.55 + i * 0.71;
+    fig(s, ic, 6.7, y, 0.6, 0.6);
+    s.addText(t, { x: 7.5, y: y - 0.05, w: 5.2, h: 0.34, fontSize: 17, bold: true, color: C.text2, margin: 0, isTextBox: true });
+    s.addText(d, { x: 7.5, y: y + 0.29, w: 5.2, h: 0.32, fontSize: 13, color: C.accent6, margin: 0, isTextBox: true });
   });
   s.addNotes("One-sentence answer first, then the roadmap. Keep returning to the trade-off: what helps dissolution (strong Li–O binding) also hurts mobility.");
 }
@@ -897,6 +903,116 @@ pres.addSection({ title: "Measuring films" });
 }
 
 // ====================================================================
+// SECTION 9b — Electrochemical performance
+pres.addSection({ title: "Electrochemical performance" });
+const ecCard = (s, x, y, w, h, runs) => {
+  card(s, x, y, w, h, C.background2);
+  s.addText(runs, { x: x + 0.2, y: y + 0.1, w: w - 0.4, h: h - 0.2, fontSize: 14, color: C.text1, valign: "top", margin: 0, isTextBox: true });
+};
+{
+  const s = newSlide("Electrochemical performance");
+  tag(s, "10 · ELECTROCHEMICAL PERFORMANCE");
+  s.addText("Electrochemical tests at a glance", { placeholder: "title" });
+  const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 13, align: "left", valign: "middle" } });
+  const c = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 12.5, color: C.text1, align: "left", valign: "middle" }, o) });
+  const b = (t) => c(t, { bold: true, color: C.text2 });
+  s.addTable([
+    [hdr("Test"), hdr("Cell and conditions"), hdr("What it tells you"), hdr("Watch out for")],
+    [b("Stability window (LSV)"), c("SS or Al | SPE | Li; 0.1–1 mV s⁻¹ at operating T"), c("oxidation onset vs Li/Li⁺"), c("onset depends on the current threshold, scan rate and electrode")],
+    [b("Transference (Bruce–Vincent)"), c("Li | SPE | Li; ΔV ≈ 10 mV step, EIS before and after"), c("fraction of current carried by Li⁺"), c("ideal-solution approximation; PEO needs the Newman approach [20, 22]")],
+    [b("Limiting current"), c("Li | SPE | Li; stepped constant currents"), c("highest steady current for a given thickness"), c("depends on L, D, t₊ and c₀; non-monotonic in salt [43]")],
+    [b("Li plating / stripping"), c("Li | SPE | Li; ± i cycles, rising i"), c("overpotential, stability, critical current"), c("a short looks like a sudden ‘improvement’")],
+    [b("Full cell"), c("Li | SPE | LFP (or NMC); 60–80 °C"), c("capacity, rate, retention, Coulombic efficiency"), c("cathode needs PEO–LiTFSI inside as catholyte")],
+  ], { x: 0.6, y: 1.5, w: 12.1, colW: [2.6, 3.4, 2.9, 3.2], rowH: [0.45, 0.72, 0.72, 0.72, 0.72, 0.72], border: { type: "solid", pt: 0.75, color: HEX.line }, fill: { color: "FFFFFF" }, margin: [0.04, 0.1, 0.04, 0.1], objectName: "echem-tests-table" });
+  card(s, 0.6, 5.7, 12.1, 0.85, C.text2);
+  s.addText("Conductivity alone does not make a good electrolyte: t₊, the limiting current and the stability window decide how a real cell behaves.", { x: 0.85, y: 5.72, w: 11.6, h: 0.8, fontSize: 15, bold: true, color: C.background1, valign: "middle", margin: 0, isTextBox: true });
+  src(s, "Sources: [20] Evans, Vincent & Bruce 1987 · [22] Pesko 2017 · [43] Shah et al. 2019. Conditions are typical laboratory practice.");
+  s.addNotes("This section moves from the film to the cell. Each test answers one question: how high a voltage the electrolyte survives, what fraction of the current Li+ carries, how much current a given thickness can sustain, whether lithium plates and strips cleanly, and how a full cell performs.");
+}
+{
+  const s = newSlide("Electrochemical performance");
+  tag(s, "10 · ELECTROCHEMICAL PERFORMANCE");
+  s.addText("Limiting current: how fast can Li⁺ be supplied?", { placeholder: "title" });
+  fig(s, "ec_profiles", 0.5, 1.45, 6.3);
+  ecCard(s, 7.15, 1.5, 5.55, 2.35, [
+    { text: "i(lim) ≈ 2 F D c₀ / [(1 − t₊) L]", options: { bold: true, fontFace: THEME.headFontFace, fontSize: 20, color: C.text2, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "Dilute binary salt, Li | SPE | Li. Example: D = 1×10⁻⁷ cm² s⁻¹, c₀ = 1.3×10⁻³ mol cm⁻³ (≈ EO:Li 16), t₊ = 0.2 → 6.3 mA cm⁻² at L = 50 µm, 0.63 mA cm⁻² at L = 500 µm." },
+  ]);
+  bullets(s, [
+    [{ text: "At i(lim) ", bold: true, color: C.accent2 }, { text: "salt at the plating side reaches zero and the voltage runs away" }],
+    [{ text: "i(lim) ∝ 1/L and 1/(1 − t₊): ", bold: true, color: C.accent1 }, { text: "thin films and higher t₊ both help" }],
+    [{ text: "Non-monotonic in salt: ", bold: true, color: C.accent4 }, { text: "at high salt the stripping side hits the solubility limit first [43]" }],
+  ], 7.15, 4.05, 5.55, 2.55, { size: 15 });
+  src(s, "Dilute-solution estimate with illustrative D; concentrated-solution theory with measured κ, D, t₊⁰ and thermodynamic factor predicts measured i(lim) without fitting [43]. See also [22, 27].");
+  s.addNotes("Under current, salt piles up at the stripping electrode and is depleted at the plating electrode. The limiting current is reached when the concentration at the plating side drops to zero. Shah et al. measured limiting currents in PEO/LiTFSI up to the solubility limit and found them non-monotonic in salt concentration: at low salt the plating side empties, at high salt the other side reaches the solubility limit.");
+}
+{
+  const s = newSlide("Electrochemical performance");
+  tag(s, "10 · ELECTROCHEMICAL PERFORMANCE");
+  s.addText("Above the limiting current: Sand's time and dendrites", { placeholder: "title" });
+  fig(s, "ec_sand", 0.5, 1.45, 6.3);
+  ecCard(s, 7.15, 1.5, 5.55, 2.35, [
+    { text: "τ(s) = π D (c₀F)² / [4 (i(1 − t₊))²]", options: { bold: true, fontFace: THEME.headFontFace, fontSize: 20, color: C.text2, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "Same D, c₀, t₊ as before, i = 1 mA cm⁻² → τ(s) ≈ 1.9×10³ s ≈ 32 min. Halve i and τ(s) becomes four times longer." },
+  ]);
+  bullets(s, [
+    [{ text: "Brissot et al. ", bold: true, color: C.accent2 }, { text: "watched Li dendrites grow in Li | PEO–LiTFSI | Li cells, starting near Sand's time at high current [44, 45]" }],
+    [{ text: "Below i(lim) ", bold: true, color: C.accent1 }, { text: "dendrites can still start at defects; soft PEO cannot stop them [28]" }],
+    [{ text: "Practical rule: ", bold: true, color: C.accent4 }, { text: "keep i well below i(lim), and charge more slowly than you discharge" }],
+  ], 7.15, 4.05, 5.55, 2.55, { size: 15 });
+  src(s, "Sources: [28] Monroe & Newman 2005 · [44] Brissot et al. 1999 · [45] Chazalviel 1990. Example uses illustrative D.");
+  s.addNotes("Above the limiting current the salt concentration at the plating electrode reaches zero after Sand's time. At that point the voltage diverges and ramified lithium growth begins, as Chazalviel predicted and Brissot et al. observed in PEO–LiTFSI cells. Below the limiting current, dendrites can still nucleate at surface inhomogeneities.");
+}
+{
+  const s = newSlide("Electrochemical performance");
+  tag(s, "10 · ELECTROCHEMICAL PERFORMANCE");
+  s.addText("Measuring t₊ by the Bruce–Vincent method", { placeholder: "title" });
+  fig(s, "ec_bv", 0.5, 1.45, 6.3);
+  ecCard(s, 7.15, 1.5, 5.55, 2.35, [
+    { text: "t₊ = Iss (ΔV − I₀R₀) / [I₀ (ΔV − Iss Rss)]", options: { bold: true, fontFace: THEME.headFontFace, fontSize: 19, color: C.text2, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "Example: ΔV = 10 mV, I₀ = 20 µA, R₀ = 150 Ω, Iss = 8 µA, Rss = 160 Ω → t₊ = 8 × 7.0 / (20 × 8.72) ≈ 0.32." },
+  ]);
+  bullets(s, [
+    [{ text: "R₀, Rss ", bold: true, color: C.accent5 }, { text: "are interfacial resistances from EIS before and after; they correct for a changing Li interface [20]" }],
+    [{ text: "Wait long enough: ", bold: true, color: C.accent1 }, { text: "steady state takes several L²/D (100 µm, 10⁻⁷ cm² s⁻¹ → ~1000 s each)" }],
+    [{ text: "Approximate: ", bold: true, color: C.accent4 }, { text: "strictly valid for dilute, ideal electrolytes; the full analysis can give t₊⁰ < 0 in PEO [22]" }],
+  ], 7.15, 4.05, 5.55, 2.55, { size: 15 });
+  src(s, "Sources: [20] Evans, Vincent & Bruce 1987 · [22] Pesko 2017 · [46] Bruce & Vincent 1987.");
+  s.addNotes("Apply a small voltage step to a Li symmetric cell. The initial current I0 is carried by both ions; as a salt gradient builds, the anion current is cancelled by diffusion and only Li+ carries the steady-state current Iss. Correct both currents for the interfacial resistance measured by EIS before and after polarisation.");
+}
+{
+  const s = newSlide("Electrochemical performance");
+  tag(s, "10 · ELECTROCHEMICAL PERFORMANCE");
+  s.addText("How high a voltage can PEO–LiTFSI take?", { placeholder: "title" });
+  fig(s, "ec_lsv", 0.5, 1.45, 6.3);
+  bullets(s, [
+    [{ text: "Measure: ", bold: true, color: C.accent1 }, { text: "linear sweep on SS or Al | SPE | Li, 0.1–1 mV s⁻¹, at the operating temperature" }],
+    [{ text: "PEO–LiTFSI: ", bold: true, color: C.accent2 }, { text: "oxidation onset usually quoted near ~3.8–4 V vs Li/Li⁺ [23]" }],
+    [{ text: "The number depends on you: ", bold: true, color: C.accent4 }, { text: "current threshold, scan rate and electrode; carbon-rich cathodes react earlier than flat steel" }],
+    [{ text: "Cathode choice: ", bold: true, color: C.accent3 }, { text: "comfortable with LFP (≈ 3.45 V); NMC charged to 4.2–4.3 V is borderline, and the cause of fast failure is debated [29]" }],
+    [{ text: "Al current collector: ", bold: true, color: C.accent5 }, { text: "TFSI⁻ corrodes Al at high potential [30]" }],
+  ], 7.15, 1.55, 5.55, 5.0, { size: 15 });
+  src(s, "Sources: [23] Xue 2015 · [29] Homann 2020 · [30] Krause 1997. Curves are schematic.");
+  s.addNotes("An LSV on a flat inert electrode tends to overestimate stability compared with a real composite cathode with carbon. Always state the current threshold you used to define the onset.");
+}
+{
+  const s = newSlide("Electrochemical performance");
+  tag(s, "10 · ELECTROCHEMICAL PERFORMANCE");
+  s.addText("Lithium cycling and full cells", { placeholder: "title" });
+  fig(s, "ec_symm", 0.5, 1.45, 6.3);
+  ecCard(s, 7.15, 1.5, 5.55, 2.4, [
+    { text: "Li | SPE | Li plating and stripping", options: { bold: true, color: C.accent1, breakLine: true, paraSpaceAfter: 4 } },
+    { text: "Overpotential ≈ i × (electrolyte ASR + interface). Step i up to find the critical current density. A voltage that suddenly falls toward zero means a short circuit, not a better electrolyte." },
+  ]);
+  ecCard(s, 7.15, 4.05, 5.55, 2.5, [
+    { text: "Full cells", options: { bold: true, color: C.accent2, breakLine: true, paraSpaceAfter: 4 } },
+    { text: "LFP | PEO–LiTFSI | Li at 60–80 °C is the classic pairing, also used commercially. The cathode needs PEO–LiTFSI inside it as catholyte. Rate is capped by i(lim) and cathode transport; report capacity, rate, retention and Coulombic efficiency." },
+  ]);
+  src(s, "Sources: [28] Monroe & Newman 2005 · [29] Homann 2020; cell practice is typical laboratory and industry usage.");
+  s.addNotes("Three typical traces: stable plateaus; a growing overpotential from a thickening interphase or salt depletion; and a sudden collapse to almost zero voltage with noise, which is a soft short. Homann et al. linked the noisy rapid failure of PEO cells with NMC mainly to cell setup, membrane thickness and the Li electrode.");
+}
+
+// ====================================================================
 // SECTION 8 — Wrap-up
 pres.addSection({ title: "Wrap-up" });
 {
@@ -910,10 +1026,11 @@ pres.addSection({ title: "Wrap-up" });
     ["Closing the gap", "≥ 10⁻⁴ S cm⁻¹ at RT in 10–20 µm films; no host, PEO or other, yet pairs this with t₊ ≥ 0.5."],
     ["Good films", "High-Mw PEO, EO:Li 16–20, clean baked mould, dry everything, slow evaporation, age before peeling."],
     ["Measure right", "SS | SPE | SS, σ = L/(Rb·A) with 100–300 µm samples; battery films 10–20 µm, supported."],
+    ["Cell performance", "i(lim) ∝ D·c₀ / [(1 − t₊)L]; dendrites start near Sand's time; pair with LFP at 60–80 °C."],
   ];
   pts.forEach(([h, b], i) => {
-    const y = 1.45 + i * 0.75;
-    s.addShape(pres.shapes.OVAL, { x: 0.6, y: y + 0.05, w: 0.6, h: 0.6, fill: { color: [C.accent1, C.accent2, C.accent3, C.accent4, C.accent1, C.accent5, C.accent3][i] }, line: { type: "none" } });
+    const y = 1.42 + i * 0.66;
+    s.addShape(pres.shapes.OVAL, { x: 0.6, y: y + 0.05, w: 0.6, h: 0.6, fill: { color: [C.accent1, C.accent2, C.accent3, C.accent4, C.accent1, C.accent5, C.accent3, C.accent2][i] }, line: { type: "none" } });
     s.addText(String(i + 1), { x: 0.6, y: y + 0.05, w: 0.6, h: 0.6, fontSize: 20, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0, isTextBox: true });
     s.addText(h, { x: 1.45, y: y + 0.05, w: 3.3, h: 0.6, fontSize: 19, bold: true, color: C.background1, valign: "middle", margin: 0, isTextBox: true });
     s.addText(b, { x: 4.8, y: y + 0.05, w: 7.9, h: 0.6, fontSize: 16, color: "DCE5EF", valign: "middle", margin: 0, isTextBox: true });
@@ -964,6 +1081,10 @@ const REFS = [
   "Irvine, J. T. S.; Sinclair, D. C.; West, A. R. Electroceramics: characterization by impedance spectroscopy. Adv. Mater. 1990, 2, 132–138.",
   "Blonsky, P. M.; Shriver, D. F.; Austin, P.; Allcock, H. R. Polyphosphazene solid electrolytes. J. Am. Chem. Soc. 1984, 106, 6854–6855.",
   "Tominaga, Y.; Yamazaki, K. Fast Li-ion conduction in poly(ethylene carbonate)-based electrolytes and composites filled with TiO₂ nanoparticles. Chem. Commun. 2014, 50, 4448–4450.",
+  "Shah, D. B.; Kim, H. K.; Nguyen, H. Q.; Srinivasan, V.; Balsara, N. P. Comparing measurements of limiting current of electrolytes with theoretical predictions up to the solubility limit. J. Phys. Chem. C 2019, 123, 23872–23881.",
+  "Brissot, C.; Rosso, M.; Chazalviel, J.-N.; Lascaud, S. Dendritic growth mechanisms in lithium/polymer cells. J. Power Sources 1999, 81–82, 925–929.",
+  "Chazalviel, J.-N. Electrochemical aspects of the generation of ramified metallic electrodeposits. Phys. Rev. A 1990, 42, 7355–7367.",
+  "Bruce, P. G.; Vincent, C. A. Steady state current flow in solid binary electrolyte cells. J. Electroanal. Chem. 1987, 225, 1–17.",
 ];
 const per = Math.ceil(REFS.length / 3);
 [[0, per], [per, 2 * per], [2 * per, REFS.length]].forEach(([a, b], k) => {
@@ -971,7 +1092,7 @@ const per = Math.ceil(REFS.length / 3);
   tag(s, "REFERENCES");
   s.addText(`References (${k + 1}/3)`, { placeholder: "title" });
   const runs = REFS.slice(a, b).map((r, i) => ({ text: `[${a + i + 1}]  ${r}`, options: { breakLine: i < b - a - 1, paraSpaceAfter: 4 } }));
-  s.addText(runs, { x: 0.6, y: 1.45, w: 12.1, h: 5.45, fontSize: 12, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "reference-list" });
+  s.addText(runs, { x: 0.6, y: 1.45, w: 12.1, h: 5.45, fontSize: 11, color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: "reference-list" });
   s.addNotes("Full citation list. Schematic figures in this deck are redrawn qualitatively from the cited papers and are not to scale.");
 });
 

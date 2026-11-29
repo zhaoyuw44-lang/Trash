@@ -1108,4 +1108,125 @@ figs.sigt = () => {
   return { w: W, h: H + 30, svg: wrap(W, H + 30, b) };
 };
 
+// ---------- electrochemical performance figures ----------
+const axes = (x0, y0, x1, y1, xl, yl) =>
+  line(x0, y0, x1, y0, { w: 3, marker: "ah" }) + line(x0, y0, x0, y1, { w: 3, marker: "ah" }) +
+  T(x1, y0 + 34, xl, { size: 19, anchor: "end" }) + T(x0 - 18, (y0 + y1) / 2, yl, { size: 19, anchor: "middle", rotate: -90 });
+
+// 30. Salt concentration profiles in Li | SPE | Li under current
+figs.ec_profiles = () => {
+  const W = 760, H = 450;
+  const x0 = 130, x1 = 630, y0 = 360, yTop = 60;
+  const Y = (c) => y0 - (c / 2.1) * (y0 - yTop);
+  let b = "";
+  b += rect(x0 - 60, yTop - 10, 56, y0 - yTop + 10, { fill: "#B9C2CC", rx: 4 }) + rect(x1 + 4, yTop - 10, 56, y0 - yTop + 10, { fill: "#B9C2CC", rx: 4 });
+  b += T(x0 - 32, yTop - 20, "Li", { size: 20, anchor: "middle", weight: "bold" }) + T(x1 + 32, yTop - 20, "Li", { size: 20, anchor: "middle", weight: "bold" });
+  b += T(x0 - 32, y0 + 30, "stripping", { size: 16, anchor: "middle", fill: K.muted }) + T(x1 + 32, y0 + 30, "plating", { size: 16, anchor: "middle", fill: K.muted });
+  b += line(x0, y0, x1, y0, { w: 3 }) + line(x0, y0, x0, yTop, { w: 3 });
+  b += T(80, (y0 + yTop) / 2 + 20, "salt c / c₀", { size: 19, anchor: "middle", rotate: -90 });
+  [0, 1, 2].forEach((c) => (b += T(x0 - 10, Y(c) + 6, String(c), { size: 17, anchor: "end", fill: K.muted })));
+  b += T((x0 + x1) / 2, y0 + 34, "position across the film, 0 → L", { size: 18, anchor: "middle" });
+  // solubility limit
+  b += line(x0, Y(1.85), x1, Y(1.85), { color: K.o, w: 2, dash: "4 5" }) + T(x1 - 6, Y(1.85) - 8, "solubility limit (high-salt case) [43]", { size: 16, anchor: "end", fill: K.o });
+  b += line(x0, Y(1), x1, Y(1), { color: K.muted, w: 3, dash: "10 7" }) + T(x1 - 6, Y(1) - 8, "i = 0", { size: 17, anchor: "end", fill: K.muted });
+  b += line(x0, Y(1.5), x1, Y(0.5), { color: K.amber, w: 4 }) + T(x1 - 6, Y(0.5) + 26, "i = ½ i(lim)", { size: 17, anchor: "end", fill: K.amber, weight: "bold" });
+  b += line(x0, Y(2), x1, Y(0), { color: K.li, w: 5 }) + T(x1 - 170, Y(0.18) - 6, "i = i(lim): c → 0", { size: 18, anchor: "end", fill: K.li, weight: "bold" });
+  b += `<circle cx="${x1}" cy="${Y(0)}" r="8" fill="${K.li}"/>`;
+  return { w: W, h: H, svg: wrap(W, H, b) };
+};
+
+// 31. Chronopotentiometry above the limiting current: Sand's time
+figs.ec_sand = () => {
+  const W = 760, H = 440;
+  const x0 = 90, x1 = 600, y0 = 370, y1 = 40;
+  let b = axes(x0, y0, x1 + 40, y1, "time", "cell voltage |V|");
+  const curve = (v, ts, col, lab) => {
+    const pts = [];
+    for (let t = 0; t <= 1; t += 0.02) {
+      const x = x0 + 10 + t * (x1 - x0 - 20);
+      let y = y0 - v - 22 * Math.sqrt(t);
+      if (ts && t > ts) y -= 2600 * Math.pow(t - ts, 2.2);
+      if (y > y1 + 10) pts.push([+x.toFixed(1), +y.toFixed(1)]);
+    }
+    return path(smooth(pts), { color: col, w: 4.5 }) + T(pts[0][0] + 4, pts[0][1] - 12, lab, { size: 17, fill: col, weight: "bold" });
+  };
+  b += curve(40, null, K.teal, "i < i(lim)");
+  b += curve(80, 0.62, K.amber, "i > i(lim)");
+  b += curve(110, 0.36, K.o, "i ≫ i(lim)");
+  const xs = (t) => x0 + 10 + t * (x1 - x0 - 20);
+  b += line(xs(0.62), y0, xs(0.62), y0 - 150, { color: K.amber, w: 2, dash: "4 4" }) + T(xs(0.62), y0 + 30, "τ(s)", { size: 20, anchor: "middle", fill: K.amber, weight: "bold" });
+  b += line(xs(0.36), y0, xs(0.36), y0 - 170, { color: K.o, w: 2, dash: "4 4" }) + T(xs(0.36), y0 + 30, "τ(s)", { size: 20, anchor: "middle", fill: K.o, weight: "bold" });
+  b += T(xs(0.08), y1 + 30, "salt at the plating side hits zero at τ(s)", { size: 17, fill: K.muted });
+  b += T(xs(0.08), y1 + 52, "→ voltage diverges, dendrites start [44, 45]", { size: 17, fill: K.muted });
+  // dendrite inset
+  b += rect(640, 250, 100, 110, { fill: K.bg2, rx: 10 }) + rect(650, 340, 80, 12, { fill: "#9AA5B1", rx: 2 });
+  b += path(`M690,340 L690,312 M690,320 L676,302 M690,312 L704,292 M704,292 L700,276 M704,292 L718,286`, { color: K.slate, w: 3.5 });
+  return { w: W, h: H, svg: wrap(W, H, b) };
+};
+
+// 32. Bruce–Vincent potentiostatic polarisation
+figs.ec_bv = () => {
+  const W = 760, H = 430;
+  const x0 = 90, x1 = 650, y0 = 360, y1 = 40;
+  let b = axes(x0, y0, x1 + 40, y1, "time", "current I");
+  const I0 = 90, Iss = 255;
+  const pts = []; for (let t = 0; t <= 1; t += 0.02) { const x = x0 + 6 + t * (x1 - x0 - 10); pts.push([+x.toFixed(1), +(Iss - (Iss - I0) * Math.exp(-t / 0.18)).toFixed(1)]); }
+  b += path(smooth(pts), { color: K.li, w: 5 });
+  b += `<circle cx="${x0 + 6}" cy="${I0}" r="8" fill="${K.li}"/>` + T(x0 + 22, I0 - 4, "I₀ (just after the step)", { size: 18, fill: K.li, weight: "bold" });
+  b += line(x0, Iss, x1, Iss, { color: K.teal, w: 2, dash: "6 5" }) + T(x1 - 4, Iss - 12, "Iss (steady state)", { size: 18, anchor: "end", fill: K.teal, weight: "bold" });
+  b += T(x0 + 220, 170, "salt gradient builds; only Li⁺", { size: 17, fill: K.muted }) + T(x0 + 220, 192, "keeps carrying current", { size: 17, fill: K.muted });
+  b += T(x0 + 10, y0 + 30, "ΔV ≈ 10 mV step", { size: 17, fill: K.text });
+  b += T(x1, y0 + 30, "hours, ≫ L²/D", { size: 17, anchor: "end", fill: K.text });
+  b += rect(470, 50, 200, 76, { fill: K.bg2, rx: 10 }) + T(570, 80, "EIS before and after:", { size: 16, anchor: "middle", fill: K.text }) + T(570, 106, "interface R₀ and Rss", { size: 17, anchor: "middle", fill: K.slate, weight: "bold" });
+  return { w: W, h: H, svg: wrap(W, H, b) };
+};
+
+// 33. Linear sweep voltammetry: oxidative stability
+figs.ec_lsv = () => {
+  const W = 760, H = 440;
+  const x0 = 90, x1 = 680, y0 = 360, y1 = 40;
+  const X = (v) => x0 + ((v - 3.0) / 2.5) * (x1 - x0);
+  let b = axes(x0, y0, x1 + 30, y1, "potential vs Li/Li⁺ / V", "oxidation current");
+  [3.0, 3.5, 4.0, 4.5, 5.0, 5.5].forEach((v) => (b += line(X(v), y0, X(v), y0 + 8, { w: 2 }) + T(X(v), y0 + 58, v.toFixed(1), { size: 17, anchor: "middle", fill: K.muted })));
+  b += `<rect x="${X(3.38)}" y="${y1}" width="${X(3.5) - X(3.38)}" height="${y0 - y1}" fill="${K.teal}" opacity="0.15"/>` + T(X(3.44), y1 + 18, "LFP", { size: 17, anchor: "middle", fill: K.teal, weight: "bold" });
+  b += `<rect x="${X(4.2)}" y="${y1}" width="${X(4.3) - X(4.2)}" height="${y0 - y1}" fill="${K.o}" opacity="0.15"/>` + T(X(4.19), y1 + 18, "NMC charge", { size: 17, anchor: "end", fill: K.o, weight: "bold" });
+  const curve = (on, col, dash) => { const p = []; for (let v = 3.0; v <= 5.5; v += 0.05) p.push([+X(v).toFixed(1), +(y0 - 4 - (v > on ? 900 * Math.pow(v - on, 2.1) : 0)).toFixed(1)]); return path(smooth(p.filter(([, y]) => y > y1)), { color: col, w: 4.5, dash }); };
+  b += curve(3.85, K.li);
+  b += curve(4.45, K.slate, "9 7");
+  b += line(x0, y0 - 40, x1, y0 - 40, { color: K.muted, w: 2, dash: "3 5" }) + T(x0 + 6, y0 - 48, "threshold you choose, e.g. 10 µA cm⁻²", { size: 16, fill: K.muted });
+  b += T(X(3.97), y0 - 120, "PEO–LiTFSI", { size: 18, anchor: "end", fill: K.li, weight: "bold" });
+  b += T(X(5.0), y1 + 150, "more oxidation-", { size: 17, fill: K.slate }) + T(X(5.0), y1 + 172, "resistant hosts", { size: 17, fill: K.slate });
+  b += T(x1, 26, "schematic", { size: 16, anchor: "end", fill: K.o, weight: "bold" });
+  return { w: W, h: H + 30, svg: wrap(W, H + 30, b) };
+};
+
+// 34. Li | SPE | Li galvanostatic cycling behaviours
+figs.ec_symm = () => {
+  const W = 760, H = 450;
+  const x0 = 200, x1 = 740;
+  let b = "";
+  const rows = [
+    ["stable", "flat, symmetric plateaus", K.teal, (k) => 1],
+    ["rising", "growing interphase", K.amber, (k) => 1 + k * 0.09],
+    ["short", "sudden drop, noise", K.o, (k) => (k < 6 ? 1.15 : 0.12)],
+  ];
+  rows.forEach(([t, d, col, amp], r) => {
+    const yc = 75 + r * 140;
+    b += T(x0 - 18, yc - 4, t, { size: 21, anchor: "end", weight: "bold", fill: col }) + T(x0 - 18, yc + 20, d, { size: 15, anchor: "end", fill: K.muted });
+    b += line(x0, yc, x1, yc, { color: K.line, w: 1.5 });
+    let dd = `M${x0},${yc}`;
+    const n = 10, w = (x1 - x0) / n;
+    for (let k = 0; k < n; k++) {
+      const a = 40 * amp(k) * (k % 2 ? 1 : -1);
+      const xa = x0 + k * w;
+      dd += ` L${xa},${yc - a} L${xa + w},${yc - a}`;
+    }
+    if (r === 2) { for (let k = 6; k < 10; k++) { const xa = x0 + k * w; dd += ""; } }
+    b += path(dd, { color: col, w: 3.5 });
+    if (r === 2) for (let k = 0; k < 18; k++) b += line(x0 + 6.3 * w + k * 12, yc - 5 + (k % 3) * 4, x0 + 6.3 * w + k * 12 + 6, yc + 4 - (k % 2) * 7, { color: col, w: 2 });
+  });
+  b += line(x0, 430, x1, 430, { w: 3, marker: "ah" }) + T(x1, 424 - 4, "time", { size: 17, anchor: "end" });
+  return { w: W, h: H, svg: wrap(W, H, b) };
+};
+
 module.exports = { figs, K };
