@@ -1229,4 +1229,46 @@ figs.ec_symm = () => {
   return { w: W, h: H, svg: wrap(W, H, b) };
 };
 
+// 35. Concept map: how the main variables connect
+figs.conceptmap = () => {
+  const W = 1180, H = 470;
+  let b = "";
+  const node = (x, y, w, h, t, sub, col, tint) => rect(x, y, w, h, { fill: tint, stroke: col, sw: 2.5, rx: 14 }) + T(x + w / 2, y + (sub ? 30 : 40), t, { size: 21, anchor: "middle", weight: "bold", fill: K.ink }) + (sub ? T(x + w / 2, y + 54, sub, { size: 16, anchor: "middle", fill: K.muted }) : "");
+  const N = {
+    salt: [20, 30, 230, 70, "Salt content", "EO:Li", K.amber, K.amberL],
+    bind: [20, 140, 230, 70, "Li⁺–host binding", "ether vs carbonyl", K.li, K.liL],
+    temp: [20, 250, 230, 70, "Temperature", "vs Tg and Tm", K.o, K.oL],
+    thick: [20, 360, 230, 70, "Film thickness L", "", K.slate, K.slateL],
+    carr: [440, 20, 250, 70, "Free carriers", "dissolution − pairing", K.teal, K.tealL],
+    mob: [440, 125, 250, 70, "Segmental mobility", "set by T − Tg", K.teal, K.tealL],
+    cryst: [440, 230, 250, 70, "Crystallinity", "gap at EO:Li 6–12", K.teal, K.tealL],
+    tp: [440, 335, 250, 70, "t₊", "Li⁺ share of current", K.li, K.liL],
+    sig: [900, 60, 250, 70, "Conductivity σ", "", K.ink, "#E6EAF0"],
+    asr: [900, 175, 250, 70, "ASR = L/σ", "", K.ink, "#E6EAF0"],
+    ilim: [900, 290, 250, 70, "i(lim), Sand's time", "", K.ink, "#E6EAF0"],
+    dend: [900, 395, 250, 62, "Dendrite risk", "", K.o, K.oL],
+  };
+  const c = (k, side) => { const [x, y, w, h] = N[k]; return side === "r" ? [x + w, y + h / 2] : side === "l" ? [x, y + h / 2] : side === "t" ? [x + w / 2, y] : [x + w / 2, y + h]; };
+  const E = [["salt", "carr", "+"], ["salt", "mob", "−"], ["salt", "cryst", "−"], ["bind", "carr", "+"], ["bind", "tp", "−"], ["temp", "mob", "+"], ["temp", "cryst", "−"],
+    ["carr", "sig", "+"], ["mob", "sig", "+"], ["cryst", "sig", "−"], ["sig", "asr", "−"], ["tp", "ilim", "+"], ["mob", "ilim", "+"], ["ilim", "dend", "−"]];
+  // thickness edges run under the middle column as one trunk, then branch
+  const sgn = (x, y, sg, col) => `<circle cx="${x}" cy="${y}" r="12" fill="#fff" stroke="${col}" stroke-width="2"/>` + T(x, y + 6, sg, { size: 19, anchor: "middle", fill: col, weight: "bold" });
+  b += path(`M250,395 L330,452 L800,452`, { color: K.slate, w: 2.5 });
+  b += path(`M800,452 L840,452 L860,212 L894,210`, { color: K.teal, w: 2.5, marker: "ahT" }) + sgn(852, 300, "+", K.teal);
+  b += path(`M800,452 L870,452 L880,330 L894,327`, { color: K.o, w: 2.5, marker: "ahO" }) + sgn(876, 400, "−", K.o);
+  E.forEach(([a, z, sg], i) => {
+    let p1, p2;
+    if (a === "sig" && z === "asr") { p1 = c(a, "b"); p2 = c(z, "t"); }
+    else if (a === "ilim" && z === "dend") { p1 = c(a, "b"); p2 = c(z, "t"); }
+    else { p1 = c(a, "r"); p2 = c(z, "l"); }
+    const col = sg === "+" ? K.teal : K.o;
+    const off = a === "thick" && z === "asr" ? -14 : 0;
+    b += line(p1[0], p1[1] + off, p2[0] - 6, p2[1], { color: col, w: 2.5, marker: sg === "+" ? "ahT" : "ahO" });
+    const t = a === "sig" || a === "ilim" ? 0.5 : 0.62; const mx = p1[0] + (p2[0] - p1[0]) * t, my = p1[1] + off + (p2[1] - p1[1] - off) * t;
+    b += `<circle cx="${mx}" cy="${my}" r="12" fill="#fff" stroke="${col}" stroke-width="2"/>` + T(mx, my + 6, sg, { size: 19, anchor: "middle", fill: col, weight: "bold" });
+  });
+  Object.values(N).forEach((v) => (b += node(...v)));
+  return { w: W, h: H, svg: wrap(W, H, b) };
+};
+
 module.exports = { figs, K };

@@ -103,6 +103,7 @@ const ALT = {
   ec_bv: "Current decay from I0 to Iss in a Bruce-Vincent polarisation experiment",
   ec_lsv: "Schematic linear sweep voltammetry showing oxidation onset of PEO-LiTFSI versus LFP and NMC potentials",
   ec_symm: "Lithium symmetric cell voltage traces: stable, rising and short-circuit behaviour",
+  conceptmap: "Concept map linking salt content, binding, temperature and thickness to conductivity, resistance, limiting current and dendrite risk",
   clean: "Eight-step PTFE mould cleaning routine: four steps after use and four before the next cast",
 };
 const tag = (slide, text) =>
@@ -1015,6 +1016,58 @@ const ecCard = (s, x, y, w, h, runs) => {
 // ====================================================================
 // SECTION 8 — Wrap-up
 pres.addSection({ title: "Wrap-up" });
+{
+  const s = newSlide("Wrap-up");
+  tag(s, "SYNTHESIS");
+  s.addText("How everything connects", { placeholder: "title" });
+  fig(s, "conceptmap", 0.6, 1.4, 12.1);
+  src(s, "Arrows show the direction of each effect: + raises, − lowers the next quantity. Built from slides 5–45.");
+  s.addNotes("Read left to right. The four things you choose — salt content, the host's Li+ binding, temperature and film thickness — act through free carriers, segmental mobility, crystallinity and t+ to set conductivity, resistance, the limiting current and dendrite risk. Most trade-offs in the deck are two arrows from one input with opposite signs: salt adds carriers but slows segments; strong binding dissolves salt but lowers t+.");
+}
+{
+  const s = newSlide("Wrap-up");
+  tag(s, "SYNTHESIS");
+  s.addText("Equations you should be able to use", { placeholder: "title" });
+  const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 13, align: "left", valign: "middle" } });
+  const c = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 12.5, color: C.text1, align: "left", valign: "middle" }, o) });
+  const e = (t) => c(t, { bold: true, color: C.text2, fontFace: THEME.headFontFace });
+  const rows = [
+    ["Dissolution", "ΔG = ΔH − TΔS", "ΔH < 0, ΔS < 0", "5"],
+    ["PEO crystallinity", "Xc = ΔHm / (w_PEO · ΔH°m)", "ΔH°m ≈ 196–213 J g⁻¹", "10"],
+    ["Weighing", "m(LiTFSI)/m(PEO) = 6.517 / n,  r = 1/n", "n = EO:Li", "11, 30"],
+    ["VTF", "σ = A·T^(−1/2)·exp[−B / (T − T₀)]", "T₀ ≈ Tg − 30 to 50 K", "12"],
+    ["Conductivity", "σ = Σ n·q·μ", "peak at EO:Li ≈ 8–20", "13"],
+    ["Resistance", "ASR = L / σ", "20 µm, 10⁻³ S cm⁻¹ → 2 Ω cm²", "21"],
+    ["EIS conductivity", "σ = L / (Rb · A)", "150 µm, 2 cm², 75 Ω → 10⁻⁴", "37"],
+    ["Bulk capacitance", "C = ε₀εᵣA / L", "≈ 10⁻¹¹–10⁻¹⁰ F", "37"],
+    ["Limiting current", "i(lim) ≈ 2FDc₀ / [(1 − t₊)L]", "∝ 1/L", "41"],
+    ["Sand's time", "τ(s) = πD(c₀F)² / [4(i(1 − t₊))²]", "∝ 1/i²", "42"],
+    ["Bruce–Vincent", "t₊ = Iss(ΔV − I₀R₀) / [I₀(ΔV − Iss·Rss)]", "≈ 0.1–0.3 for PEO", "43"],
+    ["Diffusion time", "τ ≈ L² / D", "100 µm, 10⁻⁷ cm² s⁻¹ → ~1000 s", "43"],
+  ].map(([a, b, d, f]) => [c(a), e(b), c(d), c(f, { align: "center" })]);
+  s.addTable([[hdr("Quantity"), hdr("Equation"), hdr("Typical numbers"), hdr("Slide")], ...rows],
+    { x: 0.6, y: 1.45, w: 12.1, colW: [2.2, 5.0, 3.9, 1.0], rowH: 0.395, border: { type: "solid", pt: 0.75, color: HEX.line }, fill: { color: "FFFFFF" }, margin: [0.02, 0.1, 0.02, 0.1], objectName: "equations-table" });
+  src(s, "Each equation is introduced on the slide listed. The exam's calculation questions use these with fresh numbers each attempt.");
+  s.addNotes("If you can use these twelve equations with the typical numbers beside them, you can answer every calculation question in the exam.");
+}
+{
+  const s = newSlide("Wrap-up");
+  tag(s, "SYNTHESIS");
+  s.addText("Numbers to remember", { placeholder: "title" });
+  const N = [
+    ["−60 °C", "Tg of PEO", C.accent1], ["65 °C", "Tm of PEO", C.accent1], ["≈ 5", "ether O around each Li⁺", C.accent2], ["6–12", "EO:Li crystallinity gap", C.accent2],
+    ["0.50", "Li/EO solubility limit (EO:Li = 2)", C.accent3], ["8–20", "EO:Li conductivity optimum", C.accent3], ["0.1–0.3", "t₊ of PEO–LiTFSI", C.accent4], ["~4 V", "oxidation onset vs Li/Li⁺", C.accent4],
+    ["10⁻²", "liquid σ at 25 °C, S cm⁻¹", C.accent5], ["10⁻⁴", "practical solid target, S cm⁻¹", C.accent5], ["100–300 µm", "EIS conductivity sample", C.accent6], ["10–20 µm", "competitive SPE film", C.accent6],
+  ];
+  N.forEach(([big, lab, col], i) => {
+    const x = 0.6 + (i % 4) * 3.075, y = 1.5 + Math.floor(i / 4) * 1.7;
+    card(s, x, y, 2.9, 1.5, C.background2);
+    s.addText(big, { x: x + 0.2, y: y + 0.12, w: 2.5, h: 0.72, fontSize: 30, bold: true, color: col, fontFace: THEME.headFontFace, margin: 0, isTextBox: true, valign: "middle" });
+    s.addText(lab, { x: x + 0.2, y: y + 0.86, w: 2.5, h: 0.55, fontSize: 13, color: C.text1, margin: 0, isTextBox: true, valign: "top" });
+  });
+  src(s, "Values from slides 3, 7, 9, 11, 13, 18, 20, 39 and 44.");
+  s.addNotes("Twelve numbers that anchor the whole topic. Try covering the labels and recalling what each number means, then the reverse.");
+}
 {
   const s = newSlide("Wrap-up", "DARK_CONTENT");
   s.addText("Takeaways", { placeholder: "title" });

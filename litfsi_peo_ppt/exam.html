@@ -4,27 +4,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap">
 <style>
-/* Layout: a single study column — header, topic mastery strip, one question card at a time, progress footer.
-   Colour code follows the deck: teal = PEO, violet = Li⁺, amber = TFSI⁻. */
+/* Layout: one study column. Header + three tabs (Final exam · Mastery drill · History); the exam view adds a
+   sticky bar with timer and a question navigator. Colour code follows the deck: teal = PEO, violet = Li⁺, amber = TFSI⁻. */
 :root {
-  --bg: #F3F5F7;
-  --surface: #FFFFFF;
-  --surface-2: #E9EEF1;
-  --ink: #14213D;
-  --text: #1F2937;
-  --muted: #5B6472;
-  --line: #CDD5DC;
-  --teal: #1F7A7A;
-  --teal-soft: #D3EBE8;
-  --li: #7B3FA0;
-  --li-soft: #EADCF3;
-  --amber: #B8741B;
-  --amber-soft: #FBE9CF;
-  --good: #2E7D4F;
-  --good-soft: #DCEFE3;
-  --bad: #C0392B;
-  --bad-soft: #F8DEDA;
-  --focus: #7B3FA0;
+  --bg: #F3F5F7; --surface: #FFFFFF; --surface-2: #E9EEF1; --ink: #14213D; --text: #1F2937; --muted: #5B6472; --line: #CDD5DC;
+  --teal: #1F7A7A; --teal-soft: #D3EBE8; --li: #7B3FA0; --li-soft: #EADCF3; --amber: #B8741B; --amber-soft: #FBE9CF;
+  --good: #2E7D4F; --good-soft: #DCEFE3; --bad: #C0392B; --bad-soft: #F8DEDA; --part: #A86A12; --part-soft: #FBEBD3; --focus: #7B3FA0;
+  --plate: #FFFFFF;
   --font-display: "Literata", Cambria, Georgia, serif;
   --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -33,66 +19,81 @@
   :root:not([data-theme="light"]) {
     --bg: #0F1624; --surface: #182233; --surface-2: #213049; --ink: #EEF2F7; --text: #DCE3EC; --muted: #9AA8BA; --line: #33445E;
     --teal: #4FB3AE; --teal-soft: #173B3E; --li: #C08BE0; --li-soft: #36264A; --amber: #E9A64B; --amber-soft: #3F3020;
-    --good: #5CC489; --good-soft: #173826; --bad: #F07A6C; --bad-soft: #3F2220; --focus: #C08BE0; color-scheme: dark;
+    --good: #5CC489; --good-soft: #173826; --bad: #F07A6C; --bad-soft: #3F2220; --part: #E9A64B; --part-soft: #3F3020; --focus: #C08BE0;
+    --plate: #F4F6F8; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0F1624; --surface: #182233; --surface-2: #213049; --ink: #EEF2F7; --text: #DCE3EC; --muted: #9AA8BA; --line: #33445E;
   --teal: #4FB3AE; --teal-soft: #173B3E; --li: #C08BE0; --li-soft: #36264A; --amber: #E9A64B; --amber-soft: #3F3020;
-  --good: #5CC489; --good-soft: #173826; --bad: #F07A6C; --bad-soft: #3F2220; --focus: #C08BE0; color-scheme: dark;
+  --good: #5CC489; --good-soft: #173826; --bad: #F07A6C; --bad-soft: #3F2220; --part: #E9A64B; --part-soft: #3F3020; --focus: #C08BE0;
+  --plate: #F4F6F8; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
   background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 48px;
 }
-.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 22px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 900px; margin: 0 auto; display: grid; gap: 20px; }
 header { display: grid; gap: 10px; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
 h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; color: var(--ink); margin: 0; text-wrap: balance; }
-.lede { margin: 0; color: var(--muted); max-width: 62ch; }
-.formula { font-family: var(--font-mono); color: var(--li); }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--ink); margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 66ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .opt:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.modes { display: flex; flex-wrap: wrap; gap: 8px; }
-.mode {
-  font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--line);
-  background: var(--surface); color: var(--text); cursor: pointer;
-}
-.mode[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.mode:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 4vw, 28px); display: grid; gap: 16px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.choice { border: 1.5px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; align-content: start; background: var(--surface); }
+.choice h3 { margin: 0; font-size: 18px; color: var(--ink); }
+.choice p { margin: 0; color: var(--muted); font-size: 14px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row.between { justify-content: space-between; }
+select, .txt { font: 15px var(--font-body); padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); max-width: 100%; }
+label.chk { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
 
-.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-.topic {
-  text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px;
-  cursor: pointer; display: grid; gap: 6px; color: var(--text); font: inherit;
-}
-.topic[aria-pressed="true"] { border-color: var(--teal); box-shadow: inset 0 0 0 1.5px var(--teal); }
-.topic .name { font-weight: 600; font-size: 14px; }
-.topic .meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
-.bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--teal); border-radius: 3px; transition: width .3s ease; }
-.topics[hidden] { display: none; }
+.btn { font: 600 15px var(--font-body); padding: 11px 18px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: var(--surface); }
+.btn.li { background: var(--li); border-color: var(--li); color: var(--surface); }
+.btn.ghost { background: transparent; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.link { background: none; border: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+.link.danger { color: var(--bad); }
 
-.status { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* exam bar */
+.bar-sticky { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px; display: grid; gap: 8px; }
+.status { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .status b { color: var(--ink); font-weight: 600; }
-.track { flex: 1 1 200px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; min-width: 120px; }
-.track > i { display: block; height: 100%; background: var(--li); width: 0; transition: width .3s ease; }
+.status .timer.low b { color: var(--bad); }
+.track { flex: 1 1 180px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; min-width: 100px; }
+.track > i { display: block; height: 100%; background: var(--li); transition: width .3s ease; }
+.nav { display: flex; flex-wrap: wrap; gap: 5px; }
+.nav button { width: 32px; height: 30px; border-radius: 7px; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); font: 600 12px var(--font-mono); cursor: pointer; position: relative; }
+.nav button.ans { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-soft); }
+.nav button.cur { border-color: var(--ink); color: var(--ink); }
+.nav button.flag::after { content: ""; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.nav button.r-good { background: var(--good-soft); color: var(--good); border-color: var(--good-soft); }
+.nav button.r-part { background: var(--part-soft); color: var(--part); border-color: var(--part-soft); }
+.nav button.r-bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-soft); }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: clamp(18px, 4vw, 30px); display: grid; gap: 18px; min-width: 0; }
+/* question */
 .qhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chip { font-family: var(--font-mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .chip.kind { background: var(--li-soft); color: var(--li); }
 .chip.slide { background: var(--teal-soft); color: var(--teal); }
-.stem { font-family: var(--font-display); font-weight: 600; font-size: clamp(19px, 3vw, 23px); line-height: 1.35; color: var(--ink); margin: 0; text-wrap: pretty; }
-.hint { color: var(--muted); font-size: 14px; margin: -8px 0 0; }
-
+.chip.box { background: var(--amber-soft); color: var(--amber); }
+.stem { font-family: var(--font-display); font-weight: 600; font-size: clamp(18px, 3vw, 22px); line-height: 1.38; color: var(--ink); margin: 0; text-wrap: pretty; }
+.hint { color: var(--muted); font-size: 14px; margin: -6px 0 0; }
+.fig { background: var(--plate); border-radius: 12px; padding: 10px; overflow-x: auto; }
+.fig svg { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; }
 .opts { display: grid; gap: 10px; }
-.opt {
-  display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; text-align: left; width: 100%;
-  border: 1.5px solid var(--line); background: var(--surface); color: var(--text); border-radius: 12px; padding: 12px 14px;
-  cursor: pointer; font: inherit; line-height: 1.45;
-}
+.opt { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; text-align: left; width: 100%; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; line-height: 1.45; }
 .opt:hover:not([disabled]) { border-color: var(--teal); }
 .opt .key { font-family: var(--font-mono); font-size: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
 .opt[aria-pressed="true"] { border-color: var(--li); background: var(--li-soft); }
@@ -102,118 +103,96 @@ h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 
 .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .opt.wrong .key { background: var(--bad); color: var(--surface); }
 .opt[disabled] { cursor: default; }
-
 .numrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.numrow input {
-  font: 600 18px var(--font-mono); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line);
-  background: var(--surface); color: var(--ink); width: min(240px, 100%);
-}
+.numrow input { font: 600 18px var(--font-mono); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); width: min(240px, 100%); }
 .numrow input.right { border-color: var(--good); background: var(--good-soft); }
 .numrow input.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .unit { font-family: var(--font-mono); color: var(--muted); }
-
+textarea.txt { width: 100%; min-height: 130px; resize: vertical; line-height: 1.5; }
 .order { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.order li {
-  display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; border: 1.5px solid var(--line);
-  border-radius: 12px; padding: 8px 10px 8px 12px; background: var(--surface);
-}
+.order li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px 8px 12px; background: var(--surface); }
 .order li .n { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 .order li.right { border-color: var(--good); background: var(--good-soft); }
 .order li.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .mv { display: flex; gap: 4px; }
-.mv button {
-  width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink);
-  font: 600 15px var(--font-mono); cursor: pointer;
-}
+.mv button { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font: 600 15px var(--font-mono); cursor: pointer; }
 .mv button[disabled] { opacity: .35; cursor: default; }
 
-.feedback { border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.feedback { border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; }
 .feedback.good { background: var(--good-soft); }
+.feedback.part { background: var(--part-soft); }
 .feedback.bad { background: var(--bad-soft); }
-.feedback .verdict { font-weight: 600; color: var(--ink); }
+.feedback .verdict { font-weight: 600; }
 .feedback.good .verdict { color: var(--good); }
+.feedback.part .verdict { color: var(--part); }
 .feedback.bad .verdict { color: var(--bad); }
-.feedback p { margin: 0; max-width: 68ch; }
-.feedback .ans { font-family: var(--font-mono); font-size: 14px; }
+.feedback p { margin: 0; max-width: 70ch; }
+.ans { font-family: var(--font-mono); font-size: 14px; }
+.keyidea { border: 1.5px dashed var(--teal); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.keyidea .lbl { font-family: var(--font-mono); font-size: 12px; color: var(--teal); letter-spacing: .04em; text-transform: uppercase; }
+.keyidea p { margin: 0; }
+.model { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.model p { margin: 0; }
+.points { display: grid; gap: 6px; }
+.yours { white-space: pre-wrap; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
-.actions .grp { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn {
-  font: 600 15px var(--font-body); padding: 11px 18px; border-radius: 10px; border: 1.5px solid var(--line);
-  background: var(--surface); color: var(--ink); cursor: pointer;
-}
-.btn.primary { background: var(--teal); border-color: var(--teal); color: var(--surface); }
-.btn[disabled] { opacity: .45; cursor: default; }
-.kbd { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.actions .grp { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.confirm { background: var(--amber-soft); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 
-.results { display: grid; gap: 18px; }
+/* report */
 .score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
 .score .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 9vw, 64px); color: var(--ink); line-height: 1; font-variant-numeric: tabular-nums; }
-.score .of { font-family: var(--font-mono); color: var(--muted); }
-.breakdown { display: grid; gap: 10px; }
-.brow { display: grid; grid-template-columns: minmax(140px, 220px) 1fr 64px; gap: 12px; align-items: center; font-size: 14px; }
+.breakdown { display: grid; gap: 8px; }
+.brow { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 70px; gap: 12px; align-items: center; font-size: 14px; }
 .brow .v { font-family: var(--font-mono); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-.missed { display: grid; gap: 12px; }
-.missed .item { border-left: 0; background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
-.missed .item .q { font-weight: 600; color: var(--ink); }
-.missed .item .a { font-family: var(--font-mono); font-size: 13px; color: var(--good); }
-.missed .item p { margin: 0; font-size: 14px; color: var(--muted); }
-.empty { text-align: left; display: grid; gap: 10px; }
-.empty h2 { font-family: var(--font-display); margin: 0; color: var(--ink); font-size: 22px; }
+.bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--teal); border-radius: 4px; }
+.bar.li > i { background: var(--li); }
+.restudy { display: grid; gap: 10px; }
+.restudy .item { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.restudy .item b { color: var(--ink); }
+.review { display: grid; gap: 12px; }
+.review .item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; }
+.review .item .q { font-weight: 600; color: var(--ink); }
+.review .item .mark { font-family: var(--font-mono); font-size: 12px; }
+.review .good { color: var(--good); } .review .part { color: var(--part); } .review .bad { color: var(--bad); }
+.review .item p { margin: 0; font-size: 14px; }
+table.hist { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.hist th, table.hist td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+table.hist td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.tablewrap { overflow-x: auto; }
+.chart svg { width: 100%; height: auto; display: block; }
+.empty { display: grid; gap: 8px; }
 .empty p { margin: 0; color: var(--muted); }
 
 footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
-.reset { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.link { background: none; border: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
-.link.danger { color: var(--bad); }
-
-@media (max-width: 520px) {
-  .brow { grid-template-columns: 1fr 52px; }
+.kbd { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+@media (max-width: 560px) {
+  .brow { grid-template-columns: 1fr 60px; }
   .brow .bar { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-</style>
 
+</style>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Study companion · LiTFSI in PEO deck (49 slides)</div>
+    <div class="eyebrow">Study companion · LiTFSI in PEO deck (52 slides)</div>
     <h1>PEO–LiTFSI Mastery Exam</h1>
-    <p class="lede">68 questions across the whole deck: dissolution, phase behaviour, Li⁺ transport, the gap to liquids, other host polymers, casting, EIS, and cell performance from limiting current to Sand's time. Calculations use the deck's numbers, e.g. <span class="formula">σ = L / (R<sub>b</sub>·A)</span>. Each answer points back to its slide.</p>
-    <div class="modes" role="group" aria-label="Exam mode">
-      <button class="mode" id="mode-practice" data-mode="practice" aria-pressed="true">Practice by topic</button>
-      <button class="mode" id="mode-mock" data-mode="mock" aria-pressed="false">Mock exam · 20 questions</button>
-      <button class="mode" id="mode-review" data-mode="review" aria-pressed="false">Review mistakes</button>
+    <p class="lede">123 questions tied to every content slide. Take the <b>final exam</b> to see where you stand, use the <b>mastery drill</b> until every section is green, and track your progress in <b>history</b>. Numbers in calculations change each time, and open questions ask you to explain in your own words.</p>
+    <div class="tabs" role="group" aria-label="Sections of the app">
+      <button class="tab" id="tab-exam" data-view="exam" aria-pressed="true">Final exam</button>
+      <button class="tab" id="tab-drill" data-view="drill" aria-pressed="false">Mastery drill</button>
+      <button class="tab" id="tab-history" data-view="history" aria-pressed="false">History</button>
     </div>
   </header>
-
-  <section class="topics" id="topics" aria-label="Topics and your mastery"></section>
-
-  <div class="status" id="status"></div>
-
-  <main class="card" id="card" aria-live="polite"></main>
-
-  <footer>
-    <span>Progress is saved in this browser only. Keys: <span class="kbd">1–5</span> choose · <span class="kbd">Enter</span> check / next</span>
-    <span class="reset" id="reset"><button class="link" id="reset-start">Reset my progress</button></span>
-  </footer>
+  <main id="main" aria-live="polite"></main>
+  <footer><span>Progress and history are saved in this browser only.</span><span>Keys: <span class="kbd">1–6</span> choose · <span class="kbd">Enter</span> check / next</span></footer>
 </div>
-
 <script>
-const TOPICS = [
-  ["comp", "Components & history"],
-  ["diss", "Dissolution & structure"],
-  ["phase", "Phase, DSC & solubility"],
-  ["trans", "Li⁺ transport"],
-  ["gap", "Limits & closing the gap"],
-  ["beyond", "Beyond PEO"],
-  ["cast", "Casting & mould care"],
-  ["meas", "Measuring films"],
-  ["echem", "Electrochemical performance"],
-];
-const TNAME = Object.fromEntries(TOPICS);
-
-// type: single | multi | num | order
-const Q = [
+const FIGS = {"phase":"<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 780 570\" width=\"780\" height=\"570\">\n<defs>\n  <marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#1F2937\"/></marker>\n  <marker id=\"ahT\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#1F7A7A\"/></marker>\n  <marker id=\"ahO\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#D1495B\"/></marker>\n  <marker id=\"ahL\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#7B3FA0\"/></marker>\n  <marker id=\"ahA\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#D98E2B\"/></marker>\n  <marker id=\"ahW\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#FFFFFF\"/></marker>\n  <radialGradient id=\"liGlow\"><stop offset=\"0\" stop-color=\"#7B3FA0\" stop-opacity=\"0.45\"/><stop offset=\"1\" stop-color=\"#7B3FA0\" stop-opacity=\"0\"/></radialGradient>\n  <radialGradient id=\"anGlow\"><stop offset=\"0\" stop-color=\"#D98E2B\" stop-opacity=\"0.35\"/><stop offset=\"1\" stop-color=\"#D98E2B\" stop-opacity=\"0\"/></radialGradient>\n  <pattern id=\"hatch\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"10\" stroke=\"#7B3FA0\" stroke-width=\"2\" stroke-opacity=\"0.35\"/></pattern>\n</defs><rect x=\"228.8888888888889\" y=\"355.6756756756757\" width=\"119.04761904761898\" height=\"84.32432432432432\" fill=\"url(#hatch)\"/><path d=\"M90,299.5 C99.0,302.0 123.1,307.0 144.2,314.6 C165.3,322.2 198.3,338.4 216.4,344.9 C234.5,351.4 239.0,357.5 252.5,353.5 C266.0,349.5 281.7,329.0 297.6,321.1 C313.6,313.2 331.6,306.6 348.2,305.9 C364.8,305.2 379.8,323.3 396.9,316.8 C414.0,310.3 427.0,291.5 451.1,267 C475.2,242.5 514.3,182.3 541.4,169.7 C568.5,157.1 588.6,202.2 613.6,191.4 C638.6,180.6 670.2,126.5 691.3,104.9 C712.4,83.3 731.9,68.8 740,61.6\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"90\" y1=\"353.51351351351354\" x2=\"348.19444444444446\" y2=\"353.51351351351354\" stroke=\"#14213D\" stroke-width=\"2.5\" stroke-dasharray=\"8 6\"/><line x1=\"348.19444444444446\" y1=\"316.7567567567568\" x2=\"541.3888888888889\" y2=\"316.7567567567568\" stroke=\"#14213D\" stroke-width=\"2.5\" stroke-dasharray=\"8 6\"/><line x1=\"347.9365079365079\" y1=\"305.94594594594594\" x2=\"347.9365079365079\" y2=\"440\" stroke=\"#7B3FA0\" stroke-width=\"3\"/><text x=\"347.9365079365079\" y=\"502\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#7B3FA0\" text-anchor=\"middle\" font-weight=\"bold\">P(EO)₆</text><line x1=\"541.3888888888889\" y1=\"169.72972972972974\" x2=\"541.3888888888889\" y2=\"440\" stroke=\"#7B3FA0\" stroke-width=\"3\"/><text x=\"541.3888888888889\" y=\"502\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#7B3FA0\" text-anchor=\"middle\" font-weight=\"bold\">P(EO)₃</text><line x1=\"691.8518518518518\" y1=\"104.86486486486484\" x2=\"691.8518518518518\" y2=\"440\" stroke=\"#7B3FA0\" stroke-width=\"3\"/><text x=\"691.8518518518518\" y=\"502\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#7B3FA0\" text-anchor=\"middle\" font-weight=\"bold\">P(EO)₂</text><line x1=\"90\" y1=\"392.43243243243245\" x2=\"740\" y2=\"392.43243243243245\" stroke=\"#D1495B\" stroke-width=\"2\" stroke-dasharray=\"3 5\"/><text x=\"443.8888888888889\" y=\"384.43243243243245\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#D1495B\" text-anchor=\"middle\">room temp.</text><line x1=\"90\" y1=\"440\" x2=\"740\" y2=\"440\" stroke=\"#1F2937\" stroke-width=\"3\"/><line x1=\"90\" y1=\"440\" x2=\"90\" y2=\"40\" stroke=\"#1F2937\" stroke-width=\"3\"/><text x=\"30\" y=\"240\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"22\" fill=\"#1F2937\" text-anchor=\"middle\" transform=\"rotate(-90 30 240)\">Temperature →</text><line x1=\"90\" y1=\"440\" x2=\"90\" y2=\"448\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"90\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"middle\">∞</text><line x1=\"175.97883597883597\" y1=\"440\" x2=\"175.97883597883597\" y2=\"448\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"175.97883597883597\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"middle\">20</text><line x1=\"228.8888888888889\" y1=\"440\" x2=\"228.8888888888889\" y2=\"448\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"228.8888888888889\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"middle\">12</text><line x1=\"290.61728395061726\" y1=\"440\" x2=\"290.61728395061726\" y2=\"448\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"290.61728395061726\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"middle\">8</text><line x1=\"347.9365079365079\" y1=\"440\" x2=\"347.9365079365079\" y2=\"448\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"347.9365079365079\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"middle\">6</text><line x1=\"541.3888888888889\" y1=\"440\" x2=\"541.3888888888889\" y2=\"448\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"541.3888888888889\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"middle\">3</text><line x1=\"691.8518518518518\" y1=\"440\" x2=\"691.8518518518518\" y2=\"448\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"691.8518518518518\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"middle\">2</text><text x=\"84\" y=\"472\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B6472\" text-anchor=\"end\" font-weight=\"bold\">EO:Li</text><text x=\"451.11111111111114\" y=\"40\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"24\" fill=\"#1F7A7A\" text-anchor=\"middle\" font-weight=\"bold\">amorphous melt (L)</text><text x=\"98\" y=\"280\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#1F2937\" text-anchor=\"start\">Tm(PEO) ≈ 65 °C</text><text x=\"96\" y=\"340.5405405405405\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#5B6472\" text-anchor=\"start\">PEO(c)+L</text><text x=\"96\" y=\"424.86486486486484\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#5B6472\" text-anchor=\"start\">PEO(c)+P(EO)₆</text><text x=\"306.66666666666663\" y=\"180.54054054054052\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#7B3FA0\" text-anchor=\"middle\" font-weight=\"bold\">slow to crystallise:</text><text x=\"306.66666666666663\" y=\"202.54054054054052\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#7B3FA0\" text-anchor=\"middle\" font-weight=\"bold\">often amorphous at RT</text><line x1=\"297.6388888888889\" y1=\"210.54054054054052\" x2=\"288.6111111111111\" y2=\"375.1351351351351\" stroke=\"#7B3FA0\" stroke-width=\"2\" marker-end=\"url(#ahL)\"/><text x=\"198.33333333333331\" y=\"381.6216216216216\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#14213D\" text-anchor=\"middle\">eutectic</text><text x=\"443.8888888888889\" y=\"427.02702702702703\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#5B6472\" text-anchor=\"middle\">P(EO)₆ + P(EO)₃</text><text x=\"740\" y=\"28\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#D1495B\" text-anchor=\"end\" font-weight=\"bold\">SCHEMATIC – not to scale</text><text x=\"415\" y=\"522\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#1F2937\" text-anchor=\"middle\">salt content →</text></svg>","dsc":"<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 780 630\" width=\"780\" height=\"630\">\n<defs>\n  <marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#1F2937\"/></marker>\n  <marker id=\"ahT\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#1F7A7A\"/></marker>\n  <marker id=\"ahO\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#D1495B\"/></marker>\n  <marker id=\"ahL\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#7B3FA0\"/></marker>\n  <marker id=\"ahA\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#D98E2B\"/></marker>\n  <marker id=\"ahW\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#FFFFFF\"/></marker>\n  <radialGradient id=\"liGlow\"><stop offset=\"0\" stop-color=\"#7B3FA0\" stop-opacity=\"0.45\"/><stop offset=\"1\" stop-color=\"#7B3FA0\" stop-opacity=\"0\"/></radialGradient>\n  <radialGradient id=\"anGlow\"><stop offset=\"0\" stop-color=\"#D98E2B\" stop-opacity=\"0.35\"/><stop offset=\"1\" stop-color=\"#D98E2B\" stop-opacity=\"0\"/></radialGradient>\n  <pattern id=\"hatch\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"10\" stroke=\"#7B3FA0\" stroke-width=\"2\" stroke-opacity=\"0.35\"/></pattern>\n</defs><path d=\"M120,80 C120.6,80.0 122.4,80.0 123.6,80 C124.8,80.0 125.9,80.0 127.1,80 C128.3,80.0 129.5,80.0 130.7,80 C131.9,80.0 133.0,80.0 134.2,80 C135.4,80.0 136.6,80.0 137.8,80 C139.0,80.0 140.1,80.0 141.3,80 C142.5,80.0 143.7,80.0 144.9,80 C146.1,80.0 147.2,80.0 148.4,80 C149.6,80.0 150.8,80.0 152,80 C153.2,80.0 154.4,80.0 155.6,80 C156.8,80.0 157.9,80.0 159.1,80 C160.3,80.0 161.5,80.0 162.7,80 C163.9,80.0 165.0,80.1 166.2,80.1 C167.4,80.1 168.6,80.2 169.8,80.2 C171.0,80.2 172.1,80.2 173.3,80.3 C174.5,80.4 175.7,80.5 176.9,80.6 C178.1,80.7 179.2,80.9 180.4,81.1 C181.6,81.3 182.8,81.6 184,82 C185.2,82.4 186.4,82.9 187.6,83.4 C188.8,83.9 189.9,84.5 191.1,85 C192.3,85.5 193.5,86.1 194.7,86.6 C195.9,87.1 197.0,87.6 198.2,88 C199.4,88.4 200.6,88.7 201.8,88.9 C203.0,89.1 204.1,89.3 205.3,89.4 C206.5,89.5 207.7,89.6 208.9,89.7 C210.1,89.8 211.2,89.8 212.4,89.8 C213.6,89.8 214.8,89.9 216,89.9 C217.2,89.9 218.4,90.0 219.6,90 C220.8,90.0 221.9,90.0 223.1,90 C224.3,90.0 225.5,90.0 226.7,90 C227.9,90.0 229.0,90.0 230.2,90 C231.4,90.0 232.6,90.0 233.8,90 C235.0,90.0 236.1,90.0 237.3,90 C238.5,90.0 239.7,90.0 240.9,90 C242.1,90.0 243.2,90.0 244.4,90 C245.6,90.0 246.8,90.0 248,90 C249.2,90.0 250.4,90.0 251.6,90 C252.8,90.0 253.9,90.0 255.1,90 C256.3,90.0 257.5,90.0 258.7,90 C259.9,90.0 261.0,90.0 262.2,90 C263.4,90.0 264.6,90.0 265.8,90 C267.0,90.0 268.1,90.0 269.3,90 C270.5,90.0 271.7,90.0 272.9,90 C274.1,90.0 275.2,90.0 276.4,90 C277.6,90.0 278.8,90.0 280,90 C281.2,90.0 282.4,90.0 283.6,90 C284.8,90.0 285.9,90.0 287.1,90 C288.3,90.0 289.5,90.0 290.7,90 C291.9,90.0 293.0,90.0 294.2,90 C295.4,90.0 296.6,90.0 297.8,90 C299.0,90.0 300.1,90.0 301.3,90 C302.5,90.0 303.7,90.0 304.9,90 C306.1,90.0 307.2,90.0 308.4,90 C309.6,90.0 310.8,90.0 312,90 C313.2,90.0 314.4,90.0 315.6,90 C316.8,90.0 317.9,90.0 319.1,90 C320.3,90.0 321.5,90.0 322.7,90 C323.9,90.0 325.0,90.0 326.2,90 C327.4,90.0 328.6,90.0 329.8,90 C331.0,90.0 332.1,90.0 333.3,90 C334.5,90.0 335.7,90.0 336.9,90 C338.1,90.0 339.2,90.0 340.4,90 C341.6,90.0 342.8,90.0 344,90 C345.2,90.0 346.4,90.0 347.6,90 C348.8,90.0 349.9,90.0 351.1,90 C352.3,90.0 353.5,90.0 354.7,90 C355.9,90.0 357.0,90.0 358.2,90 C359.4,90.0 360.6,90.0 361.8,90 C363.0,90.0 364.1,90.0 365.3,90 C366.5,90.0 367.7,90.0 368.9,90 C370.1,90.0 371.2,90.0 372.4,90 C373.6,90.0 374.8,90.0 376,90 C377.2,90.0 378.4,90.0 379.6,90 C380.8,90.0 381.9,90.0 383.1,90 C384.3,90.0 385.5,90.0 386.7,90 C387.9,90.0 389.0,90.0 390.2,90 C391.4,90.0 392.6,90.0 393.8,90 C395.0,90.0 396.1,90.0 397.3,90 C398.5,90.0 399.7,90.0 400.9,90 C402.1,90.0 403.2,90.0 404.4,90 C405.6,90.0 406.8,90.0 408,90 C409.2,90.0 410.4,90.0 411.6,90 C412.8,90.0 413.9,90.0 415.1,90 C416.3,90.0 417.5,90.0 418.7,90 C419.9,90.0 421.0,90.0 422.2,90 C423.4,90.0 424.6,90.0 425.8,90 C427.0,90.0 428.1,90.0 429.3,90 C430.5,90.0 431.7,90.0 432.9,90 C434.1,90.0 435.2,90.0 436.4,90 C437.6,90.0 438.8,90.0 440,90 C441.2,90.0 442.4,90.1 443.6,90.1 C444.8,90.1 445.9,90.1 447.1,90.2 C448.3,90.3 449.5,90.4 450.7,90.6 C451.9,90.8 453.0,91.0 454.2,91.4 C455.4,91.8 456.6,92.3 457.8,93.1 C459.0,93.9 460.1,94.8 461.3,96.2 C462.5,97.6 463.7,99.3 464.9,101.5 C466.1,103.7 467.2,106.4 468.4,109.5 C469.6,112.6 470.8,116.3 472,120.1 C473.2,123.9 474.4,128.4 475.6,132.5 C476.8,136.6 477.9,141.1 479.1,144.8 C480.3,148.5 481.5,152.1 482.7,154.6 C483.9,157.1 485.0,159.0 486.2,159.7 C487.4,160.4 488.6,159.9 489.8,158.6 C491.0,157.3 492.1,154.8 493.3,151.8 C494.5,148.8 495.7,144.7 496.9,140.8 C498.1,136.9 499.2,132.3 500.4,128.2 C501.6,124.1 502.8,119.9 504,116.3 C505.2,112.7 506.4,109.3 507.6,106.5 C508.8,103.7 509.9,101.4 511.1,99.5 C512.3,97.6 513.5,96.2 514.7,95 C515.9,93.8 517.0,93.1 518.2,92.4 C519.4,91.7 520.6,91.3 521.8,91 C523.0,90.7 524.1,90.5 525.3,90.4 C526.5,90.3 527.7,90.3 528.9,90.2 C530.1,90.2 531.2,90.1 532.4,90.1 C533.6,90.1 534.8,90.0 536,90 C537.2,90.0 538.4,90.0 539.6,90 C540.8,90.0 541.9,90.0 543.1,90 C544.3,90.0 545.5,90.0 546.7,90 C547.9,90.0 549.0,90.0 550.2,90 C551.4,90.0 552.6,90.0 553.8,90 C555.0,90.0 556.1,90.0 557.3,90 C558.5,90.0 559.7,90.0 560.9,90 C562.1,90.0 563.2,90.0 564.4,90 C565.6,90.0 566.8,90.0 568,90 C569.2,90.0 570.4,90.0 571.6,90 C572.8,90.0 573.9,90.0 575.1,90 C576.3,90.0 577.5,90.0 578.7,90 C579.9,90.0 581.0,90.0 582.2,90 C583.4,90.0 584.6,90.0 585.8,90 C587.0,90.0 588.1,90.0 589.3,90 C590.5,90.0 591.7,90.0 592.9,90 C594.1,90.0 595.2,90.0 596.4,90 C597.6,90.0 598.8,90.0 600,90 C601.2,90.0 602.4,90.0 603.6,90 C604.8,90.0 605.9,90.0 607.1,90 C608.3,90.0 609.5,90.0 610.7,90 C611.9,90.0 613.0,90.0 614.2,90 C615.4,90.0 616.6,90.0 617.8,90 C619.0,90.0 620.1,90.0 621.3,90 C622.5,90.0 623.7,90.0 624.9,90 C626.1,90.0 627.2,90.0 628.4,90 C629.6,90.0 630.8,90.0 632,90 C633.2,90.0 634.4,90.0 635.6,90 C636.8,90.0 637.9,90.0 639.1,90 C640.3,90.0 641.5,90.0 642.7,90 C643.9,90.0 645.0,90.0 646.2,90 C647.4,90.0 648.6,90.0 649.8,90 C651.0,90.0 652.1,90.0 653.3,90 C654.5,90.0 655.7,90.0 656.9,90 C658.1,90.0 659.2,90.0 660.4,90 C661.6,90.0 662.8,90.0 664,90 C665.2,90.0 666.4,90.0 667.6,90 C668.8,90.0 669.9,90.0 671.1,90 C672.3,90.0 673.5,90.0 674.7,90 C675.9,90.0 677.0,90.0 678.2,90 C679.4,90.0 680.6,90.0 681.8,90 C683.0,90.0 684.1,90.0 685.3,90 C686.5,90.0 687.7,90.0 688.9,90 C690.1,90.0 691.2,90.0 692.4,90 C693.6,90.0 694.8,90.0 696,90 C697.2,90.0 698.4,90.0 699.6,90 C700.8,90.0 701.9,90.0 703.1,90 C704.3,90.0 705.5,90.0 706.7,90 C707.9,90.0 709.0,90.0 710.2,90 C711.4,90.0 712.6,90.0 713.8,90 C715.0,90.0 716.1,90.0 717.3,90 C718.5,90.0 719.7,90.0 720.9,90 C722.1,90.0 723.2,90.0 724.4,90 C725.6,90.0 726.8,90.0 728,90 C729.2,90.0 730.4,90.0 731.6,90 C732.8,90.0 733.9,90.0 735.1,90 C736.3,90.0 737.5,90.0 738.7,90 C739.9,90.0 741.0,90.0 742.2,90 C743.4,90.0 744.6,90.0 745.8,90 C747.0,90.0 748.1,90.0 749.3,90 C750.5,90.0 751.7,90.0 752.9,90 C754.1,90.0 755.2,90.0 756.4,90 C757.6,90.0 759.4,90.0 760,90\" fill=\"none\" stroke=\"#1F7A7A\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"110\" y=\"86\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#1F7A7A\" text-anchor=\"end\" font-weight=\"bold\">PEO</text><text x=\"110\" y=\"108\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"16\" fill=\"#5B6472\" text-anchor=\"end\">no salt</text><line x1=\"191.11111111111111\" y1=\"68\" x2=\"191.11111111111111\" y2=\"78\" stroke=\"#1F2937\" stroke-width=\"2\"/><path d=\"M120,168 C120.6,168.0 122.4,168.0 123.6,168 C124.8,168.0 125.9,168.0 127.1,168 C128.3,168.0 129.5,168.0 130.7,168 C131.9,168.0 133.0,168.0 134.2,168 C135.4,168.0 136.6,168.0 137.8,168 C139.0,168.0 140.1,168.0 141.3,168 C142.5,168.0 143.7,168.0 144.9,168 C146.1,168.0 147.2,168.0 148.4,168 C149.6,168.0 150.8,168.0 152,168 C153.2,168.0 154.4,168.0 155.6,168 C156.8,168.0 157.9,168.0 159.1,168 C160.3,168.0 161.5,168.0 162.7,168 C163.9,168.0 165.0,168.0 166.2,168 C167.4,168.0 168.6,168.0 169.8,168 C171.0,168.0 172.1,168.0 173.3,168 C174.5,168.0 175.7,168.0 176.9,168 C178.1,168.0 179.2,168.0 180.4,168 C181.6,168.0 182.8,168.0 184,168 C185.2,168.0 186.4,168.0 187.6,168 C188.8,168.0 189.9,168.0 191.1,168 C192.3,168.0 193.5,168.0 194.7,168 C195.9,168.0 197.0,168.0 198.2,168 C199.4,168.0 200.6,168.1 201.8,168.1 C203.0,168.1 204.1,168.2 205.3,168.2 C206.5,168.2 207.7,168.2 208.9,168.3 C210.1,168.4 211.2,168.5 212.4,168.6 C213.6,168.7 214.8,168.9 216,169.1 C217.2,169.3 218.4,169.6 219.6,170 C220.8,170.4 221.9,170.9 223.1,171.4 C224.3,171.9 225.5,172.5 226.7,173 C227.9,173.5 229.0,174.1 230.2,174.6 C231.4,175.1 232.6,175.6 233.8,176 C235.0,176.4 236.1,176.7 237.3,176.9 C238.5,177.1 239.7,177.3 240.9,177.4 C242.1,177.5 243.2,177.6 244.4,177.7 C245.6,177.8 246.8,177.8 248,177.8 C249.2,177.8 250.4,177.9 251.6,177.9 C252.8,177.9 253.9,178.0 255.1,178 C256.3,178.0 257.5,178.0 258.7,178 C259.9,178.0 261.0,178.0 262.2,178 C263.4,178.0 264.6,178.0 265.8,178 C267.0,178.0 268.1,178.0 269.3,178 C270.5,178.0 271.7,178.0 272.9,178 C274.1,178.0 275.2,178.0 276.4,178 C277.6,178.0 278.8,178.0 280,178 C281.2,178.0 282.4,178.0 283.6,178 C284.8,178.0 285.9,178.0 287.1,178 C288.3,178.0 289.5,178.0 290.7,178 C291.9,178.0 293.0,178.0 294.2,178 C295.4,178.0 296.6,178.0 297.8,178 C299.0,178.0 300.1,178.0 301.3,178 C302.5,178.0 303.7,178.0 304.9,178 C306.1,178.0 307.2,178.0 308.4,178 C309.6,178.0 310.8,178.0 312,178 C313.2,178.0 314.4,178.0 315.6,178 C316.8,178.0 317.9,178.0 319.1,178 C320.3,178.0 321.5,178.0 322.7,178 C323.9,178.0 325.0,178.0 326.2,178 C327.4,178.0 328.6,178.0 329.8,178 C331.0,178.0 332.1,178.0 333.3,178 C334.5,178.0 335.7,178.0 336.9,178 C338.1,178.0 339.2,178.0 340.4,178 C341.6,178.0 342.8,178.0 344,178 C345.2,178.0 346.4,178.0 347.6,178 C348.8,178.0 349.9,178.0 351.1,178 C352.3,178.0 353.5,178.0 354.7,178 C355.9,178.0 357.0,178.0 358.2,178 C359.4,178.0 360.6,178.0 361.8,178 C363.0,178.0 364.1,178.0 365.3,178 C366.5,178.0 367.7,178.0 368.9,178 C370.1,178.0 371.2,178.0 372.4,178 C373.6,178.0 374.8,178.0 376,178 C377.2,178.0 378.4,178.0 379.6,178 C380.8,178.0 381.9,178.0 383.1,178 C384.3,178.0 385.5,178.0 386.7,178 C387.9,178.0 389.0,178.0 390.2,178 C391.4,178.0 392.6,178.0 393.8,178 C395.0,178.0 396.1,178.0 397.3,178 C398.5,178.0 399.7,178.0 400.9,178 C402.1,178.0 403.2,178.0 404.4,178.1 C405.6,178.2 406.8,178.2 408,178.3 C409.2,178.4 410.4,178.4 411.6,178.6 C412.8,178.8 413.9,179.1 415.1,179.4 C416.3,179.7 417.5,180.1 418.7,180.6 C419.9,181.1 421.0,181.8 422.2,182.4 C423.4,183.0 424.6,183.7 425.8,184.3 C427.0,184.9 428.1,185.6 429.3,186.1 C430.5,186.6 431.7,186.9 432.9,187.2 C434.1,187.5 435.2,187.5 436.4,187.7 C437.6,187.8 438.8,187.9 440,188.1 C441.2,188.3 442.4,188.4 443.6,188.9 C444.8,189.4 445.9,190.1 447.1,191.1 C448.3,192.1 449.5,193.3 450.7,194.8 C451.9,196.3 453.0,198.1 454.2,199.9 C455.4,201.7 456.6,203.8 457.8,205.8 C459.0,207.8 460.1,209.9 461.3,211.7 C462.5,213.5 463.7,215.2 464.9,216.5 C466.1,217.8 467.2,218.8 468.4,219.4 C469.6,220.0 470.8,220.2 472,219.9 C473.2,219.6 474.4,218.8 475.6,217.7 C476.8,216.6 477.9,215.1 479.1,213.4 C480.3,211.7 481.5,209.7 482.7,207.7 C483.9,205.7 485.0,203.5 486.2,201.4 C487.4,199.3 488.6,197.2 489.8,195.3 C491.0,193.4 492.1,191.6 493.3,190 C494.5,188.4 495.7,187.0 496.9,185.8 C498.1,184.6 499.2,183.6 500.4,182.8 C501.6,182.0 502.8,181.4 504,180.8 C505.2,180.3 506.4,179.8 507.6,179.5 C508.8,179.2 509.9,179.0 511.1,178.8 C512.3,178.6 513.5,178.5 514.7,178.4 C515.9,178.3 517.0,178.3 518.2,178.2 C519.4,178.1 520.6,178.1 521.8,178.1 C523.0,178.1 524.1,178.0 525.3,178 C526.5,178.0 527.7,178.0 528.9,178 C530.1,178.0 531.2,178.0 532.4,178 C533.6,178.0 534.8,178.0 536,178 C537.2,178.0 538.4,178.0 539.6,178 C540.8,178.0 541.9,178.0 543.1,178 C544.3,178.0 545.5,178.0 546.7,178 C547.9,178.0 549.0,178.0 550.2,178 C551.4,178.0 552.6,178.0 553.8,178 C555.0,178.0 556.1,178.0 557.3,178 C558.5,178.0 559.7,178.0 560.9,178 C562.1,178.0 563.2,178.0 564.4,178 C565.6,178.0 566.8,178.0 568,178 C569.2,178.0 570.4,178.0 571.6,178 C572.8,178.0 573.9,178.0 575.1,178 C576.3,178.0 577.5,178.0 578.7,178 C579.9,178.0 581.0,178.0 582.2,178 C583.4,178.0 584.6,178.0 585.8,178 C587.0,178.0 588.1,178.0 589.3,178 C590.5,178.0 591.7,178.0 592.9,178 C594.1,178.0 595.2,178.0 596.4,178 C597.6,178.0 598.8,178.0 600,178 C601.2,178.0 602.4,178.0 603.6,178 C604.8,178.0 605.9,178.0 607.1,178 C608.3,178.0 609.5,178.0 610.7,178 C611.9,178.0 613.0,178.0 614.2,178 C615.4,178.0 616.6,178.0 617.8,178 C619.0,178.0 620.1,178.0 621.3,178 C622.5,178.0 623.7,178.0 624.9,178 C626.1,178.0 627.2,178.0 628.4,178 C629.6,178.0 630.8,178.0 632,178 C633.2,178.0 634.4,178.0 635.6,178 C636.8,178.0 637.9,178.0 639.1,178 C640.3,178.0 641.5,178.0 642.7,178 C643.9,178.0 645.0,178.0 646.2,178 C647.4,178.0 648.6,178.0 649.8,178 C651.0,178.0 652.1,178.0 653.3,178 C654.5,178.0 655.7,178.0 656.9,178 C658.1,178.0 659.2,178.0 660.4,178 C661.6,178.0 662.8,178.0 664,178 C665.2,178.0 666.4,178.0 667.6,178 C668.8,178.0 669.9,178.0 671.1,178 C672.3,178.0 673.5,178.0 674.7,178 C675.9,178.0 677.0,178.0 678.2,178 C679.4,178.0 680.6,178.0 681.8,178 C683.0,178.0 684.1,178.0 685.3,178 C686.5,178.0 687.7,178.0 688.9,178 C690.1,178.0 691.2,178.0 692.4,178 C693.6,178.0 694.8,178.0 696,178 C697.2,178.0 698.4,178.0 699.6,178 C700.8,178.0 701.9,178.0 703.1,178 C704.3,178.0 705.5,178.0 706.7,178 C707.9,178.0 709.0,178.0 710.2,178 C711.4,178.0 712.6,178.0 713.8,178 C715.0,178.0 716.1,178.0 717.3,178 C718.5,178.0 719.7,178.0 720.9,178 C722.1,178.0 723.2,178.0 724.4,178 C725.6,178.0 726.8,178.0 728,178 C729.2,178.0 730.4,178.0 731.6,178 C732.8,178.0 733.9,178.0 735.1,178 C736.3,178.0 737.5,178.0 738.7,178 C739.9,178.0 741.0,178.0 742.2,178 C743.4,178.0 744.6,178.0 745.8,178 C747.0,178.0 748.1,178.0 749.3,178 C750.5,178.0 751.7,178.0 752.9,178 C754.1,178.0 755.2,178.0 756.4,178 C757.6,178.0 759.4,178.0 760,178\" fill=\"none\" stroke=\"#2F8F86\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"110\" y=\"174\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#2F8F86\" text-anchor=\"end\" font-weight=\"bold\">EO:Li 20</text><line x1=\"226.66666666666666\" y1=\"156\" x2=\"226.66666666666666\" y2=\"166\" stroke=\"#1F2937\" stroke-width=\"2\"/><path d=\"M120,256 C120.6,256.0 122.4,256.0 123.6,256 C124.8,256.0 125.9,256.0 127.1,256 C128.3,256.0 129.5,256.0 130.7,256 C131.9,256.0 133.0,256.0 134.2,256 C135.4,256.0 136.6,256.0 137.8,256 C139.0,256.0 140.1,256.0 141.3,256 C142.5,256.0 143.7,256.0 144.9,256 C146.1,256.0 147.2,256.0 148.4,256 C149.6,256.0 150.8,256.0 152,256 C153.2,256.0 154.4,256.0 155.6,256 C156.8,256.0 157.9,256.0 159.1,256 C160.3,256.0 161.5,256.0 162.7,256 C163.9,256.0 165.0,256.0 166.2,256 C167.4,256.0 168.6,256.0 169.8,256 C171.0,256.0 172.1,256.0 173.3,256 C174.5,256.0 175.7,256.0 176.9,256 C178.1,256.0 179.2,256.0 180.4,256 C181.6,256.0 182.8,256.0 184,256 C185.2,256.0 186.4,256.0 187.6,256 C188.8,256.0 189.9,256.0 191.1,256 C192.3,256.0 193.5,256.0 194.7,256 C195.9,256.0 197.0,256.0 198.2,256 C199.4,256.0 200.6,256.0 201.8,256 C203.0,256.0 204.1,256.0 205.3,256 C206.5,256.0 207.7,256.0 208.9,256 C210.1,256.0 211.2,256.0 212.4,256 C213.6,256.0 214.8,256.0 216,256 C217.2,256.0 218.4,256.0 219.6,256 C220.8,256.0 221.9,256.0 223.1,256 C224.3,256.0 225.5,256.0 226.7,256 C227.9,256.0 229.0,256.1 230.2,256.1 C231.4,256.1 232.6,256.1 233.8,256.1 C235.0,256.1 236.1,256.1 237.3,256.2 C238.5,256.3 239.7,256.3 240.9,256.4 C242.1,256.5 243.2,256.6 244.4,256.8 C245.6,257.0 246.8,257.1 248,257.4 C249.2,257.7 250.4,258.0 251.6,258.4 C252.8,258.8 253.9,259.4 255.1,259.9 C256.3,260.4 257.5,261.1 258.7,261.6 C259.9,262.1 261.0,262.7 262.2,263.1 C263.4,263.6 264.6,264.0 265.8,264.3 C267.0,264.6 268.1,264.9 269.3,265.1 C270.5,265.3 271.7,265.4 272.9,265.5 C274.1,265.6 275.2,265.6 276.4,265.7 C277.6,265.8 278.8,265.9 280,265.9 C281.2,265.9 282.4,265.9 283.6,265.9 C284.8,265.9 285.9,266.0 287.1,266 C288.3,266.0 289.5,266.0 290.7,266 C291.9,266.0 293.0,266.0 294.2,266 C295.4,266.0 296.6,266.0 297.8,266 C299.0,266.0 300.1,266.0 301.3,266 C302.5,266.0 303.7,266.0 304.9,266 C306.1,266.0 307.2,266.0 308.4,266 C309.6,266.0 310.8,266.0 312,266 C313.2,266.0 314.4,266.0 315.6,266 C316.8,266.0 317.9,266.0 319.1,266 C320.3,266.0 321.5,266.0 322.7,266 C323.9,266.0 325.0,266.0 326.2,266 C327.4,266.0 328.6,266.0 329.8,266 C331.0,266.0 332.1,266.0 333.3,266 C334.5,266.0 335.7,266.0 336.9,266 C338.1,266.0 339.2,266.0 340.4,266 C341.6,266.0 342.8,266.0 344,266 C345.2,266.0 346.4,266.0 347.6,266 C348.8,266.0 349.9,266.0 351.1,266 C352.3,266.0 353.5,266.0 354.7,266 C355.9,266.0 357.0,266.0 358.2,266 C359.4,266.0 360.6,266.0 361.8,266 C363.0,266.0 364.1,266.0 365.3,266 C366.5,266.0 367.7,266.0 368.9,266 C370.1,266.0 371.2,266.0 372.4,266 C373.6,266.0 374.8,266.0 376,266 C377.2,266.0 378.4,266.0 379.6,266 C380.8,266.0 381.9,266.0 383.1,266 C384.3,266.0 385.5,266.0 386.7,266 C387.9,266.0 389.0,266.0 390.2,266 C391.4,266.0 392.6,266.0 393.8,266 C395.0,266.0 396.1,266.0 397.3,266 C398.5,266.0 399.7,266.0 400.9,266 C402.1,266.0 403.2,266.0 404.4,266 C405.6,266.0 406.8,266.0 408,266 C409.2,266.0 410.4,266.0 411.6,266 C412.8,266.0 413.9,266.0 415.1,266 C416.3,266.0 417.5,266.0 418.7,266 C419.9,266.0 421.0,266.0 422.2,266 C423.4,266.0 424.6,266.0 425.8,266 C427.0,266.0 428.1,266.0 429.3,266 C430.5,266.0 431.7,266.0 432.9,266 C434.1,266.0 435.2,266.0 436.4,266 C437.6,266.0 438.8,266.0 440,266 C441.2,266.0 442.4,266.0 443.6,266 C444.8,266.0 445.9,266.0 447.1,266 C448.3,266.0 449.5,266.0 450.7,266 C451.9,266.0 453.0,266.0 454.2,266 C455.4,266.0 456.6,266.0 457.8,266 C459.0,266.0 460.1,266.0 461.3,266 C462.5,266.0 463.7,266.0 464.9,266 C466.1,266.0 467.2,266.0 468.4,266 C469.6,266.0 470.8,266.0 472,266 C473.2,266.0 474.4,266.0 475.6,266 C476.8,266.0 477.9,266.0 479.1,266 C480.3,266.0 481.5,266.0 482.7,266 C483.9,266.0 485.0,266.0 486.2,266 C487.4,266.0 488.6,266.0 489.8,266 C491.0,266.0 492.1,266.0 493.3,266 C494.5,266.0 495.7,266.0 496.9,266 C498.1,266.0 499.2,266.0 500.4,266 C501.6,266.0 502.8,266.0 504,266 C505.2,266.0 506.4,266.0 507.6,266 C508.8,266.0 509.9,266.0 511.1,266 C512.3,266.0 513.5,266.0 514.7,266 C515.9,266.0 517.0,266.0 518.2,266 C519.4,266.0 520.6,266.0 521.8,266 C523.0,266.0 524.1,266.0 525.3,266 C526.5,266.0 527.7,266.0 528.9,266 C530.1,266.0 531.2,266.0 532.4,266 C533.6,266.0 534.8,266.0 536,266 C537.2,266.0 538.4,266.0 539.6,266 C540.8,266.0 541.9,266.0 543.1,266 C544.3,266.0 545.5,266.0 546.7,266 C547.9,266.0 549.0,266.0 550.2,266 C551.4,266.0 552.6,266.0 553.8,266 C555.0,266.0 556.1,266.0 557.3,266 C558.5,266.0 559.7,266.0 560.9,266 C562.1,266.0 563.2,266.0 564.4,266 C565.6,266.0 566.8,266.0 568,266 C569.2,266.0 570.4,266.0 571.6,266 C572.8,266.0 573.9,266.0 575.1,266 C576.3,266.0 577.5,266.0 578.7,266 C579.9,266.0 581.0,266.0 582.2,266 C583.4,266.0 584.6,266.0 585.8,266 C587.0,266.0 588.1,266.0 589.3,266 C590.5,266.0 591.7,266.0 592.9,266 C594.1,266.0 595.2,266.0 596.4,266 C597.6,266.0 598.8,266.0 600,266 C601.2,266.0 602.4,266.0 603.6,266 C604.8,266.0 605.9,266.0 607.1,266 C608.3,266.0 609.5,266.0 610.7,266 C611.9,266.0 613.0,266.0 614.2,266 C615.4,266.0 616.6,266.0 617.8,266 C619.0,266.0 620.1,266.0 621.3,266 C622.5,266.0 623.7,266.0 624.9,266 C626.1,266.0 627.2,266.0 628.4,266 C629.6,266.0 630.8,266.0 632,266 C633.2,266.0 634.4,266.0 635.6,266 C636.8,266.0 637.9,266.0 639.1,266 C640.3,266.0 641.5,266.0 642.7,266 C643.9,266.0 645.0,266.0 646.2,266 C647.4,266.0 648.6,266.0 649.8,266 C651.0,266.0 652.1,266.0 653.3,266 C654.5,266.0 655.7,266.0 656.9,266 C658.1,266.0 659.2,266.0 660.4,266 C661.6,266.0 662.8,266.0 664,266 C665.2,266.0 666.4,266.0 667.6,266 C668.8,266.0 669.9,266.0 671.1,266 C672.3,266.0 673.5,266.0 674.7,266 C675.9,266.0 677.0,266.0 678.2,266 C679.4,266.0 680.6,266.0 681.8,266 C683.0,266.0 684.1,266.0 685.3,266 C686.5,266.0 687.7,266.0 688.9,266 C690.1,266.0 691.2,266.0 692.4,266 C693.6,266.0 694.8,266.0 696,266 C697.2,266.0 698.4,266.0 699.6,266 C700.8,266.0 701.9,266.0 703.1,266 C704.3,266.0 705.5,266.0 706.7,266 C707.9,266.0 709.0,266.0 710.2,266 C711.4,266.0 712.6,266.0 713.8,266 C715.0,266.0 716.1,266.0 717.3,266 C718.5,266.0 719.7,266.0 720.9,266 C722.1,266.0 723.2,266.0 724.4,266 C725.6,266.0 726.8,266.0 728,266 C729.2,266.0 730.4,266.0 731.6,266 C732.8,266.0 733.9,266.0 735.1,266 C736.3,266.0 737.5,266.0 738.7,266 C739.9,266.0 741.0,266.0 742.2,266 C743.4,266.0 744.6,266.0 745.8,266 C747.0,266.0 748.1,266.0 749.3,266 C750.5,266.0 751.7,266.0 752.9,266 C754.1,266.0 755.2,266.0 756.4,266 C757.6,266.0 759.4,266.0 760,266\" fill=\"none\" stroke=\"#5B4A9E\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"110\" y=\"262\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#5B4A9E\" text-anchor=\"end\" font-weight=\"bold\">EO:Li 12</text><text x=\"110\" y=\"284\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"16\" fill=\"#5B6472\" text-anchor=\"end\">2nd heat</text><line x1=\"257.4814814814815\" y1=\"244\" x2=\"257.4814814814815\" y2=\"254\" stroke=\"#1F2937\" stroke-width=\"2\"/><path d=\"M120,344 C120.6,344.0 122.4,344.0 123.6,344 C124.8,344.0 125.9,344.0 127.1,344 C128.3,344.0 129.5,344.0 130.7,344 C131.9,344.0 133.0,344.0 134.2,344 C135.4,344.0 136.6,344.0 137.8,344 C139.0,344.0 140.1,344.0 141.3,344 C142.5,344.0 143.7,344.0 144.9,344 C146.1,344.0 147.2,344.0 148.4,344 C149.6,344.0 150.8,344.0 152,344 C153.2,344.0 154.4,344.0 155.6,344 C156.8,344.0 157.9,344.0 159.1,344 C160.3,344.0 161.5,344.0 162.7,344 C163.9,344.0 165.0,344.0 166.2,344 C167.4,344.0 168.6,344.0 169.8,344 C171.0,344.0 172.1,344.0 173.3,344 C174.5,344.0 175.7,344.0 176.9,344 C178.1,344.0 179.2,344.0 180.4,344 C181.6,344.0 182.8,344.0 184,344 C185.2,344.0 186.4,344.0 187.6,344 C188.8,344.0 189.9,344.0 191.1,344 C192.3,344.0 193.5,344.0 194.7,344 C195.9,344.0 197.0,344.0 198.2,344 C199.4,344.0 200.6,344.0 201.8,344 C203.0,344.0 204.1,344.0 205.3,344 C206.5,344.0 207.7,344.0 208.9,344 C210.1,344.0 211.2,344.0 212.4,344 C213.6,344.0 214.8,344.0 216,344 C217.2,344.0 218.4,344.0 219.6,344 C220.8,344.0 221.9,344.0 223.1,344 C224.3,344.0 225.5,344.0 226.7,344 C227.9,344.0 229.0,344.0 230.2,344 C231.4,344.0 232.6,344.0 233.8,344 C235.0,344.0 236.1,344.0 237.3,344 C238.5,344.0 239.7,344.0 240.9,344 C242.1,344.0 243.2,344.0 244.4,344 C245.6,344.0 246.8,344.0 248,344 C249.2,344.0 250.4,344.0 251.6,344 C252.8,344.0 253.9,344.1 255.1,344.1 C256.3,344.1 257.5,344.1 258.7,344.1 C259.9,344.1 261.0,344.2 262.2,344.3 C263.4,344.4 264.6,344.4 265.8,344.5 C267.0,344.6 268.1,344.7 269.3,344.9 C270.5,345.1 271.7,345.4 272.9,345.7 C274.1,346.0 275.2,346.4 276.4,346.9 C277.6,347.3 278.8,347.9 280,348.4 C281.2,348.9 282.4,349.6 283.6,350.1 C284.8,350.6 285.9,351.2 287.1,351.6 C288.3,352.0 289.5,352.3 290.7,352.6 C291.9,352.9 293.0,353.0 294.2,353.2 C295.4,353.4 296.6,353.5 297.8,353.6 C299.0,353.7 300.1,353.8 301.3,353.8 C302.5,353.9 303.7,353.9 304.9,353.9 C306.1,353.9 307.2,353.9 308.4,353.9 C309.6,353.9 310.8,354.0 312,354 C313.2,354.0 314.4,354.0 315.6,354 C316.8,354.0 317.9,354.0 319.1,354 C320.3,354.0 321.5,354.0 322.7,354 C323.9,354.0 325.0,354.0 326.2,354 C327.4,354.0 328.6,354.0 329.8,354 C331.0,354.0 332.1,354.0 333.3,354 C334.5,354.0 335.7,354.0 336.9,354 C338.1,354.0 339.2,354.0 340.4,354 C341.6,354.0 342.8,354.0 344,354 C345.2,354.0 346.4,354.0 347.6,354 C348.8,354.0 349.9,354.0 351.1,354 C352.3,354.0 353.5,354.0 354.7,354 C355.9,354.0 357.0,354.0 358.2,354 C359.4,354.0 360.6,354.0 361.8,354 C363.0,354.0 364.1,354.0 365.3,354 C366.5,354.0 367.7,354.0 368.9,354 C370.1,354.0 371.2,354.0 372.4,354 C373.6,354.0 374.8,354.0 376,354 C377.2,354.0 378.4,354.0 379.6,354 C380.8,354.0 381.9,354.0 383.1,354 C384.3,354.0 385.5,354.0 386.7,354 C387.9,354.0 389.0,354.0 390.2,354 C391.4,354.0 392.6,354.0 393.8,354 C395.0,354.0 396.1,354.0 397.3,354 C398.5,354.0 399.7,354.0 400.9,354 C402.1,354.0 403.2,354.0 404.4,354 C405.6,354.0 406.8,354.0 408,354 C409.2,354.0 410.4,354.0 411.6,354 C412.8,354.0 413.9,354.0 415.1,354 C416.3,354.0 417.5,354.0 418.7,354 C419.9,354.0 421.0,354.0 422.2,354 C423.4,354.0 424.6,354.0 425.8,354 C427.0,354.0 428.1,354.0 429.3,354 C430.5,354.0 431.7,354.0 432.9,354 C434.1,354.0 435.2,354.0 436.4,354 C437.6,354.0 438.8,354.0 440,354 C441.2,354.0 442.4,354.0 443.6,354 C444.8,354.0 445.9,354.0 447.1,354 C448.3,354.0 449.5,354.0 450.7,354 C451.9,354.0 453.0,354.0 454.2,354 C455.4,354.0 456.6,354.0 457.8,354 C459.0,354.0 460.1,354.0 461.3,354 C462.5,354.0 463.7,354.0 464.9,354 C466.1,354.0 467.2,354.0 468.4,354 C469.6,354.0 470.8,354.0 472,354 C473.2,354.0 474.4,354.0 475.6,354 C476.8,354.0 477.9,354.0 479.1,354 C480.3,354.0 481.5,354.0 482.7,354 C483.9,354.0 485.0,354.0 486.2,354 C487.4,354.0 488.6,354.0 489.8,354 C491.0,354.0 492.1,354.0 493.3,354 C494.5,354.0 495.7,354.0 496.9,354 C498.1,354.0 499.2,354.0 500.4,354 C501.6,354.0 502.8,354.0 504,354 C505.2,354.0 506.4,354.0 507.6,354 C508.8,354.0 509.9,354.0 511.1,354 C512.3,354.0 513.5,354.0 514.7,354 C515.9,354.0 517.0,354.0 518.2,354 C519.4,354.0 520.6,354.0 521.8,354 C523.0,354.0 524.1,354.0 525.3,354 C526.5,354.0 527.7,354.0 528.9,354 C530.1,354.0 531.2,354.0 532.4,354 C533.6,354.0 534.8,354.0 536,354 C537.2,354.0 538.4,354.0 539.6,354 C540.8,354.0 541.9,354.0 543.1,354 C544.3,354.0 545.5,354.0 546.7,354 C547.9,354.0 549.0,354.0 550.2,354 C551.4,354.0 552.6,354.0 553.8,354 C555.0,354.0 556.1,354.0 557.3,354 C558.5,354.0 559.7,354.0 560.9,354 C562.1,354.0 563.2,354.0 564.4,354 C565.6,354.0 566.8,354.0 568,354 C569.2,354.0 570.4,354.0 571.6,354 C572.8,354.0 573.9,354.0 575.1,354 C576.3,354.0 577.5,354.0 578.7,354 C579.9,354.0 581.0,354.0 582.2,354 C583.4,354.0 584.6,354.0 585.8,354 C587.0,354.0 588.1,354.0 589.3,354 C590.5,354.0 591.7,354.0 592.9,354 C594.1,354.0 595.2,354.0 596.4,354 C597.6,354.0 598.8,354.0 600,354 C601.2,354.0 602.4,354.0 603.6,354 C604.8,354.0 605.9,354.0 607.1,354 C608.3,354.0 609.5,354.0 610.7,354 C611.9,354.0 613.0,354.0 614.2,354 C615.4,354.0 616.6,354.0 617.8,354 C619.0,354.0 620.1,354.0 621.3,354 C622.5,354.0 623.7,354.0 624.9,354 C626.1,354.0 627.2,354.0 628.4,354 C629.6,354.0 630.8,354.0 632,354 C633.2,354.0 634.4,354.0 635.6,354 C636.8,354.0 637.9,354.0 639.1,354 C640.3,354.0 641.5,354.0 642.7,354 C643.9,354.0 645.0,354.0 646.2,354 C647.4,354.0 648.6,354.0 649.8,354 C651.0,354.0 652.1,354.0 653.3,354 C654.5,354.0 655.7,354.0 656.9,354 C658.1,354.0 659.2,354.0 660.4,354 C661.6,354.0 662.8,354.0 664,354 C665.2,354.0 666.4,354.0 667.6,354 C668.8,354.0 669.9,354.0 671.1,354 C672.3,354.0 673.5,354.0 674.7,354 C675.9,354.0 677.0,354.0 678.2,354 C679.4,354.0 680.6,354.0 681.8,354 C683.0,354.0 684.1,354.0 685.3,354 C686.5,354.0 687.7,354.0 688.9,354 C690.1,354.0 691.2,354.0 692.4,354 C693.6,354.0 694.8,354.0 696,354 C697.2,354.0 698.4,354.0 699.6,354 C700.8,354.0 701.9,354.0 703.1,354 C704.3,354.0 705.5,354.0 706.7,354 C707.9,354.0 709.0,354.0 710.2,354 C711.4,354.0 712.6,354.0 713.8,354 C715.0,354.0 716.1,354.0 717.3,354 C718.5,354.0 719.7,354.0 720.9,354 C722.1,354.0 723.2,354.0 724.4,354 C725.6,354.0 726.8,354.0 728,354 C729.2,354.0 730.4,354.0 731.6,354 C732.8,354.0 733.9,354.0 735.1,354 C736.3,354.0 737.5,354.0 738.7,354 C739.9,354.0 741.0,354.0 742.2,354 C743.4,354.0 744.6,354.0 745.8,354 C747.0,354.0 748.1,354.0 749.3,354 C750.5,354.0 751.7,354.0 752.9,354 C754.1,354.0 755.2,354.0 756.4,354 C757.6,354.0 759.4,354.0 760,354\" fill=\"none\" stroke=\"#7B3FA0\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"110\" y=\"350\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#7B3FA0\" text-anchor=\"end\" font-weight=\"bold\">EO:Li 8</text><text x=\"110\" y=\"372\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"16\" fill=\"#5B6472\" text-anchor=\"end\">2nd heat</text><line x1=\"281.18518518518516\" y1=\"332\" x2=\"281.18518518518516\" y2=\"342\" stroke=\"#1F2937\" stroke-width=\"2\"/><path d=\"M120,432 C120.6,432.0 122.4,432.0 123.6,432 C124.8,432.0 125.9,432.0 127.1,432 C128.3,432.0 129.5,432.0 130.7,432 C131.9,432.0 133.0,432.0 134.2,432 C135.4,432.0 136.6,432.0 137.8,432 C139.0,432.0 140.1,432.0 141.3,432 C142.5,432.0 143.7,432.0 144.9,432 C146.1,432.0 147.2,432.0 148.4,432 C149.6,432.0 150.8,432.0 152,432 C153.2,432.0 154.4,432.0 155.6,432 C156.8,432.0 157.9,432.0 159.1,432 C160.3,432.0 161.5,432.0 162.7,432 C163.9,432.0 165.0,432.0 166.2,432 C167.4,432.0 168.6,432.0 169.8,432 C171.0,432.0 172.1,432.0 173.3,432 C174.5,432.0 175.7,432.0 176.9,432 C178.1,432.0 179.2,432.0 180.4,432 C181.6,432.0 182.8,432.0 184,432 C185.2,432.0 186.4,432.0 187.6,432 C188.8,432.0 189.9,432.0 191.1,432 C192.3,432.0 193.5,432.0 194.7,432 C195.9,432.0 197.0,432.0 198.2,432 C199.4,432.0 200.6,432.0 201.8,432 C203.0,432.0 204.1,432.0 205.3,432 C206.5,432.0 207.7,432.0 208.9,432 C210.1,432.0 211.2,432.0 212.4,432 C213.6,432.0 214.8,432.0 216,432 C217.2,432.0 218.4,432.0 219.6,432 C220.8,432.0 221.9,432.0 223.1,432 C224.3,432.0 225.5,432.0 226.7,432 C227.9,432.0 229.0,432.0 230.2,432 C231.4,432.0 232.6,432.0 233.8,432 C235.0,432.0 236.1,432.0 237.3,432 C238.5,432.0 239.7,432.0 240.9,432 C242.1,432.0 243.2,432.0 244.4,432 C245.6,432.0 246.8,432.0 248,432 C249.2,432.0 250.4,432.0 251.6,432 C252.8,432.0 253.9,432.1 255.1,432.1 C256.3,432.1 257.5,432.1 258.7,432.1 C259.9,432.1 261.0,432.2 262.2,432.3 C263.4,432.4 264.6,432.4 265.8,432.5 C267.0,432.6 268.1,432.7 269.3,432.9 C270.5,433.1 271.7,433.4 272.9,433.7 C274.1,434.0 275.2,434.4 276.4,434.9 C277.6,435.3 278.8,435.9 280,436.4 C281.2,436.9 282.4,437.6 283.6,438.1 C284.8,438.6 285.9,439.2 287.1,439.6 C288.3,440.0 289.5,440.3 290.7,440.6 C291.9,440.9 293.0,441.0 294.2,441.2 C295.4,441.4 296.6,441.5 297.8,441.6 C299.0,441.7 300.1,441.8 301.3,441.8 C302.5,441.9 303.7,441.9 304.9,441.9 C306.1,441.9 307.2,441.9 308.4,441.9 C309.6,441.9 310.8,442.0 312,442 C313.2,442.0 314.4,442.0 315.6,442 C316.8,442.0 317.9,442.0 319.1,442 C320.3,442.0 321.5,442.0 322.7,442 C323.9,442.0 325.0,442.0 326.2,442 C327.4,442.0 328.6,442.0 329.8,442 C331.0,442.0 332.1,442.0 333.3,442 C334.5,442.0 335.7,442.0 336.9,442 C338.1,442.0 339.2,442.0 340.4,442 C341.6,442.0 342.8,442.0 344,442 C345.2,442.0 346.4,442.0 347.6,442 C348.8,442.0 349.9,442.0 351.1,442 C352.3,442.0 353.5,442.0 354.7,442 C355.9,442.0 357.0,442.0 358.2,442 C359.4,442.0 360.6,442.0 361.8,442 C363.0,442.0 364.1,442.0 365.3,442 C366.5,442.0 367.7,442.0 368.9,442 C370.1,442.0 371.2,442.0 372.4,442 C373.6,442.0 374.8,442.0 376,442 C377.2,442.0 378.4,442.0 379.6,442 C380.8,442.0 381.9,442.0 383.1,442 C384.3,442.0 385.5,442.1 386.7,442.1 C387.9,442.1 389.0,442.2 390.2,442.2 C391.4,442.2 392.6,442.3 393.8,442.3 C395.0,442.4 396.1,442.4 397.3,442.5 C398.5,442.6 399.7,442.8 400.9,442.9 C402.1,443.0 403.2,443.2 404.4,443.4 C405.6,443.6 406.8,443.9 408,444.2 C409.2,444.5 410.4,444.8 411.6,445.2 C412.8,445.6 413.9,446.0 415.1,446.5 C416.3,447.0 417.5,447.5 418.7,448.1 C419.9,448.7 421.0,449.3 422.2,449.9 C423.4,450.5 424.6,451.1 425.8,451.7 C427.0,452.3 428.1,452.9 429.3,453.4 C430.5,453.9 431.7,454.4 432.9,454.8 C434.1,455.2 435.2,455.5 436.4,455.7 C437.6,455.9 438.8,456.0 440,456 C441.2,456.0 442.4,455.9 443.6,455.7 C444.8,455.5 445.9,455.2 447.1,454.8 C448.3,454.4 449.5,453.9 450.7,453.4 C451.9,452.9 453.0,452.3 454.2,451.7 C455.4,451.1 456.6,450.5 457.8,449.9 C459.0,449.3 460.1,448.7 461.3,448.1 C462.5,447.5 463.7,447.0 464.9,446.5 C466.1,446.0 467.2,445.6 468.4,445.2 C469.6,444.8 470.8,444.5 472,444.2 C473.2,443.9 474.4,443.6 475.6,443.4 C476.8,443.2 477.9,443.0 479.1,442.9 C480.3,442.8 481.5,442.6 482.7,442.5 C483.9,442.4 485.0,442.4 486.2,442.3 C487.4,442.3 488.6,442.2 489.8,442.2 C491.0,442.2 492.1,442.1 493.3,442.1 C494.5,442.1 495.7,442.0 496.9,442 C498.1,442.0 499.2,442.0 500.4,442 C501.6,442.0 502.8,442.0 504,442 C505.2,442.0 506.4,442.0 507.6,442 C508.8,442.0 509.9,442.0 511.1,442 C512.3,442.0 513.5,442.0 514.7,442 C515.9,442.0 517.0,442.0 518.2,442 C519.4,442.0 520.6,442.0 521.8,442 C523.0,442.0 524.1,442.0 525.3,442 C526.5,442.0 527.7,442.0 528.9,442 C530.1,442.0 531.2,442.0 532.4,442 C533.6,442.0 534.8,442.0 536,442 C537.2,442.0 538.4,442.0 539.6,442 C540.8,442.0 541.9,442.0 543.1,442 C544.3,442.0 545.5,442.0 546.7,442 C547.9,442.0 549.0,442.0 550.2,442 C551.4,442.0 552.6,442.0 553.8,442 C555.0,442.0 556.1,442.0 557.3,442 C558.5,442.0 559.7,442.0 560.9,442 C562.1,442.0 563.2,442.0 564.4,442 C565.6,442.0 566.8,442.0 568,442 C569.2,442.0 570.4,442.0 571.6,442 C572.8,442.0 573.9,442.0 575.1,442 C576.3,442.0 577.5,442.0 578.7,442 C579.9,442.0 581.0,442.0 582.2,442 C583.4,442.0 584.6,442.0 585.8,442 C587.0,442.0 588.1,442.0 589.3,442 C590.5,442.0 591.7,442.0 592.9,442 C594.1,442.0 595.2,442.0 596.4,442 C597.6,442.0 598.8,442.0 600,442 C601.2,442.0 602.4,442.0 603.6,442 C604.8,442.0 605.9,442.0 607.1,442 C608.3,442.0 609.5,442.0 610.7,442 C611.9,442.0 613.0,442.0 614.2,442 C615.4,442.0 616.6,442.0 617.8,442 C619.0,442.0 620.1,442.0 621.3,442 C622.5,442.0 623.7,442.0 624.9,442 C626.1,442.0 627.2,442.0 628.4,442 C629.6,442.0 630.8,442.0 632,442 C633.2,442.0 634.4,442.0 635.6,442 C636.8,442.0 637.9,442.0 639.1,442 C640.3,442.0 641.5,442.0 642.7,442 C643.9,442.0 645.0,442.0 646.2,442 C647.4,442.0 648.6,442.0 649.8,442 C651.0,442.0 652.1,442.0 653.3,442 C654.5,442.0 655.7,442.0 656.9,442 C658.1,442.0 659.2,442.0 660.4,442 C661.6,442.0 662.8,442.0 664,442 C665.2,442.0 666.4,442.0 667.6,442 C668.8,442.0 669.9,442.0 671.1,442 C672.3,442.0 673.5,442.0 674.7,442 C675.9,442.0 677.0,442.0 678.2,442 C679.4,442.0 680.6,442.0 681.8,442 C683.0,442.0 684.1,442.0 685.3,442 C686.5,442.0 687.7,442.0 688.9,442 C690.1,442.0 691.2,442.0 692.4,442 C693.6,442.0 694.8,442.0 696,442 C697.2,442.0 698.4,442.0 699.6,442 C700.8,442.0 701.9,442.0 703.1,442 C704.3,442.0 705.5,442.0 706.7,442 C707.9,442.0 709.0,442.0 710.2,442 C711.4,442.0 712.6,442.0 713.8,442 C715.0,442.0 716.1,442.0 717.3,442 C718.5,442.0 719.7,442.0 720.9,442 C722.1,442.0 723.2,442.0 724.4,442 C725.6,442.0 726.8,442.0 728,442 C729.2,442.0 730.4,442.0 731.6,442 C732.8,442.0 733.9,442.0 735.1,442 C736.3,442.0 737.5,442.0 738.7,442 C739.9,442.0 741.0,442.0 742.2,442 C743.4,442.0 744.6,442.0 745.8,442 C747.0,442.0 748.1,442.0 749.3,442 C750.5,442.0 751.7,442.0 752.9,442 C754.1,442.0 755.2,442.0 756.4,442 C757.6,442.0 759.4,442.0 760,442\" fill=\"none\" stroke=\"#9A5BB8\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"110\" y=\"438\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#9A5BB8\" text-anchor=\"end\" font-weight=\"bold\">EO:Li 8</text><text x=\"110\" y=\"460\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"16\" fill=\"#5B6472\" text-anchor=\"end\">aged, 1st heat</text><line x1=\"281.18518518518516\" y1=\"420\" x2=\"281.18518518518516\" y2=\"430\" stroke=\"#1F2937\" stroke-width=\"2\"/><path d=\"M120,520 C120.6,520.0 122.4,520.0 123.6,520 C124.8,520.0 125.9,520.0 127.1,520 C128.3,520.0 129.5,520.0 130.7,520 C131.9,520.0 133.0,520.0 134.2,520 C135.4,520.0 136.6,520.0 137.8,520 C139.0,520.0 140.1,520.0 141.3,520 C142.5,520.0 143.7,520.0 144.9,520 C146.1,520.0 147.2,520.0 148.4,520 C149.6,520.0 150.8,520.0 152,520 C153.2,520.0 154.4,520.0 155.6,520 C156.8,520.0 157.9,520.0 159.1,520 C160.3,520.0 161.5,520.0 162.7,520 C163.9,520.0 165.0,520.0 166.2,520 C167.4,520.0 168.6,520.0 169.8,520 C171.0,520.0 172.1,520.0 173.3,520 C174.5,520.0 175.7,520.0 176.9,520 C178.1,520.0 179.2,520.0 180.4,520 C181.6,520.0 182.8,520.0 184,520 C185.2,520.0 186.4,520.0 187.6,520 C188.8,520.0 189.9,520.0 191.1,520 C192.3,520.0 193.5,520.0 194.7,520 C195.9,520.0 197.0,520.0 198.2,520 C199.4,520.0 200.6,520.0 201.8,520 C203.0,520.0 204.1,520.0 205.3,520 C206.5,520.0 207.7,520.0 208.9,520 C210.1,520.0 211.2,520.0 212.4,520 C213.6,520.0 214.8,520.0 216,520 C217.2,520.0 218.4,520.0 219.6,520 C220.8,520.0 221.9,520.0 223.1,520 C224.3,520.0 225.5,520.0 226.7,520 C227.9,520.0 229.0,520.0 230.2,520 C231.4,520.0 232.6,520.0 233.8,520 C235.0,520.0 236.1,520.0 237.3,520 C238.5,520.0 239.7,520.0 240.9,520 C242.1,520.0 243.2,520.0 244.4,520 C245.6,520.0 246.8,520.0 248,520 C249.2,520.0 250.4,520.0 251.6,520 C252.8,520.0 253.9,520.0 255.1,520 C256.3,520.0 257.5,520.0 258.7,520 C259.9,520.0 261.0,520.0 262.2,520 C263.4,520.0 264.6,520.0 265.8,520 C267.0,520.0 268.1,520.0 269.3,520 C270.5,520.0 271.7,520.0 272.9,520 C274.1,520.0 275.2,520.0 276.4,520 C277.6,520.0 278.8,520.0 280,520 C281.2,520.0 282.4,520.0 283.6,520 C284.8,520.0 285.9,520.0 287.1,520 C288.3,520.0 289.5,520.0 290.7,520 C291.9,520.0 293.0,520.1 294.2,520.1 C295.4,520.1 296.6,520.1 297.8,520.1 C299.0,520.1 300.1,520.2 301.3,520.2 C302.5,520.3 303.7,520.3 304.9,520.4 C306.1,520.5 307.2,520.6 308.4,520.8 C309.6,521.0 310.8,521.1 312,521.4 C313.2,521.7 314.4,522.0 315.6,522.4 C316.8,522.8 317.9,523.4 319.1,523.9 C320.3,524.4 321.5,525.1 322.7,525.6 C323.9,526.1 325.0,526.7 326.2,527.1 C327.4,527.5 328.6,528.0 329.8,528.3 C331.0,528.6 332.1,528.9 333.3,529.1 C334.5,529.3 335.7,529.4 336.9,529.5 C338.1,529.6 339.2,529.6 340.4,529.7 C341.6,529.8 342.8,529.9 344,529.9 C345.2,529.9 346.4,529.9 347.6,529.9 C348.8,529.9 349.9,530.0 351.1,530 C352.3,530.0 353.5,530.0 354.7,530 C355.9,530.0 357.0,530.0 358.2,530 C359.4,530.0 360.6,530.0 361.8,530 C363.0,530.0 364.1,530.0 365.3,530 C366.5,530.0 367.7,530.0 368.9,530 C370.1,530.0 371.2,530.0 372.4,530 C373.6,530.0 374.8,530.0 376,530 C377.2,530.0 378.4,530.0 379.6,530 C380.8,530.0 381.9,530.0 383.1,530 C384.3,530.0 385.5,530.0 386.7,530 C387.9,530.0 389.0,530.0 390.2,530 C391.4,530.0 392.6,530.0 393.8,530 C395.0,530.0 396.1,530.0 397.3,530 C398.5,530.0 399.7,530.0 400.9,530 C402.1,530.0 403.2,530.0 404.4,530 C405.6,530.0 406.8,530.0 408,530 C409.2,530.0 410.4,530.0 411.6,530 C412.8,530.0 413.9,530.0 415.1,530 C416.3,530.0 417.5,530.0 418.7,530 C419.9,530.0 421.0,530.0 422.2,530 C423.4,530.0 424.6,530.0 425.8,530 C427.0,530.0 428.1,530.0 429.3,530 C430.5,530.0 431.7,530.0 432.9,530 C434.1,530.0 435.2,530.0 436.4,530 C437.6,530.0 438.8,530.0 440,530 C441.2,530.0 442.4,530.0 443.6,530 C444.8,530.0 445.9,530.0 447.1,530 C448.3,530.0 449.5,530.0 450.7,530 C451.9,530.0 453.0,530.0 454.2,530 C455.4,530.0 456.6,530.0 457.8,530 C459.0,530.0 460.1,530.0 461.3,530 C462.5,530.0 463.7,530.0 464.9,530 C466.1,530.0 467.2,530.0 468.4,530 C469.6,530.0 470.8,530.0 472,530 C473.2,530.0 474.4,530.0 475.6,530 C476.8,530.0 477.9,530.0 479.1,530 C480.3,530.0 481.5,530.0 482.7,530 C483.9,530.0 485.0,530.0 486.2,530 C487.4,530.0 488.6,530.0 489.8,530 C491.0,530.0 492.1,530.0 493.3,530 C494.5,530.0 495.7,530.0 496.9,530 C498.1,530.0 499.2,530.0 500.4,530 C501.6,530.0 502.8,530.0 504,530 C505.2,530.0 506.4,530.0 507.6,530 C508.8,530.0 509.9,530.0 511.1,530 C512.3,530.0 513.5,530.0 514.7,530 C515.9,530.0 517.0,530.0 518.2,530 C519.4,530.0 520.6,530.0 521.8,530 C523.0,530.0 524.1,530.0 525.3,530 C526.5,530.0 527.7,530.0 528.9,530 C530.1,530.0 531.2,530.0 532.4,530 C533.6,530.0 534.8,530.0 536,530 C537.2,530.0 538.4,530.0 539.6,530 C540.8,530.0 541.9,530.0 543.1,530 C544.3,530.0 545.5,530.0 546.7,530 C547.9,530.0 549.0,530.0 550.2,530 C551.4,530.0 552.6,530.0 553.8,530 C555.0,530.0 556.1,530.0 557.3,530 C558.5,530.0 559.7,530.0 560.9,530 C562.1,530.0 563.2,530.0 564.4,530 C565.6,530.0 566.8,530.0 568,530 C569.2,530.0 570.4,530.0 571.6,530 C572.8,530.0 573.9,530.0 575.1,530 C576.3,530.0 577.5,530.0 578.7,530 C579.9,530.0 581.0,530.0 582.2,530 C583.4,530.0 584.6,530.0 585.8,530 C587.0,530.0 588.1,530.0 589.3,530 C590.5,530.0 591.7,530.0 592.9,530 C594.1,530.0 595.2,530.0 596.4,530 C597.6,530.0 598.8,530.0 600,530 C601.2,530.0 602.4,530.0 603.6,530 C604.8,530.0 605.9,530.1 607.1,530.1 C608.3,530.1 609.5,530.2 610.7,530.2 C611.9,530.3 613.0,530.3 614.2,530.4 C615.4,530.5 616.6,530.6 617.8,530.7 C619.0,530.8 620.1,531.0 621.3,531.2 C622.5,531.4 623.7,531.7 624.9,532.1 C626.1,532.5 627.2,532.9 628.4,533.4 C629.6,533.9 630.8,534.6 632,535.4 C633.2,536.2 634.4,537.1 635.6,538.1 C636.8,539.1 637.9,540.3 639.1,541.6 C640.3,542.9 641.5,544.4 642.7,545.9 C643.9,547.4 645.0,549.1 646.2,550.8 C647.4,552.5 648.6,554.3 649.8,556 C651.0,557.7 652.1,559.5 653.3,561 C654.5,562.5 655.7,564.1 656.9,565.3 C658.1,566.5 659.2,567.6 660.4,568.4 C661.6,569.2 662.8,569.7 664,569.9 C665.2,570.1 666.4,570.0 667.6,569.6 C668.8,569.2 669.9,568.4 671.1,567.5 C672.3,566.6 673.5,565.4 674.7,564 C675.9,562.6 677.0,561.0 678.2,559.4 C679.4,557.8 680.6,556.0 681.8,554.3 C683.0,552.6 684.1,550.8 685.3,549.1 C686.5,547.5 687.7,545.9 688.9,544.4 C690.1,542.9 691.2,541.6 692.4,540.4 C693.6,539.2 694.8,538.0 696,537.1 C697.2,536.2 698.4,535.4 699.6,534.7 C700.8,534.0 701.9,533.4 703.1,532.9 C704.3,532.4 705.5,532.1 706.7,531.8 C707.9,531.5 709.0,531.2 710.2,531 C711.4,530.8 712.6,530.6 713.8,530.5 C715.0,530.4 716.1,530.4 717.3,530.3 C718.5,530.2 719.7,530.1 720.9,530.1 C722.1,530.1 723.2,530.1 724.4,530.1 C725.6,530.1 726.8,530.0 728,530 C729.2,530.0 730.4,530.0 731.6,530 C732.8,530.0 733.9,530.0 735.1,530 C736.3,530.0 737.5,530.0 738.7,530 C739.9,530.0 741.0,530.0 742.2,530 C743.4,530.0 744.6,530.0 745.8,530 C747.0,530.0 748.1,530.0 749.3,530 C750.5,530.0 751.7,530.0 752.9,530 C754.1,530.0 755.2,530.0 756.4,530 C757.6,530.0 759.4,530.0 760,530\" fill=\"none\" stroke=\"#D98E2B\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"110\" y=\"526\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#D98E2B\" text-anchor=\"end\" font-weight=\"bold\">EO:Li 3</text><line x1=\"321.4814814814815\" y1=\"508\" x2=\"321.4814814814815\" y2=\"518\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"187.11111111111111\" y=\"62\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#1F2937\" text-anchor=\"middle\" font-weight=\"bold\">Tg</text><path d=\"M195.85185185185185,70 C219.55555555555554,240 262.22222222222223,370 319.1111111111111,510\" fill=\"none\" stroke=\"#1F2937\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"5 5\" marker-end=\"url(#ah)\"/><text x=\"504\" y=\"158\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#1F7A7A\" text-anchor=\"start\" font-weight=\"bold\">Tm(PEO) ↓, peak area ↓</text><text x=\"428.14814814814815\" y=\"258\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#7B3FA0\" text-anchor=\"start\" font-weight=\"bold\">no melting: amorphous</text><text x=\"480.2962962962963\" y=\"422\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#9A5BB8\" text-anchor=\"start\">aged: small melting peak returns [17]</text><text x=\"594.074074074074\" y=\"508\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#D98E2B\" text-anchor=\"start\" font-weight=\"bold\">complex melts high</text><line x1=\"120\" y1=\"588\" x2=\"760\" y2=\"588\" stroke=\"#1F2937\" stroke-width=\"3\"/><line x1=\"214.8148148148148\" y1=\"588\" x2=\"214.8148148148148\" y2=\"596\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"214.8148148148148\" y=\"618\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#5B6472\" text-anchor=\"middle\">-50</text><line x1=\"333.3333333333333\" y1=\"588\" x2=\"333.3333333333333\" y2=\"596\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"333.3333333333333\" y=\"618\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#5B6472\" text-anchor=\"middle\">0</text><line x1=\"451.85185185185185\" y1=\"588\" x2=\"451.85185185185185\" y2=\"596\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"451.85185185185185\" y=\"618\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#5B6472\" text-anchor=\"middle\">50</text><line x1=\"570.3703703703704\" y1=\"588\" x2=\"570.3703703703704\" y2=\"596\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"570.3703703703704\" y=\"618\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#5B6472\" text-anchor=\"middle\">100</text><line x1=\"688.8888888888889\" y1=\"588\" x2=\"688.8888888888889\" y2=\"596\" stroke=\"#1F2937\" stroke-width=\"2\"/><text x=\"688.8888888888889\" y=\"618\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"18\" fill=\"#5B6472\" text-anchor=\"middle\">150</text><text x=\"440\" y=\"646\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"20\" fill=\"#1F2937\" text-anchor=\"middle\">Temperature / °C</text><text x=\"760\" y=\"22\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#D1495B\" text-anchor=\"end\" font-weight=\"bold\">SCHEMATIC · endo ↓</text></svg>","nyquist":"<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 490\" width=\"760\" height=\"490\">\n<defs>\n  <marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#1F2937\"/></marker>\n  <marker id=\"ahT\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#1F7A7A\"/></marker>\n  <marker id=\"ahO\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#D1495B\"/></marker>\n  <marker id=\"ahL\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#7B3FA0\"/></marker>\n  <marker id=\"ahA\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#D98E2B\"/></marker>\n  <marker id=\"ahW\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#FFFFFF\"/></marker>\n  <radialGradient id=\"liGlow\"><stop offset=\"0\" stop-color=\"#7B3FA0\" stop-opacity=\"0.45\"/><stop offset=\"1\" stop-color=\"#7B3FA0\" stop-opacity=\"0\"/></radialGradient>\n  <radialGradient id=\"anGlow\"><stop offset=\"0\" stop-color=\"#D98E2B\" stop-opacity=\"0.35\"/><stop offset=\"1\" stop-color=\"#D98E2B\" stop-opacity=\"0\"/></radialGradient>\n  <pattern id=\"hatch\" width=\"10\" height=\"10\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"10\" stroke=\"#7B3FA0\" stroke-width=\"2\" stroke-opacity=\"0.35\"/></pattern>\n</defs><line x1=\"80\" y1=\"380\" x2=\"730\" y2=\"380\" stroke=\"#1F2937\" stroke-width=\"3\" marker-end=\"url(#ah)\"/><line x1=\"80\" y1=\"380\" x2=\"80\" y2=\"40\" stroke=\"#1F2937\" stroke-width=\"3\" marker-end=\"url(#ah)\"/><text x=\"720\" y=\"414\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"20\" fill=\"#1F2937\" text-anchor=\"end\">Z′ / Ω</text><text x=\"40\" y=\"60\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"20\" fill=\"#1F2937\" text-anchor=\"middle\" transform=\"rotate(-90 40 60)\">−Z″ / Ω</text><path d=\"M90,380 C90.1,378.2 90.2,372.6 90.5,369 C90.8,365.4 91.3,361.7 92,358.1 C92.7,354.5 93.6,350.9 94.6,347.3 C95.6,343.7 96.8,340.2 98.1,336.7 C99.4,333.2 100.9,329.7 102.6,326.3 C104.3,322.9 106.0,319.6 108,316.3 C110.0,313.0 112.0,309.8 114.3,306.7 C116.5,303.6 119.0,300.6 121.5,297.6 C124.0,294.6 126.7,291.7 129.5,288.9 C132.3,286.1 135.3,283.4 138.3,280.8 C141.4,278.2 144.5,275.8 147.8,273.4 C151.1,271.0 154.5,268.7 158,266.5 C161.5,264.3 165.1,262.3 168.8,260.4 C172.5,258.5 176.3,256.7 180.1,255 C183.9,253.3 187.9,251.8 191.9,250.4 C195.9,249.0 199.9,247.7 204,246.6 C208.1,245.5 212.3,244.4 216.5,243.6 C220.7,242.8 224.9,242.1 229.2,241.5 C233.5,240.9 237.8,240.5 242.1,240.2 C246.4,239.9 250.7,239.8 255,239.8 C259.3,239.8 263.6,239.9 267.9,240.2 C272.2,240.5 276.5,240.9 280.8,241.5 C285.1,242.1 289.3,242.8 293.5,243.6 C297.7,244.4 301.9,245.5 306,246.6 C310.1,247.7 314.1,249.0 318.1,250.4 C322.1,251.8 326.0,253.3 329.9,255 C333.8,256.7 337.5,258.5 341.2,260.4 C344.9,262.3 348.5,264.3 352,266.5 C355.5,268.7 358.9,271.0 362.2,273.4 C365.5,275.8 368.6,278.2 371.7,280.8 C374.8,283.4 377.7,286.1 380.5,288.9 C383.3,291.7 386.0,294.6 388.5,297.6 C391.0,300.6 393.4,303.6 395.7,306.7 C397.9,309.8 400.1,313.0 402,316.3 C403.9,319.6 405.8,322.9 407.4,326.3 C409.0,329.7 410.6,333.2 411.9,336.7 C413.2,340.2 414.4,343.7 415.4,347.3 C416.4,350.9 417.3,354.5 418,358.1 C418.7,361.7 419.2,365.4 419.5,369 C419.8,372.6 419.9,378.2 420,380\" fill=\"none\" stroke=\"#7B3FA0\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M420,380 L515,100\" fill=\"none\" stroke=\"#D98E2B\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M120,380 L205,130\" fill=\"none\" stroke=\"#1F7A7A\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"9 7\"/><text x=\"212\" y=\"128\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#1F7A7A\" text-anchor=\"start\">high T: arc above the</text><text x=\"212\" y=\"150\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#1F7A7A\" text-anchor=\"start\">window → use spike intercept</text><circle cx=\"420\" cy=\"380\" r=\"9\" fill=\"#fff\" stroke=\"#14213D\" stroke-width=\"3\"/><text x=\"422\" y=\"414\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"22\" fill=\"#14213D\" text-anchor=\"middle\" font-weight=\"bold\">Rb</text><text x=\"255\" y=\"225.75\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#7B3FA0\" text-anchor=\"middle\" font-weight=\"bold\">bulk: Rb ‖ Cg</text><text x=\"525\" y=\"120\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"19\" fill=\"#D98E2B\" text-anchor=\"start\" font-weight=\"bold\">blocking spike</text><text x=\"525\" y=\"142\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#D98E2B\" text-anchor=\"start\">(double layer)</text><path d=\"M312.75,215.75 C387,219.75 422,295.85 412,330\" fill=\"none\" stroke=\"#5B6472\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" marker-end=\"url(#ah)\"/><text x=\"345.75\" y=\"201.75\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"17\" fill=\"#5B6472\" text-anchor=\"start\">f decreasing</text><line x1=\"110\" y1=\"440\" x2=\"160\" y2=\"440\" stroke=\"#1F2937\" stroke-width=\"2.5\"/><path d=\"M160,440 l8,-12 l12,24 l12,-24 l12,24 l12,-24 l8,12\" fill=\"none\" stroke=\"#1F2937\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"224\" y1=\"440\" x2=\"300\" y2=\"440\" stroke=\"#1F2937\" stroke-width=\"2.5\"/><line x1=\"150\" y1=\"440\" x2=\"150\" y2=\"410\" stroke=\"#1F2937\" stroke-width=\"2.5\"/><line x1=\"150\" y1=\"410\" x2=\"175\" y2=\"410\" stroke=\"#1F2937\" stroke-width=\"2.5\"/><line x1=\"175\" y1=\"398\" x2=\"175\" y2=\"422\" stroke=\"#1F2937\" stroke-width=\"3\"/><line x1=\"186\" y1=\"398\" x2=\"186\" y2=\"422\" stroke=\"#1F2937\" stroke-width=\"3\"/><line x1=\"186\" y1=\"410\" x2=\"234\" y2=\"410\" stroke=\"#1F2937\" stroke-width=\"2.5\"/><line x1=\"234\" y1=\"410\" x2=\"234\" y2=\"440\" stroke=\"#1F2937\" stroke-width=\"2.5\"/><line x1=\"300\" y1=\"428\" x2=\"300\" y2=\"452\" stroke=\"#1F2937\" stroke-width=\"3\"/><line x1=\"311\" y1=\"428\" x2=\"311\" y2=\"452\" stroke=\"#1F2937\" stroke-width=\"3\"/><line x1=\"311\" y1=\"440\" x2=\"360\" y2=\"440\" stroke=\"#1F2937\" stroke-width=\"2.5\"/><text x=\"192\" y=\"466\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"16\" fill=\"#7B3FA0\" text-anchor=\"middle\">Rb ‖ CPE(g)</text><text x=\"306\" y=\"466\" font-family=\"Calibri, Carlito, 'Segoe UI', Arial, sans-serif\" font-size=\"16\" fill=\"#D98E2B\" text-anchor=\"middle\">CPE(dl)</text></svg>"};
+// Original 68-question bank (v1), reused by the v2 exam.
+const LEGACY = [
   // ---------- Components ----------
   { id: "c1", t: "comp", s: 3, type: "single", q: "Which feature of PEO lets it dissolve lithium salts?",
     o: ["Ether-oxygen lone pairs that coordinate Li⁺", "Acidic protons that exchange with Li⁺", "Aromatic rings that stack with the anion", "Ionic end groups that bind TFSI⁻"], a: 0,
@@ -436,227 +415,678 @@ const Q = [
     e: "A collapsed overpotential with noise means lithium has bridged the electrodes. Homann et al. (2020) linked such rapid failures in PEO cells mainly to cell setup and membrane thickness." },
 ];
 
-// ---------- storage ----------
-const KEY = "peo-litfsi-exam-v1";
-let store = {};
-try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
-const record = (id, ok) => { const r = store[id] || { a: 0, c: 0, last: null }; r.a++; if (ok) r.c++; r.last = ok; store[id] = r; save(); };
+// Question bank v2 for the PEO–LiTFSI exam. Slide numbers follow LiTFSI_in_PEO.pptx (52 slides).
+// Item types: single | multi | num | order | short. Numeric items may carry gen(R) so every
+// attempt uses fresh numbers. "short" items are free-recall answers marked against key points.
 
-// ---------- helpers ----------
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function shuffle(a, seed) { const r = a.slice(); let s = seed || Math.floor(Math.random() * 1e9); const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+const SECTIONS = [
+  ["ov", "Overview", [2]],
+  ["comp", "Components & history", [3, 4]],
+  ["diss", "Dissolution & structure", [5, 6, 7, 8]],
+  ["phase", "Phase behaviour", [9, 10, 11]],
+  ["trans", "Li⁺ transport", [12, 13, 14, 15, 16, 17, 18]],
+  ["lim", "Limitations", [19]],
+  ["gap", "Closing the gap", [20, 21, 22, 23, 24, 25]],
+  ["beyond", "Beyond PEO", [26, 27, 28]],
+  ["cast", "Casting films", [29, 30, 31, 32, 33, 34]],
+  ["meas", "Measuring films", [35, 36, 37, 38, 39]],
+  ["echem", "Electrochemical performance", [40, 41, 42, 43, 44, 45]],
+  ["syn", "Synthesis", [46, 47, 48, 49]],
+];
+
+const SLIDES = {
+  2: ["Why LiTFSI dissolves — and why that is half the story", "Ether oxygens chelate Li⁺ more strongly than the soft TFSI⁻ lattice holds it. The same Li⁺–O bonds stiffen the chains, slow Li⁺ and compete with crystallisation."],
+  3: ["Two partners: a donor polymer and a soft anion", "PEO: ether-O donor, Tg ≈ −60 °C, Tm ≈ 65 °C, and its crystals do not conduct. LiTFSI: large, charge-delocalised anion with low lattice energy that plasticises PEO."],
+  4: ["Fifty years of PEO–salt electrolytes", "1973 salts complex PEO · 1979 Armand proposes battery use · 1983 the amorphous phase conducts · ~1990 imide salts · 1994 PEO–LiTFSI phase diagram · 1999 P(EO)₆ structure · 2006 MD mechanism · 2017 negative t₊."],
+  5: ["Dissolving is a contest: lattice cost vs Li⁺–O gain", "ΔG = ΔH − TΔS. ΔH < 0 because Li⁺–O bonds beat the small lattice energy; ΔS < 0 because chains order around Li⁺, so heating can push some salts out."],
+  6: ["Why TFSI⁻ is the anion of choice", "Delocalised charge and flexible C₁/C₂ conformers give weak ion pairing and frustrated crystallisation. The cost: a mobile anion (low t₊) that corrodes Al."],
+  7: ["How PEO wraps a lithium ion", "About 5 ether O from two strands surround each Li⁺ (neutron diffraction). Li⁺ is a transient crosslink and ties up ~4–6 EO units."],
+  8: ["Crystalline complexes: tunnels and helices", "P(EO)₆: two non-helical chains form tunnels around Li⁺, anions outside. P(EO)₃: one helix with anions bound directly to Li⁺."],
+  9: ["The PEO–LiTFSI phase diagram", "PEO melts at ≈ 65 °C; complexes at EO:Li 6:1, 3:1 and 2:1; eutectic near 9–11; EO:Li ≈ 6–12 crystallises so slowly that films are often amorphous at RT."],
+  10: ["DSC: how salt content changes PEO crystallisation", "Salt raises Tg and shrinks and lowers the PEO melting peak. Salt-rich films show no melting after heating but regain a small peak after ageing. Xc = ΔHm / (w_PEO · ΔH°m)."],
+  11: ["How much LiTFSI can PEO dissolve?", "One amorphous phase up to r = Li/EO ≈ 0.28; above it an amorphous (0.28) and a crystalline (0.50) phase coexist. r = 0.50 (EO:Li = 2, ≈ 77 wt%) is the solubility limit."],
+  12: ["Salt stiffens the chains: Tg rises", "Li⁺ crosslinks raise Tg. σ follows VTF, σ = A·T^(−1/2)·exp[−B/(T − T₀)], with T₀ about 30–50 K below Tg."],
+  13: ["Conductivity peaks at an intermediate salt content", "Carriers rise with salt while mobility falls (Tg ↑, pairing ↑), so σ peaks around EO:Li ≈ 8–20: ~10⁻⁴–10⁻³ S cm⁻¹ at 60–90 °C, far lower at RT."],
+  14: ["How Li⁺ actually moves", "MD shows three modes: along the chain and with the segment (about equal), plus rarer inter-chain hops — all coupled to PEO dynamics."],
+  15: ["Li⁺ moves by swapping its oxygen partners", "Li⁺ steps only when a segment rearranges its O cage: one O leaves, a new O joins, Li⁺ shifts about one EO unit; many steps plus rare hops."],
+  16: ["Three ways ions move — and why PEO is slow", "Liquid: vehicular (viscosity). Polymer: segmental (VTF, Tg). Ceramic: hopping (Arrhenius, decoupled). Speed up the host or decouple Li⁺ from it."],
+  17: ["Not every dissolved ion is a free ion", "Free ions, contact pairs and aggregates coexist; TFSI⁻ bands shift when bound. Pairs diffuse but carry no current, so NMR overestimates σ."],
+  18: ["The anion carries most of the current", "t₊ ≈ 0.1–0.3 and rigorous t₊⁰ can be negative. Low t₊ builds salt gradients: polarisation and a limiting current."],
+  19: ["Why PEO–LiTFSI is not good enough on its own", "Slow at RT (crystalline below 65 °C), low t₊, soft above Tm, ~4 V oxidation limit, TFSI⁻ corrodes Al, and it is hygroscopic."],
+  20: ["The gap: three to four decades at room temperature", "Liquid ≈ 10⁻² S cm⁻¹ vs PEO–LiTFSI ~10⁻⁶–10⁻⁵ at 25 °C. The practical solid target is ≈ 10⁻⁴; also compare σ·t₊."],
+  21: ["What the cell feels is resistance, not conductivity", "ASR = L/σ. A liquid in a separator gives ≈ 1.6 Ω cm²; 20 µm PEO at 70 °C (10⁻³ S cm⁻¹) gives ≈ 2 Ω cm², already competitive when warm."],
+  22: ["Every route trades solidity for speed", "From solid to liquid-like: amorphous PEO, ceramic composites, plasticised films, in-situ poly-DOL, gels, liquids. σ rises as the solid-state advantage shrinks."],
+  23: ["Routes ①–③: stay fully solid", "Suppress crystallinity (→ ~10⁻⁴), ceramic fillers or networks (2.5×10⁻⁴ at RT for 3D LLZO), decouple or fix the carrier (single-ion: t₊ > 0.85, low σ)."],
+  24: ["Routes ④–⑥: add liquid-like mobility", "Plasticise (IL or glyme, ~10⁻⁴), gel (~10⁻³, liquid is back), new in-situ hosts (poly-DOL up to ~10⁻³, partly from residual DOL)."],
+  25: ["A realistic plan: stack several modest levers", "Amorphous host ×10, thinner film ×5, run warm ×10, ceramic/IL ×2–3, higher t₊ ×2.5. Proof: 8.6 µm polyimide + PEO/LiTFSI, 2.3×10⁻⁴ S cm⁻¹ at 30 °C."],
+  26: ["Other polymers that can host Li⁺", "Ethers (PEO, comb polysiloxane, MEEP, PDOL), carbonates (PEC, PTMC), esters (PCL) and nitriles (PAN): the Li⁺-binding group sets the trade-off."],
+  27: ["How the alternatives compare", "Comb ~10⁻⁴ but weak; MEEP Tg −84 °C but flows; PEC σ rises with LiFSI and high t₊; PTMC t₊ 0.7–0.8 but very low σ; P(TMC-co-CL) cycles at RT; PAN and PVDF-HFP work as gels."],
+  28: ["No host yet reaches the target corner", "Ethers: fast segments, low t₊. Carbonates and esters: higher t₊, stiffer chains. σ ≥ 10⁻⁴ with t₊ ≥ 0.5 at RT is still nearly empty."],
+  29: ["Solution casting a free-standing film, step by step", "Dry → weigh under Ar → dissolve in dry MeCN (3–8 wt%) → cast in a levelled PTFE mould → slow evaporation → vacuum-dry 50–60 °C → age, chill, peel."],
+  30: ["Mould set-up and how much to weigh", "m(LiTFSI)/m(PEO) = 6.517/n; m(solids) = ρ·A·t with ρ ≈ 1.2–1.3 g cm⁻³. The rim dries thicker; scratched PTFE traps the film."],
+  31: ["Cleaning the PTFE mould before and after each cast", "After: plastic scraper, warm DI soak, detergent and DI rinse, IPA, store covered. Before: inspect, solvent wipe, bake 100–120 °C (never > 250 °C), transfer warm."],
+  32: ["Sticky film? Check composition and chemistry first", "EO:Li ≲ 12 is tacky by nature; low or degraded Mw flows; residual MeCN plasticises (check by TGA or the C≡N band)."],
+  33: ["Sticky film? Then check water, time and technique", "Water plasticises (dry everything, work under Ar); films recrystallise slowly (age for days); fast evaporation or a tilted mould leaves weak zones."],
+  34: ["If casting keeps failing: other ways to a usable film", "Solvent-free hot pressing, reinforcement (crosslinks, block copolymers, fillers), a support scaffold, or casting on a release liner."],
+  35: ["Toolkit for checking your own PEO–LiTFSI films", "DSC (state of the film), EIS (σ), PFG-NMR (D and t₊), FTIR/Raman (pairing), diffraction (structure), MD (mechanism)."],
+  36: ["Measuring conductivity by EIS: cell and protocol", "SS | film in ring | SS assembled in Ar; measure L; condition at 80 °C; 10 mV, 1 MHz → 1 Hz; sweep T; σ = L/(Rb·A)."],
+  37: ["Reading the Nyquist plot", "Rb is at the low-frequency end of the arc where the spike starts. Bulk C ≈ 10⁻¹¹–10⁻¹⁰ F; ~10⁻⁶ F means double layer; a second arc means contact or a surface layer."],
+  38: ["Getting EIS conductivity right", "Thickness error dominates (σ ∝ L). Condition the contact, respect thermal history, calibrate leads, exclude water, report everything."],
+  39: ["What is an ideal film thickness?", "EIS samples 100–300 µm; lab cells 30–100 µm; competitive cells 10–20 µm with a support. L = ASR·σ."],
+  40: ["Electrochemical tests at a glance", "LSV (stability window), Bruce–Vincent (t₊), limiting current, Li | Li cycling (overpotential, critical current), full cells (LFP)."],
+  41: ["Limiting current: how fast can Li⁺ be supplied?", "i(lim) ≈ 2FDc₀/[(1 − t₊)L]: the plating side empties. It scales as 1/L and is non-monotonic in salt because of the solubility limit."],
+  42: ["Above the limiting current: Sand's time and dendrites", "τ(s) = πD(c₀F)²/[4(i(1 − t₊))²] ∝ 1/i². Dendrites start near τ(s) (Brissot 1999)."],
+  43: ["Measuring t₊ by the Bruce–Vincent method", "t₊ = Iss(ΔV − I₀R₀)/[I₀(ΔV − Iss·Rss)]; wait several L²/D; an approximation for non-ideal PEO."],
+  44: ["How high a voltage can PEO–LiTFSI take?", "Oxidation onset ~3.8–4 V vs Li/Li⁺, depending on threshold, scan rate and electrode. LFP is comfortable; NMC is borderline; TFSI⁻ corrodes Al."],
+  45: ["Lithium cycling and full cells", "Overpotential ≈ i·(ASR + interface). A sudden drop with noise is a short. LFP | PEO–LiTFSI | Li at 60–80 °C is the classic pairing."],
+  46: ["How everything connects", "Salt content sets carriers, Tg and crystallinity, which set σ. Li⁺ binding sets t₊, which sets i(lim) and dendrite risk. Thickness sets ASR and i(lim)."],
+  47: ["Equations you should be able to use", "Twelve working equations from ΔG = ΔH − TΔS to the Bruce–Vincent formula, each tied to its slide."],
+  48: ["Numbers to remember", "Tg −60 °C, Tm 65 °C, ~5 O per Li⁺, gap EO:Li 6–12, limit r = 0.50, optimum 8–20, t₊ 0.1–0.3, ~4 V, 10⁻² vs 10⁻⁴ S cm⁻¹, 100–300 µm EIS, 10–20 µm cells."],
+  49: ["Takeaways", "Why it dissolves, what forms, how much, why it falls short, closing the gap, good films, measuring right, cell performance."],
+};
+
+const F = 96485, LT = 287.1, EO = 44.05, RATIO = LT / EO; // 6.517
+const sci = (x, d = 2) => { if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); const m = x / 10 ** e; const sup = String(e).replace(/-/g, "⁻").replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]); return `${m.toFixed(d)}×10${sup}`; };
+const fx = (x, d = 2) => Number(x).toFixed(d);
+
+// Parameterised versions of legacy numeric items (fresh numbers each attempt)
+const GEN = {
+  p5: (R) => { const H = R.pick([40, 50, 60, 70, 80]), n = R.pick([16, 20, 24]); const w = 1 / (1 + RATIO / n); const ans = (H / (w * 196)) * 100;
+    return { q: `An EO:Li = ${n} film (w_PEO = ${fx(w, 3)}) gives ΔHm = ${H} J g⁻¹ of sample on first heating. Take ΔH°m = 196 J g⁻¹. What is the PEO crystallinity Xc?`, unit: "%", ans, tol: 1.5, fmt: `${fx(ans, 1)} %`,
+      e: `Xc = ΔHm / (w_PEO · ΔH°m) = ${H} / (${fx(w, 3)} × 196) = ${fx(ans / 100, 3)} → ${fx(ans, 1)} %. Normalise to the PEO mass only.` }; },
+  p6: (R) => { const r = R.pick([0.05, 0.0625, 0.125, 0.28, 0.5]); const ans = (r * LT) / (EO + r * LT) * 100;
+    return { q: `What weight percent of a PEO–LiTFSI electrolyte with r = Li/EO = ${r} is LiTFSI? (M(LiTFSI) = 287.1, M(EO) = 44.05 g mol⁻¹)`, unit: "wt%", ans, tol: 1.0, fmt: `${fx(ans, 1)} wt%`,
+      e: `w = ${r} × 287.1 / (44.05 + ${r} × 287.1) = ${fx(r * LT, 1)} / ${fx(EO + r * LT, 1)} = ${fx(ans / 100, 3)}.` }; },
+  p8: (R) => { const n = R.pick([6, 8, 10, 12, 16, 20]); const ans = 1 / n;
+    return { q: `Convert EO:Li = ${n} into r = Li/EO.`, unit: "", ans, tol: 0.002, fmt: fx(ans, 3), e: `r = 1 / ${n} = ${fx(ans, 4)}. Practical electrolytes sit at r = 0.05–0.125, far below the 0.50 limit.` }; },
+  t10: (R) => { const s = R.pick([0.5, 1, 2]), t = R.pick([0.15, 0.2, 0.25, 0.3]); const ans = s * t;
+    return { q: `PEO–LiTFSI has σ = ${s} mS cm⁻¹ and t₊ = ${t}. What is the Li⁺ part of the conductivity, σ·t₊, in mS cm⁻¹?`, unit: "mS cm⁻¹", ans, rel: 0.03, fmt: `${fx(ans, 3)} mS cm⁻¹`,
+      e: `${s} × ${t} = ${fx(ans, 3)} mS cm⁻¹. A liquid at 10 mS cm⁻¹ with t₊ ≈ 0.35 gives about 3.5 mS cm⁻¹.` }; },
+  g3: (R) => { const L = R.pick([10, 20, 30, 50]), s = R.pick([1e-4, 5e-4, 1e-3]); const ans = (L * 1e-4) / s;
+    return { q: `A ${L} µm film has σ = ${sci(s, 0)} S cm⁻¹. What is its area-specific resistance (ASR)?`, unit: "Ω cm²", ans, rel: 0.03, fmt: `${fx(ans, 1)} Ω cm²`,
+      e: `ASR = L/σ = ${fx(L * 1e-4, 4)} cm / ${sci(s, 0)} S cm⁻¹ = ${fx(ans, 1)} Ω cm². A liquid in a 20 µm separator is ≈ 1.6 Ω cm².` }; },
+  k2: (R) => { const m = R.pick([0.5, 1.0, 1.5, 2.0]), n = R.pick([8, 10, 12, 16, 20]); const ans = (m * RATIO) / n;
+    return { q: `How much LiTFSI do you need for ${fx(m, 3)} g of PEO at EO:Li = ${n}?`, unit: "g", ans, rel: 0.01, fmt: `${fx(ans, 3)} g`,
+      e: `m(LiTFSI)/m(PEO) = 6.517/${n} = ${fx(RATIO / n, 4)}; × ${fx(m, 3)} g = ${fx(ans, 3)} g.` }; },
+  k3: (R) => { const D = R.pick([5, 6, 8]), t = R.pick([50, 80, 100, 150]); const A = Math.PI * (D / 2) ** 2; const ans = 1.25 * A * t * 1e-4;
+    return { q: `You want a ${t} µm film in a Ø ${D} cm mould. With ρ ≈ 1.25 g cm⁻³, how much solid (PEO + LiTFSI) should you cast?`, unit: "g", ans, rel: 0.02, fmt: `${fx(ans, 3)} g`,
+      e: `A = π × ${fx(D / 2, 1)}² = ${fx(A, 1)} cm²; m = ρ·A·t = 1.25 × ${fx(A, 1)} × ${fx(t * 1e-4, 4)} = ${fx(ans, 3)} g.` }; },
+  m3: (R) => { const L = R.pick([100, 120, 150, 200]), d = R.pick([12, 14, 16]), Rb = R.pick([30, 60, 120, 250]); const A = Math.PI * (d / 20) ** 2; const ans = (L * 1e-4) / (Rb * A);
+    return { q: `L = ${L} µm, electrode Ø ${d} mm, fitted Rb = ${Rb} Ω. What is σ? (Enter like 1.2e-4)`, unit: "S cm⁻¹", ans, rel: 0.03, fmt: `${sci(ans)} S cm⁻¹`,
+      e: `A = π × ${fx(d / 20, 2)}² = ${fx(A, 3)} cm²; σ = ${fx(L * 1e-4, 4)} / (${Rb} × ${fx(A, 3)}) = ${sci(ans)} S cm⁻¹.` }; },
+  m5: (R) => { const er = R.pick([6, 8, 10]), A = R.pick([1.0, 1.5, 2.0]), L = R.pick([100, 150, 200]); const ans = (8.854e-14 * er * A) / (L * 1e-4) * 1e12;
+    return { q: `Estimate the bulk (geometric) capacitance of a ${L} µm film, A = ${fx(A, 1)} cm², εr ≈ ${er}. Give it in pF. (ε₀ = 8.854×10⁻¹⁴ F cm⁻¹)`, unit: "pF", ans, rel: 0.04, fmt: `≈ ${fx(ans, 0)} pF`,
+      e: `C = ε₀εᵣA/L = 8.854×10⁻¹⁴ × ${er} × ${fx(A, 1)} / ${fx(L * 1e-4, 3)} = ${sci(ans * 1e-12)} F ≈ ${fx(ans, 0)} pF — the 10⁻¹¹–10⁻¹⁰ F bulk range.` }; },
+  m9: (R) => { const asr = R.pick([2, 5, 10, 20]), s = R.pick([1e-4, 5e-4, 1e-3]); const ans = asr * s * 1e4;
+    return { q: `What film thickness gives an ASR of ${asr} Ω cm² at σ = ${sci(s, 0)} S cm⁻¹?`, unit: "µm", ans, rel: 0.03, fmt: `${fx(ans, 1)} µm`,
+      e: `L = ASR × σ = ${asr} × ${sci(s, 0)} = ${sci(ans * 1e-4)} cm = ${fx(ans, 1)} µm.` }; },
+  e2: (R) => { const D = R.pick([5e-8, 1e-7, 2e-7]), t = R.pick([0.1, 0.2, 0.3]), L = R.pick([50, 100, 200, 500]), c = 1.3e-3; const ans = (2 * F * D * c) / ((1 - t) * L * 1e-4) * 1000;
+    return { q: `Estimate i(lim) = 2FDc₀ / [(1 − t₊)L] for D = ${sci(D, 0)} cm² s⁻¹, c₀ = 1.3×10⁻³ mol cm⁻³, t₊ = ${t}, L = ${L} µm. Answer in mA cm⁻².`, unit: "mA cm⁻²", ans, rel: 0.03, fmt: `≈ ${fx(ans, 2)} mA cm⁻²`,
+      e: `2 × 96485 × ${sci(D, 0)} × 1.3×10⁻³ / (${fx(1 - t, 1)} × ${fx(L * 1e-4, 4)} cm) = ${fx(ans, 2)} mA cm⁻². Halving L doubles i(lim).` }; },
+  e5: (R) => { const i = R.pick([0.5, 1, 2]), t = R.pick([0.2, 0.3]), D = 1e-7, c = 1.3e-3; const s = (Math.PI * D * (c * F) ** 2) / (4 * (i * 1e-3 * (1 - t)) ** 2); const ans = s / 60;
+    return { q: `Sand's time τ(s) = πD(c₀F)² / [4(i(1 − t₊))²]. With D = 1×10⁻⁷ cm² s⁻¹, c₀ = 1.3×10⁻³ mol cm⁻³, t₊ = ${t} and i = ${i} mA cm⁻², what is τ(s) in minutes?`, unit: "min", ans, rel: 0.04, fmt: `≈ ${fx(ans, 1)} min`,
+      e: `c₀F = 0.1254 C cm⁻³; π·D·(c₀F)² = 4.94×10⁻⁹; 4·(i(1 − t₊))² = ${sci(4 * (i * 1e-3 * (1 - t)) ** 2)}; τ(s) = ${fx(s, 0)} s ≈ ${fx(ans, 1)} min. τ(s) ∝ 1/i².` }; },
+  e8: (R) => { const I0 = R.pick([15, 20, 25]), Iss = +(I0 * R.pick([0.3, 0.4, 0.5])).toFixed(1), R0 = R.pick([100, 150, 200]), Rss = Math.round(R0 * R.pick([1.0, 1.1, 1.2])); const dV = 10;
+    const a = Iss * (dV - I0 * R0 / 1000), b = I0 * (dV - Iss * Rss / 1000); const ans = a / b;
+    return { q: `Bruce–Vincent: ΔV = 10 mV, I₀ = ${I0} µA, R₀ = ${R0} Ω, Iss = ${Iss} µA, Rss = ${Rss} Ω. What is t₊?`, unit: "", ans, tol: 0.015, fmt: `≈ ${fx(ans, 2)}`,
+      e: `I₀R₀ = ${fx(I0 * R0 / 1000, 2)} mV, Iss·Rss = ${fx(Iss * Rss / 1000, 2)} mV. t₊ = ${Iss} × ${fx(dV - I0 * R0 / 1000, 2)} / [${I0} × ${fx(dV - Iss * Rss / 1000, 2)}] = ${fx(ans, 3)}.` }; },
+  e9: (R) => { const L = R.pick([50, 100, 200]), D = R.pick([5e-8, 1e-7, 2e-7]); const s = (L * 1e-4) ** 2 / D; const ans = s / 60;
+    return { q: `What is the characteristic diffusion time L²/D for a ${L} µm film with D = ${sci(D, 0)} cm² s⁻¹? Answer in minutes.`, unit: "min", ans, rel: 0.03, fmt: `≈ ${fx(ans, 1)} min`,
+      e: `L² = ${sci((L * 1e-4) ** 2, 1)} cm²; ÷ ${sci(D, 0)} = ${fx(s, 0)} s ≈ ${fx(ans, 1)} min. Steady state needs several of these.` }; },
+};
+
+const NEW = [
+  // ---------- 2 Overview ----------
+  { id: "n2a", s: 2, type: "short", q: "In two or three sentences: why does LiTFSI dissolve in PEO, and why does the same interaction limit performance?",
+    model: "Several ether oxygens chelate Li⁺ and release more energy than the weak, charge-delocalised TFSI⁻ lattice costs, so the salt dissolves. But Li⁺ stays bound to the chains: it acts as a crosslink (Tg rises), its motion is tied to slow segmental motion, and the mobile anion carries most of the current (low t₊).",
+    points: ["Ether oxygens coordinate (chelate) Li⁺", "The TFSI⁻ lattice is weak / its charge is delocalised", "Bound Li⁺ stiffens the chains or raises Tg", "Li⁺ motion is tied to the chains, so Li⁺ is slow or t₊ is low"] },
+  { id: "n2b", s: 2, type: "single", q: "Which sentence best states the central trade-off of PEO–LiTFSI?",
+    o: ["Strong Li⁺–O binding helps the salt dissolve but slows Li⁺ down", "Larger anions make the salt less soluble", "Crystalline PEO conducts better than amorphous PEO", "More salt always gives higher conductivity"], a: 0,
+    e: "The same Li⁺–ether interaction that dissolves the salt couples Li⁺ to slow chain motion and raises Tg." },
+  // ---------- 3–4 Components ----------
+  { id: "n3a", s: 3, type: "short", q: "Name two properties that make LiTFSI a good salt for PEO, and one drawback.",
+    model: "Good: its charge is delocalised over N, S and O, so the lattice energy is low and ion pairing is weak; it is large and flexible, so it plasticises PEO and suppresses crystallisation. Drawbacks: TFSI⁻ is mobile (low t₊) and corrodes Al current collectors at high potential.",
+    points: ["Delocalised charge / low lattice energy / weak pairing", "Plasticises PEO or suppresses crystallisation", "A drawback: low t₊ (mobile anion) or Al corrosion"] },
+  { id: "n4a", s: 4, type: "order", q: "Put these milestones in chronological order.",
+    items: ["Alkali salts shown to complex PEO (Fenton, Parker, Wright)", "PEO proposed as a battery electrolyte (Armand)", "Conduction shown to occur in the amorphous phase (Berthier)", "PEO–LiTFSI phase diagram (Lascaud)", "P(EO)₆:LiX crystal structure (MacGlashan, Bruce)", "MD mechanism of Li⁺ transport (Borodin & Smith)", "Negative transference numbers in PEO (Pesko, Balsara)"],
+    e: "1973 → 1979 → 1983 → 1994 → 1999 → 2006 → 2017." },
+  { id: "n4b", s: 4, type: "single", q: "Who proposed PEO–salt complexes as battery electrolytes in 1979?",
+    o: ["Michel Armand and co-workers", "Peter Bruce", "Nitash Balsara", "C. Austen Angell"], a: 0,
+    e: "Armand, Chabagno and Duclot (1979). Bruce solved the crystal structures; Balsara's group measured full transport properties; Angell proposed polymer-in-salt." },
+  // ---------- 5–8 Dissolution & structure ----------
+  { id: "n5a", s: 5, type: "short", q: "What is the sign of ΔS for dissolving LiTFSI in PEO, why, and what practical consequence follows?",
+    model: "ΔS is negative: PEO chains lose conformational freedom when they wrap around Li⁺. So −TΔS is a positive penalty that grows with temperature, and some salts become less soluble and can precipitate when the electrolyte is heated.",
+    points: ["ΔS is negative", "Chains lose conformational freedom around Li⁺", "The penalty grows with T, so solubility can drop / salts precipitate on heating"] },
+  { id: "n6a", s: 6, type: "single", q: "Which is a genuine downside of TFSI⁻ in PEO cells?",
+    o: ["It is mobile (low t₊) and corrodes Al at high potential", "It makes PEO crystallise faster", "Its lattice energy is too high to dissolve", "It binds Li⁺ so strongly that no ions are free"], a: 0,
+    e: "The weak binding that helps dissolution also leaves TFSI⁻ free to carry most of the current." },
+  { id: "n7a", s: 7, type: "single", q: "About how many EO units does one Li⁺ tie up in PEO?",
+    o: ["About 4–6", "1", "About 20", "About 50"], a: 0,
+    e: "That scale is why EO:Li ratios of 6–20 matter so much: at EO:Li ≈ 5 almost every EO unit is engaged." },
+  { id: "n8a", s: 8, type: "single", q: "Which crystalline polymer electrolyte was shown to conduct ions in the crystal?",
+    o: ["P(EO)₆:LiXF₆ (Gadjourova et al. 2001)", "Pure crystalline PEO", "P(EO)₃:LiCF₃SO₃", "LiTFSI crystals"], a: 0,
+    e: "Li⁺ moves along the tunnels of the 6:1 structure, an example of transport decoupled from segmental motion." },
+  // ---------- 9–11 Phase ----------
+  { id: "n9a", s: 9, type: "single", fig: "phase", q: "Using this schematic, what is a film with EO:Li ≈ 8 most likely to be at room temperature after drying at 60 °C?",
+    o: ["Mostly amorphous, because crystallisation in this range is very slow", "Fully crystalline PEO", "Pure LiTFSI crystals", "A two-phase melt"], a: 0,
+    e: "EO:Li 6–12 is the crystallinity gap: the equilibrium state is crystalline, but nucleation is so slow that the film stays amorphous for a long time." },
+  { id: "n10a", s: 10, type: "single", fig: "dsc", q: "In these schematic DSC traces, which sample has the highest Tg?",
+    o: ["EO:Li 3", "Pure PEO", "EO:Li 20", "EO:Li 12"], a: 0,
+    e: "Tg rises steadily with salt content because Li⁺ crosslinks the chains." },
+  { id: "n10b", s: 10, type: "short", q: "Why do you divide ΔHm by w_PEO when calculating PEO crystallinity, and why report first and second heating separately?",
+    model: "Only the PEO fraction can crystallise as PEO, so the enthalpy must be normalised to the PEO mass, not the whole sample. The first heating reflects the film's history (ageing, slow recrystallisation); the second heating shows the state after a controlled melt and cool, so the two can differ a lot.",
+    points: ["Only PEO crystallises, so normalise to PEO mass", "1st heating reflects history / ageing", "2nd heating reflects a controlled thermal state; they can differ"] },
+  { id: "n11a", s: 11, type: "single", q: "Practical electrolytes use EO:Li 8–20. How does that compare with the solubility limit?",
+    o: ["Far below it: r = 0.05–0.125 versus a limit of 0.50", "Right at the limit", "Above the limit, so salt must precipitate", "The limit is unknown"], a: 0,
+    e: "The useful range is set by mechanics and conductivity, not by solubility." },
+  // ---------- 12–18 Transport ----------
+  { id: "n12a", s: 12, type: "single", q: "A plot of log σ against 1/T for PEO–LiTFSI is curved, not straight. What does that tell you?",
+    o: ["Ion transport is coupled to segmental motion (VTF behaviour)", "Conduction is by hopping in a rigid lattice", "The film contains water", "The electrodes are blocking"], a: 0,
+    e: "Arrhenius (straight) behaviour is typical of decoupled hopping; VTF curvature signals coupling to the polymer's relaxation." },
+  { id: "n13a", s: 13, type: "short", q: "Explain why adding more LiTFSI can lower the conductivity even though it adds charge carriers.",
+    model: "σ = Σ nqμ. More salt raises n, but each Li⁺ crosslinks chains, so Tg rises and segmental mobility falls; ion pairing and aggregation also grow, so many added ions carry no net charge. Past an optimum (EO:Li ≈ 8–20) the mobility loss wins.",
+    points: ["σ depends on both carrier number and mobility", "More salt raises Tg / slows segments", "More ion pairing or aggregation", "So σ passes through a maximum"] },
+  { id: "n14a", s: 14, type: "single", q: "Which two Li⁺ transport modes contribute roughly equally in MD of PEO/LiTFSI?",
+    o: ["Motion along the chain and motion with the segment", "Inter-chain hops and vehicular motion", "Vacancy hopping and Grotthuss relay", "Anion-assisted hops and lattice hops"], a: 0,
+    e: "Borodin & Smith (2006): the two intra-chain modes are about equal; inter-chain hops are rarer." },
+  { id: "n15a", s: 15, type: "short", q: "Describe, step by step, how a Li⁺ ion advances one EO unit along a PEO chain.",
+    model: "Li⁺ sits in a cage of about 4–5 ether oxygens. Thermal motion of the segment breaks one Li⁺–O contact while a new oxygen further along swings in. A new cage forms about one EO unit away, so Li⁺ has moved. The rate is set by how fast segments rearrange.",
+    points: ["Starts in a cage of ~4–5 ether O", "Segment motion breaks one Li–O contact", "A new O coordinates further along", "The step rate is set by segmental motion"] },
+  { id: "n16a", s: 16, type: "single", q: "Which temperature law describes Li⁺ hopping in a ceramic conductor?",
+    o: ["Arrhenius: σT ∝ exp(−Eₐ/kT)", "VTF: σ ∝ exp[−B/(T − T₀)]", "Stokes–Einstein only", "Ohm's law"], a: 0,
+    e: "In a rigid lattice the activation energy is fixed, so log(σT) is linear in 1/T." },
+  { id: "n17a", s: 17, type: "single", q: "Which spectroscopic sign tells you TFSI⁻ is paired with Li⁺?",
+    o: ["The TFSI⁻ band near 740 cm⁻¹ shifts to higher wavenumber", "A new C≡N band at 2250 cm⁻¹", "Loss of the PEO C–H stretch", "A peak at 1 MHz in EIS"], a: 0,
+    e: "Deconvoluting the free and bound components gives the fractions of free and paired anions." },
+  { id: "n18a", s: 18, type: "short", q: "Why does a low Li⁺ transference number cause concentration polarisation in a cell?",
+    model: "Only Li⁺ reacts at the electrodes, but most of the current in the electrolyte is carried by TFSI⁻ moving the other way. The mismatch is made up by diffusion, so salt accumulates at one electrode and is depleted at the other. The gradient adds overpotential and leads to a limiting current.",
+    points: ["Electrodes consume or release only Li⁺", "Most bulk current is carried by the anion", "Salt piles up at one electrode and depletes at the other", "This adds overpotential / sets a limiting current"] },
+  // ---------- 19 Limitations ----------
+  { id: "n19a", s: 19, type: "short", q: "Name three limitations of plain PEO–LiTFSI and the root cause of each.",
+    model: "Low RT conductivity — PEO crystallises below ~65 °C and ion motion is tied to segments. Low t₊ — Li⁺ is bound to ether oxygens while TFSI⁻ is free. Poor dendrite resistance — above Tm the film is a soft melt. ~4 V limit — the ether backbone oxidises. Al corrosion — from TFSI⁻.",
+    points: ["Low RT σ ← crystallinity / coupling to segments", "Low t₊ ← Li⁺ bound, anion free", "Soft above Tm ← cannot block dendrites", "Oxidation ~4 V or Al corrosion with its cause"] },
+  // ---------- 20–25 Gap ----------
+  { id: "n20a", s: 20, type: "single", q: "Which room-temperature conductivity is usually quoted as the practical target for solid polymer electrolytes?",
+    o: ["≈ 10⁻⁴ S cm⁻¹", "≈ 10⁻⁶ S cm⁻¹", "≈ 10⁻² S cm⁻¹", "≈ 1 S cm⁻¹"], a: 0,
+    e: "10⁻⁴ S cm⁻¹ in a 10–20 µm film gives an ASR near 10–20 Ω cm²." },
+  { id: "n21a", s: 21, type: "single", q: "Why is a liquid electrolyte's effective conductivity in a cell lower than its bulk value?",
+    o: ["It sits in a porous separator; tortuosity and porosity cut σ several-fold (MacMullin number)", "Liquids freeze in cells", "The salt precipitates", "The electrodes block anions"], a: 0,
+    e: "With σ = 10 mS cm⁻¹ and a MacMullin number of ~8, σ_eff ≈ 1.25 mS cm⁻¹." },
+  { id: "n22a", s: 22, type: "single", q: "On the solidity–speed map, which route reaches ~10⁻³ S cm⁻¹ but is essentially a liquid electrolyte held in a polymer?",
+    o: ["Gel polymer electrolytes", "Single-ion conductors", "Ceramic composites", "Amorphous comb PEO"], a: 0,
+    e: "Gels swell the polymer with carbonate electrolyte, which brings back flammability." },
+  { id: "n22b", s: 22, type: "single", q: "What generally happens as you move from fully solid routes towards liquid-like ones?",
+    o: ["σ rises, but safety and mechanical advantages shrink", "σ falls and safety improves", "t₊ always rises to 1", "Nothing changes"], a: 0,
+    e: "Every route trades solidity for speed; most groups aim for the middle, near 10⁻⁴ S cm⁻¹." },
+  { id: "n23a", s: 23, type: "single", q: "How did nanoscale TiO₂ and Al₂O₃ fillers improve PEO electrolytes (Croce 1998)?",
+    o: ["They acted as solid plasticisers that inhibit crystallisation", "They conducted Li⁺ through their bulk", "They reacted with LiTFSI to form a new salt", "They raised Tg"], a: 0,
+    e: "Croce et al. reported ~10⁻⁴ S cm⁻¹ at 50 °C for PEO–LiClO₄ with nano ceramic fillers." },
+  { id: "n23b", s: 23, type: "single", q: "What room-temperature conductivity did the 3D LLZO nanofibre–PEO membrane reach (Fu 2016)?",
+    o: ["2.5×10⁻⁴ S cm⁻¹", "2.5×10⁻² S cm⁻¹", "2.5×10⁻⁶ S cm⁻¹", "2.5×10⁻⁸ S cm⁻¹"], a: 0,
+    e: "A continuous ceramic network gives long fast pathways rather than isolated particles." },
+  { id: "n24a", s: 24, type: "single", q: "What is the main cost of plasticising PEO with an ionic liquid or glyme?",
+    o: ["A softer film with weaker Li-metal and high-voltage stability", "Higher crystallinity", "Lower t₊ is impossible", "The film becomes electronically conducting"], a: 0,
+    e: "Plasticisers raise segmental mobility (~10⁻⁴ S cm⁻¹ at RT) but cost mechanical strength and stability." },
+  { id: "n25a", s: 25, type: "short", q: "Propose a combination of levers to bring a PEO-based electrolyte close to a liquid cell's resistance near room temperature, and justify each.",
+    model: "Use an amorphous (crosslinked or comb) PEO to remove crystallinity (~×10 in σ); add a ceramic network or a little plasticiser (×2–3); make the film 10–20 µm in a porous scaffold to cut ASR (×5) and keep it strong; run mildly warm (40–60 °C); and raise t₊ (single-ion or Lewis-acid additives) so more of the current is Li⁺.",
+    points: ["Suppress crystallinity (amorphous host)", "Ceramic network or plasticiser", "Thin film in a scaffold to cut ASR", "Mild heating or higher t₊"] },
+  // ---------- 26–28 Beyond PEO ----------
+  { id: "n26a", s: 26, type: "single", q: "Which host is formed inside the assembled cell by ring-opening polymerisation?",
+    o: ["Poly-DOL (PDOL)", "PTMC", "MEEP", "PAN"], a: 0,
+    e: "Zhao et al. (2019) used Al(OTf)₃ to polymerise 1,3-dioxolane in situ, which gives good interfaces." },
+  { id: "n27a", s: 27, type: "single", q: "How are PAN and PVDF-HFP mainly used in lithium batteries?",
+    o: ["As matrices for gel electrolytes", "As dry single-ion conductors", "As ceramic fillers", "As cathode active materials"], a: 0,
+    e: "They are oxidation-resistant and strong, but need a liquid electrolyte to conduct well." },
+  { id: "n28a", s: 28, type: "short", q: "Explain the σ–t₊ trade-off between ether hosts and carbonate or ester hosts.",
+    model: "Ether oxygens bind Li⁺ strongly and the chains are very flexible, so σ can be relatively high but Li⁺ is held tightly and t₊ is low. Carbonyl oxygens in carbonates and esters bind Li⁺ more weakly, so t₊ is higher, but those chains are stiffer, so segmental motion and σ at RT are lower unless salt-rich or copolymerised.",
+    points: ["Ethers bind Li⁺ strongly → low t₊", "Ether chains are flexible → faster segments", "Carbonyl hosts bind weakly → higher t₊", "Carbonyl hosts are stiffer → lower σ"] },
+  // ---------- 29–34 Casting ----------
+  { id: "n29a", s: 29, type: "single", q: "Why is PEO dried at about 50 °C rather than 100 °C under vacuum?",
+    o: ["To stay below Tm (≈ 65 °C) so the powder does not melt and fuse, and to limit degradation", "Because PEO boils at 60 °C", "Because LiTFSI decomposes at 60 °C", "To make PEO crystallise faster"], a: 0,
+    e: "LiTFSI, by contrast, is dried at ≥ 100 °C under vacuum." },
+  { id: "n30a", s: 30, type: "single", q: "Why does the film rim end up thicker in a PTFE mould?",
+    o: ["The solution wets PTFE poorly and forms a raised meniscus at the wall", "PTFE absorbs solvent at the edges", "The rim cools faster and crystallises", "Salt migrates to the walls"], a: 0,
+    e: "Plan to trim the edges and measure thickness in the centre." },
+  { id: "n31a", s: 31, type: "single", q: "What should you do with the water used to soak and wash a mould after casting PEO–LiTFSI?",
+    o: ["Collect it as fluorinated chemical waste", "Pour it down the sink", "Evaporate it in the fume hood and reuse the salt", "Add it to the next casting solution"], a: 0,
+    e: "TFSI⁻ is persistent and fluorinated; follow your institution's waste rules." },
+  { id: "n32a", s: 32, type: "single", q: "What molecular weight should you use for a free-standing PEO–LiTFSI film?",
+    o: ["High Mw, ≥ 6×10⁵ and often ~10⁶ or more", "About 2 000 g mol⁻¹", "About 20 000 g mol⁻¹", "Mw does not matter"], a: 0,
+    e: "Entanglements hold a film together; low or degraded Mw flows and sticks." },
+  { id: "n33a", s: 33, type: "single", q: "You chill a mould on the bench to make peeling easier. What is the risk?",
+    o: ["Water condenses on the cold film unless the mould is sealed", "PTFE cracks below 10 °C", "PEO melts", "LiTFSI evaporates"], a: 0,
+    e: "Keep the mould sealed until it returns to room temperature, or chill inside the glovebox." },
+  { id: "n34a", s: 34, type: "single", q: "You need an EO:Li = 8 electrolyte that is easy to handle. What is the most realistic route?",
+    o: ["Support it in a scaffold or reinforce the polymer", "Cast it thicker and dry it longer", "Raise the drying temperature to 120 °C", "Use lower-Mw PEO"], a: 0,
+    e: "At EO:Li ≈ 8 the film is intrinsically tacky; change the architecture instead of fighting the casting." },
+  { id: "n34b", s: 34, type: "single", q: "What is the main advantage of solvent-free hot pressing?",
+    o: ["No residual solvent in the film", "Higher t₊", "It works without heating", "It makes PEO crystalline"], a: 0,
+    e: "Dry PEO and LiTFSI are mixed and pressed above Tm between release sheets." },
+  // ---------- 35–39 Measuring ----------
+  { id: "n35a", s: 35, type: "single", q: "Which technique tells you directly whether your film is amorphous or semicrystalline?",
+    o: ["DSC", "EIS", "PFG-NMR", "LSV"], a: 0,
+    e: "Look for a PEO melting endotherm and its enthalpy." },
+  { id: "n35b", s: 35, type: "single", q: "Which technique measures D(⁷Li) and D(¹⁹F) to estimate an NMR transference number?",
+    o: ["PFG-NMR", "DSC", "XRD", "Raman"], a: 0,
+    e: "t₊(NMR) = D(Li) / [D(Li) + D(F)]; it counts ion pairs as carriers, so it is an upper estimate." },
+  { id: "n36a", s: 36, type: "single", q: "Why condition the EIS cell at about 80 °C for an hour before the first scan?",
+    o: ["Above Tm the film flows and wets the steel, giving good contact", "To crystallise the film", "To remove the salt", "To calibrate the potentiostat"], a: 0,
+    e: "Poor contact shows up as an extra arc and an overestimated resistance." },
+  { id: "n37a", s: 37, type: "single", fig: "nyquist", q: "In this Nyquist plot, which feature gives the bulk resistance Rb?",
+    o: ["The point where the semicircle meets the spike on the real axis", "The top of the semicircle", "The far end of the spike", "The origin"], a: 0,
+    e: "At high temperature the arc leaves the window; then use the real-axis intercept of the spike." },
+  { id: "n38a", s: 38, type: "num", q: "", gen: (R) => { const dL = R.pick([2, 5]), L = R.pick([20, 50, 150, 300]); const ans = (dL / L) * 100;
+      return { q: `Your micrometer is good to ±${dL} µm and your film is ${L} µm thick. What is the resulting relative error in σ, in percent?`, unit: "%", ans, rel: 0.02, fmt: `±${fx(ans, 1)} %`,
+        e: `σ ∝ L, so the relative error is ${dL}/${L} = ${fx(ans, 1)} %. Thick samples keep it small.` }; } },
+  { id: "n39a", s: 39, type: "single", q: "What thickness do competitive solid polymer electrolyte cells aim for?",
+    o: ["10–20 µm, usually with a support scaffold", "100–300 µm", "500 µm–1 mm", "Under 1 µm"], a: 0,
+    e: "That matches commercial separators (10–25 µm); free-standing PEO that thin is fragile." },
+  // ---------- 40–45 Electrochemistry ----------
+  { id: "n40a", s: 40, type: "single", q: "Which test gives the oxidative stability limit of the electrolyte?",
+    o: ["Linear sweep voltammetry (LSV)", "Bruce–Vincent polarisation", "EIS with blocking electrodes", "DSC"], a: 0,
+    e: "Sweep an inert working electrode positive and note where the current rises above your threshold." },
+  { id: "n40b", s: 40, type: "single", q: "Which test is most likely to reveal a soft short circuit?",
+    o: ["Galvanostatic Li | SPE | Li cycling", "DSC", "LSV", "Raman spectroscopy"], a: 0,
+    e: "A sudden collapse of the overpotential with noise is the signature." },
+  { id: "n45a", s: 45, type: "num", q: "", gen: (R) => { const i = R.pick([0.1, 0.2, 0.5]), asr = R.pick([10, 20, 50]); const ans = i * asr;
+      return { q: `A Li | SPE | Li cell has a total ASR (electrolyte + interfaces) of ${asr} Ω cm². What overpotential do you expect at ${i} mA cm⁻²? Answer in mV.`, unit: "mV", ans, rel: 0.02, fmt: `${fx(ans, 0)} mV`,
+        e: `η ≈ i × ASR = ${i} mA cm⁻² × ${asr} Ω cm² = ${fx(ans, 0)} mV.` }; } },
+  // ---------- 46–49 Synthesis ----------
+  { id: "n46a", s: 46, type: "short", q: "Trace how going from EO:Li = 20 to EO:Li = 8 affects conductivity through two opposing paths.",
+    model: "More salt means more carriers and less PEO crystallinity (EO:Li 8 sits in the crystallinity gap), both raising σ. But each Li⁺ crosslinks chains, so Tg rises and segmental mobility falls, and ion pairing grows; these lower σ. The balance between these paths sets the conductivity optimum near EO:Li ≈ 8–20, and it shifts with temperature.",
+    points: ["More carriers", "Less crystallinity (crystallinity gap)", "Higher Tg / slower segments", "More ion pairing"] },
+  { id: "n46b", s: 46, type: "multi", q: "Making the electrolyte film thinner improves which of these? Select all that apply.",
+    o: ["Electrolyte ASR", "Limiting current", "Salt diffusion coefficient D", "Li⁺ transference number"], a: [0, 1],
+    e: "ASR = L/σ and i(lim) ∝ 1/L. D and t₊ are material properties that do not depend on thickness." },
+  { id: "n47a", s: 47, type: "single", q: "Which equation gives the limiting current of a symmetric Li cell (dilute binary salt)?",
+    o: ["i(lim) ≈ 2FDc₀ / [(1 − t₊)L]", "σ = L/(Rb·A)", "τ(s) = πD(c₀F)²/[4(i(1 − t₊))²]", "C = ε₀εᵣA/L"], a: 0,
+    e: "σ = L/(Rb·A) is EIS conductivity, τ(s) is Sand's time and C = ε₀εᵣA/L is the bulk capacitance check." },
+  { id: "n47b", s: 47, type: "single", q: "Which quantity scales as 1/i²?",
+    o: ["Sand's time", "Limiting current", "ASR", "Bulk capacitance"], a: 0,
+    e: "τ(s) = πD(c₀F)²/[4(i(1 − t₊))²]: halving i gives four times longer before depletion." },
+  { id: "n48a", s: 48, type: "multi", q: "Which of these numbers are correct for PEO–LiTFSI? Select all that apply.",
+    o: ["PEO Tm ≈ 65 °C", "Solubility limit r = Li/EO = 0.50", "t₊ ≈ 0.1–0.3", "Oxidation onset ≈ 5.5 V vs Li/Li⁺", "Crystallinity gap at EO:Li ≈ 30–50"], a: [0, 1, 2],
+    e: "Oxidation starts near ~3.8–4 V, and the crystallinity gap is EO:Li ≈ 6–12." },
+  { id: "n48b", s: 48, type: "single", q: "Which pair of conductivities frames ‘the gap’ at 25 °C?",
+    o: ["Liquid ≈ 10⁻² vs practical solid target ≈ 10⁻⁴ S cm⁻¹", "10⁰ vs 10⁻¹ S cm⁻¹", "10⁻⁴ vs 10⁻¹⁰ S cm⁻¹", "10⁻³ vs 10⁻³ S cm⁻¹"], a: 0,
+    e: "Plain semicrystalline PEO–LiTFSI sits lower still, ~10⁻⁶–10⁻⁵ S cm⁻¹." },
+  { id: "n49a", s: 49, type: "short", q: "Summarise, in three points, the path from a PEO–LiTFSI film to a practical cell.",
+    model: "1) Make a good film: high-Mw PEO, EO:Li 16–20 (or a reinforced/supported salt-rich film), dry everything, cast slowly, vacuum-dry and age. 2) Measure it right: EIS on thick blocking cells for σ, DSC for state, Bruce–Vincent or NMR for t₊. 3) Design the cell around its limits: thin supported electrolyte, moderate temperature, currents well below i(lim), and a ~3.5 V cathode such as LFP.",
+    points: ["Film quality: Mw, EO:Li, dryness, ageing", "Correct measurements: EIS, DSC, t₊", "Cell design: thin/supported, temperature, below i(lim), LFP"] },
+];
+
+// Figures referenced by items (inlined from svg/ at build time)
+const FIG_NAMES = ["phase", "dsc", "nyquist"];
+
+// ===================== assembly =====================
+const SEC_OF = {}; SECTIONS.forEach(([k, , sl]) => sl.forEach((n) => (SEC_OF[n] = k)));
+const SECNAME = Object.fromEntries(SECTIONS.map(([k, n]) => [k, n]));
+const BANK = [...LEGACY.map((q) => (GEN[q.id] ? { ...q, gen: GEN[q.id] } : q)), ...NEW].map((q) => ({ ...q, sec: SEC_OF[q.s] }));
+const BY_ID = Object.fromEntries(BANK.map((q) => [q.id, q]));
+const CONTENT_SLIDES = SECTIONS.flatMap(([, , sl]) => sl);
+const kindLabel = { single: "One answer", multi: "Select all", num: "Calculate", order: "Put in order", short: "Explain in your words" };
+
+// ===================== storage =====================
+const KEY = "peo-litfsi-mastery-v2";
+let store = { box: {}, attempts: [] };
+try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") store = { box: raw.box || {}, attempts: raw.attempts || [] }; } catch (e) {}
+try { // carry over v1 progress once
+  if (!Object.keys(store.box).length) { const old = JSON.parse(localStorage.getItem("peo-litfsi-exam-v1") || "null"); if (old) Object.keys(old).forEach((id) => { if (old[id] && old[id].last && BY_ID[id]) store.box[id] = 1; }); }
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const boxOf = (id) => store.box[id] || 0;
+const MASTER = 3;
+function updateBox(id, ok, hinted) { const b = boxOf(id); store.box[id] = ok ? (hinted ? b : Math.min(MASTER, b + 1)) : 0; save(); }
+
+// ===================== helpers =====================
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const R = { pick: (a) => a[Math.floor(Math.random() * a.length)] };
+const shuffle = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+function shuffledOrder(n) { let o; do { o = shuffle([...Array(n).keys()]); } while (n > 1 && o.every((v, i) => v === i)); return o; }
 function parseNum(str) {
-  if (str == null) return NaN;
-  let s = String(str).trim().replace(/[−–]/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
+  let s = String(str ?? "").trim().replace(/[−–]/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
   const m = s.match(/^([+-]?[\d.]+)(?:[x×*·]10\^?([+-]?\d+))$/i);
   if (m) return parseFloat(m[1]) * Math.pow(10, parseInt(m[2], 10));
   if (/^[+-]?[\d.]+(e[+-]?\d+)?$/i.test(s)) return parseFloat(s);
   return NaN;
 }
-const kindLabel = { single: "One answer", multi: "Select all", num: "Calculate", order: "Put in order" };
+const pct = (x) => Math.round(x * 100);
+const fmtTime = (s) => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return `${m}:${String(r).padStart(2, "0")}`; };
+const slideTitle = (n) => (SLIDES[n] ? SLIDES[n][0] : `Slide ${n}`);
 
-// ---------- state ----------
-const S = {
-  mode: "practice", topic: "all", list: [], idx: 0,
-  work: {},      // per-question working state for this run: {sel, order, val, checked, ok}
-  mockDone: false,
-};
-
-function buildList() {
-  if (S.mode === "practice") S.list = Q.filter((q) => S.topic === "all" || q.t === S.topic).map((q) => q.id);
-  else if (S.mode === "review") S.list = Q.filter((q) => store[q.id] && store[q.id].last === false).map((q) => q.id);
-  else {
-    // stratified: 2 per topic, then fill to 20
-    const picked = [];
-    TOPICS.forEach(([k]) => shuffle(Q.filter((q) => q.t === k)).slice(0, 2).forEach((q) => picked.push(q.id)));
-    shuffle(Q.filter((q) => !picked.includes(q.id))).slice(0, 20 - picked.length).forEach((q) => picked.push(q.id));
-    S.list = shuffle(picked);
-  }
-  S.idx = 0; S.work = {}; S.mockDone = false;
+// ===================== question instances =====================
+function makeInst(q) {
+  const base = { ...q };
+  if (q.gen) Object.assign(base, q.gen(R));
+  const inst = { id: q.id, q: base, sel: null, val: "", text: "", order: null, marks: null, touched: false, flagged: false, checked: false, hinted: false };
+  if (base.type === "single" || base.type === "multi") { inst.perm = shuffle(base.o.map((_, i) => i)); if (base.type === "multi") inst.sel = []; }
+  if (base.type === "order") inst.order = shuffledOrder(base.items.length);
+  if (base.type === "short") inst.marks = base.points.map(() => false);
+  return inst;
 }
-const qById = (id) => Q.find((q) => q.id === id);
-function W(id) {
-  if (!S.work[id]) {
-    const q = qById(id);
-    S.work[id] = { sel: q.type === "multi" ? [] : null, order: q.type === "order" ? shuffleOrder(q) : null, val: "", checked: false, ok: null };
-  }
-  return S.work[id];
+function answered(inst) {
+  const t = inst.q.type;
+  if (t === "single") return inst.sel !== null;
+  if (t === "multi") return inst.sel.length > 0;
+  if (t === "num") return inst.val.trim() !== "";
+  if (t === "order") return inst.touched;
+  return inst.text.trim().length > 0;
 }
-function shuffleOrder(q) { let o; do { o = shuffle(q.items.map((_, i) => i)); } while (o.every((v, i) => v === i)); return o; }
-
-function grade(q, w) {
-  if (q.type === "single") return w.sel === q.a;
-  if (q.type === "multi") return w.sel.length === q.a.length && q.a.every((i) => w.sel.includes(i));
-  if (q.type === "order") return w.order.every((v, i) => v === i);
-  const v = parseNum(w.val); if (!isFinite(v)) return false;
-  if (q.rel) return Math.abs(v - q.ans) <= q.rel * Math.abs(q.ans);
-  return Math.abs(v - q.ans) <= q.tol;
+function score(inst) {
+  const q = inst.q;
+  if (q.type === "single") return inst.sel === q.a ? 1 : 0;
+  if (q.type === "multi") { const r = inst.sel.filter((i) => q.a.includes(i)).length, w = inst.sel.filter((i) => !q.a.includes(i)).length; return Math.max(0, (r - w) / q.a.length); }
+  if (q.type === "order") return inst.order.filter((v, i) => v === i).length / inst.order.length;
+  if (q.type === "num") { const v = parseNum(inst.val); if (!isFinite(v)) return 0; return (q.rel ? Math.abs(v - q.ans) <= q.rel * Math.abs(q.ans) : Math.abs(v - q.ans) <= q.tol) ? 1 : 0; }
+  return inst.marks.filter(Boolean).length / inst.marks.length;
 }
-function answered(q, w) {
-  if (q.type === "single") return w.sel !== null;
-  if (q.type === "multi") return w.sel.length > 0;
-  if (q.type === "order") return true;
-  return w.val.trim() !== "";
-}
-function answerText(q) {
+const grade = (x) => (x >= 0.999 ? "good" : x > 0 ? "part" : "bad");
+function correctText(q) {
   if (q.type === "single") return q.o[q.a];
   if (q.type === "multi") return q.a.map((i) => q.o[i]).join(" · ");
-  if (q.type === "order") return q.items.map((t, i) => `${i + 1}. ${t}`).join("  ");
-  return q.fmt;
+  if (q.type === "order") return q.items.map((t, i) => `${i + 1}. ${t}`).join("   ");
+  if (q.type === "num") return q.fmt;
+  return q.model;
+}
+function yourText(inst) {
+  const q = inst.q;
+  if (!answered(inst)) return "— no answer —";
+  if (q.type === "single") return q.o[inst.sel];
+  if (q.type === "multi") return inst.sel.map((i) => q.o[i]).join(" · ");
+  if (q.type === "order") return inst.order.map((v, i) => `${i + 1}. ${q.items[v]}`).join("   ");
+  if (q.type === "num") return `${inst.val} ${q.unit || ""}`;
+  return inst.text;
 }
 
-// ---------- render: topics + status ----------
-function renderTopics() {
-  const el = $("#topics");
-  el.hidden = S.mode !== "practice";
-  const stat = (filter) => { let a = 0, c = 0, n = 0; Q.filter(filter).forEach((q) => { n++; const r = store[q.id]; if (r) { a++; if (r.last) c++; } }); return { a, c, n }; };
-  const tile = (key, name, st) => {
-    const pct = st.n ? Math.round((st.c / st.n) * 100) : 0;
-    return `<button class="topic" id="topic-${key}" data-topic="${key}" aria-pressed="${S.topic === key}">
-      <span class="name">${esc(name)}</span>
-      <span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
-      <span class="meta"><span>${st.c}/${st.n} mastered</span><span>${pct}%</span></span></button>`;
-  };
-  el.innerHTML = tile("all", "All topics", stat(() => true)) + TOPICS.map(([k, n]) => tile(k, n, stat((q) => q.t === k))).join("");
-}
-function renderStatus() {
-  const el = $("#status");
-  if (!S.list.length || (S.mode === "mock" && S.mockDone)) { el.innerHTML = ""; return; }
-  const done = S.list.filter((id) => S.work[id] && S.work[id].checked).length;
-  const right = S.list.filter((id) => S.work[id] && S.work[id].ok).length;
-  const label = S.mode === "mock" ? "Mock exam" : S.mode === "review" ? "Mistakes" : (S.topic === "all" ? "All topics" : TNAME[S.topic]);
-  const pct = Math.round(((S.idx + 1) / S.list.length) * 100);
-  el.innerHTML = `<span><b>${esc(label)}</b></span><span>Question <b>${S.idx + 1}</b> / ${S.list.length}</span>
-    <span class="track" aria-hidden="true"><i style="width:${pct}%"></i></span>
-    ${S.mode === "mock" ? `<span>answered <b>${done}</b></span>` : `<span>this run <b>${right}</b>/${done} right</span>`}`;
-}
-
-// ---------- render: question ----------
-function renderQuestion() {
-  const card = $("#card");
-  if (!S.list.length) {
-    card.innerHTML = S.mode === "review"
-      ? `<div class="empty"><h2>No mistakes to review</h2><p>Questions you answer wrongly in practice or in a mock exam collect here, so you can drill exactly what you missed. Answer some questions first, or reset nothing and enjoy the clean sheet.</p><div><button class="btn primary" id="go-practice">Start practising</button></div></div>`
-      : `<div class="empty"><h2>No questions here</h2><p>Pick another topic.</p></div>`;
-    const b = $("#go-practice"); if (b) b.onclick = () => setMode("practice");
-    return;
-  }
-  const id = S.list[S.idx], q = qById(id), w = W(id);
-  const showFb = w.checked && S.mode !== "mock";
-  let body = "";
+// Render a question body. mode: "edit" (answering) or "reveal" (show correctness)
+function qBody(inst, mode) {
+  const q = inst.q, reveal = mode === "reveal";
+  let h = "";
+  if (q.fig && FIGS[q.fig]) h += `<div class="fig" role="img" aria-label="Figure from the deck">${FIGS[q.fig]}</div>`;
   if (q.type === "single" || q.type === "multi") {
-    body = `<div class="opts" role="group" aria-label="Answer options">` + q.o.map((t, i) => {
-      const on = q.type === "single" ? w.sel === i : w.sel.includes(i);
+    h += `<div class="opts" role="group" aria-label="Answer options">` + inst.perm.map((oi, d) => {
+      const on = q.type === "single" ? inst.sel === oi : inst.sel.includes(oi);
       let cls = "";
-      if (showFb) { const correct = q.type === "single" ? q.a === i : q.a.includes(i); if (correct) cls = "right"; else if (on) cls = "wrong"; }
-      return `<button class="opt ${cls}" id="opt-${q.id}-${i}" data-i="${i}" aria-pressed="${on}" ${showFb ? "disabled" : ""}><span class="key">${q.type === "single" ? String.fromCharCode(65 + i) : (on ? "✓" : i + 1)}</span><span>${esc(t)}</span></button>`;
+      if (reveal) { const ok = q.type === "single" ? q.a === oi : q.a.includes(oi); if (ok) cls = "right"; else if (on) cls = "wrong"; }
+      const key = q.type === "single" ? String.fromCharCode(65 + d) : on ? "✓" : String(d + 1);
+      return `<button class="opt ${cls}" data-opt="${oi}" aria-pressed="${on}" ${reveal ? "disabled" : ""}><span class="key">${key}</span><span>${esc(q.o[oi])}</span></button>`;
     }).join("") + `</div>`;
   } else if (q.type === "num") {
-    const cls = showFb ? (w.ok ? "right" : "wrong") : "";
-    body = `<div class="numrow"><label class="unit" for="num-${q.id}">Your answer</label><input id="num-${q.id}" class="${cls}" inputmode="decimal" autocomplete="off" value="${esc(w.val)}" placeholder="e.g. 0.25 or 1.3e-4" ${showFb ? "disabled" : ""}><span class="unit">${esc(q.unit || "")}</span></div>`;
-  } else {
-    body = `<ol class="order" aria-label="Items to order">` + w.order.map((itemIdx, pos) => {
-      const cls = showFb ? (itemIdx === pos ? "right" : "wrong") : "";
-      return `<li class="${cls}"><span class="n">${pos + 1}</span><span>${esc(q.items[itemIdx])}</span>
-        <span class="mv"><button data-mv="${pos}" data-d="-1" aria-label="Move up" ${pos === 0 || showFb ? "disabled" : ""}>↑</button><button data-mv="${pos}" data-d="1" aria-label="Move down" ${pos === w.order.length - 1 || showFb ? "disabled" : ""}>↓</button></span></li>`;
+    const cls = reveal ? (score(inst) ? "right" : "wrong") : "";
+    h += `<div class="numrow"><label class="unit" for="num-${inst.id}">Your answer</label><input id="num-${inst.id}" class="${cls}" data-num inputmode="decimal" autocomplete="off" value="${esc(inst.val)}" placeholder="e.g. 0.25 or 1.3e-4" ${reveal ? "disabled" : ""}><span class="unit">${esc(q.unit || "")}</span></div>`;
+  } else if (q.type === "order") {
+    h += `<p class="hint">Use the arrows to move each item.</p><ol class="order">` + inst.order.map((v, p) => {
+      const cls = reveal ? (v === p ? "right" : "wrong") : "";
+      return `<li class="${cls}"><span class="n">${p + 1}</span><span>${esc(q.items[v])}</span><span class="mv"><button data-mv="${p}" data-d="-1" aria-label="Move up" ${p === 0 || reveal ? "disabled" : ""}>↑</button><button data-mv="${p}" data-d="1" aria-label="Move down" ${p === inst.order.length - 1 || reveal ? "disabled" : ""}>↓</button></span></li>`;
     }).join("") + `</ol>`;
+  } else {
+    h += `<label class="small muted" for="txt-${inst.id}">Write from memory first — you will compare with a model answer.</label><textarea class="txt" id="txt-${inst.id}" data-txt ${reveal ? "disabled" : ""}>${esc(inst.text)}</textarea>`;
   }
-  const fb = showFb ? `<div class="feedback ${w.ok ? "good" : "bad"}"><span class="verdict">${w.ok ? "Correct" : "Not quite"}</span>
-      ${w.ok ? "" : `<p class="ans">Answer: ${esc(answerText(q))}</p>`}<p>${esc(q.e)}</p></div>` : "";
-  const last = S.idx === S.list.length - 1;
-  let primary;
-  if (S.mode === "mock") primary = last ? `<button class="btn primary" id="act-finish">Finish exam</button>` : `<button class="btn primary" id="act-next">Next</button>`;
-  else primary = w.checked ? (last ? `<button class="btn primary" id="act-restart">Start over</button>` : `<button class="btn primary" id="act-next">Next question</button>`)
-    : `<button class="btn primary" id="act-check" ${answered(q, w) ? "" : "disabled"}>Check answer</button>`;
-  card.innerHTML = `
-    <div class="qhead"><span class="chip">${esc(TNAME[q.t])}</span><span class="chip kind">${kindLabel[q.type]}</span><span class="chip slide">Slide ${q.s}</span></div>
-    <p class="stem">${esc(q.q)}</p>
-    ${q.type === "order" ? `<p class="hint">Use the arrows to move each step.</p>` : ""}
-    ${body}${fb}
-    <div class="actions"><div class="grp"><button class="btn" id="act-prev" ${S.idx === 0 ? "disabled" : ""}>Previous</button></div><div class="grp">${primary}</div></div>`;
-  bindQuestion(q, w);
+  return h;
 }
+// Self-marking block for "short" items
+function markBlock(inst) {
+  const q = inst.q;
+  return `<div class="model"><b>Model answer</b><p>${esc(q.model)}</p><div class="points"><span class="small muted">Tick each key point your answer covered:</span>` +
+    q.points.map((p, i) => `<label class="chk"><input type="checkbox" data-mark="${i}" ${inst.marks[i] ? "checked" : ""}> ${esc(p)}</label>`).join("") + `</div></div>`;
+}
+// Wire inputs of a rendered question to its instance; onChange is called after any edit
+function bindBody(root, inst, onChange) {
+  root.querySelectorAll("[data-opt]").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.opt;
+    if (inst.q.type === "single") inst.sel = i; else inst.sel = inst.sel.includes(i) ? inst.sel.filter((x) => x !== i) : [...inst.sel, i];
+    onChange(true);
+  }));
+  const num = root.querySelector("[data-num]"); if (num) num.oninput = () => { inst.val = num.value; onChange(false); };
+  const txt = root.querySelector("[data-txt]"); if (txt) txt.oninput = () => { inst.text = txt.value; onChange(false); };
+  root.querySelectorAll("[data-mv]").forEach((b) => (b.onclick = () => {
+    const p = +b.dataset.mv, d = +b.dataset.d; [inst.order[p], inst.order[p + d]] = [inst.order[p + d], inst.order[p]]; inst.touched = true; onChange(true);
+    const again = root.querySelector(`[data-mv="${p + d}"][data-d="${d}"]`) || root.querySelector(`[data-mv="${p + d}"]`); if (again && !again.disabled) again.focus();
+  }));
+  root.querySelectorAll("[data-mark]").forEach((c) => (c.onchange = () => { inst.marks[+c.dataset.mark] = c.checked; onChange(false); }));
+}
+const qHead = (inst, extra = "") => `<div class="qhead"><span class="chip">${esc(SECNAME[inst.q.sec])}</span><span class="chip slide">Slide ${inst.q.s}</span><span class="chip kind">${kindLabel[inst.q.type]}</span>${extra}</div><p class="stem">${esc(inst.q.q)}</p>`;
+const keyIdea = (s) => `<div class="keyidea"><span class="lbl">Key idea · slide ${s} · ${esc(slideTitle(s))}</span><p>${esc(SLIDES[s] ? SLIDES[s][1] : "")}</p></div>`;
 
-function bindQuestion(q, w) {
-  const card = $("#card");
-  card.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
-    const i = +b.dataset.i;
-    if (q.type === "single") w.sel = i; else w.sel = w.sel.includes(i) ? w.sel.filter((x) => x !== i) : [...w.sel, i];
-    if (S.mode === "mock") { w.checked = true; w.ok = grade(q, w); }
-    renderQuestion(); renderStatus();
-  });
-  const inp = card.querySelector("input");
-  if (inp) inp.oninput = () => { w.val = inp.value; if (S.mode === "mock") { w.checked = answered(q, w); w.ok = grade(q, w); renderStatus(); } const c = $("#act-check"); if (c) c.disabled = !answered(q, w); };
-  card.querySelectorAll("[data-mv]").forEach((b) => b.onclick = () => {
-    const p = +b.dataset.mv, d = +b.dataset.d; [w.order[p], w.order[p + d]] = [w.order[p + d], w.order[p]];
-    if (S.mode === "mock") { w.checked = true; w.ok = grade(q, w); }
-    renderQuestion(); renderStatus();
-    const again = card.querySelector(`[data-mv="${p + d}"][data-d="${d}"]`) || card.querySelector(`[data-mv="${p + d}"]`); if (again && !again.disabled) again.focus();
-  });
+// ===================== app shell =====================
+let VIEW = "exam";
+const main = () => $("#main");
+document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => { if (EX && EX.phase === "run" && t.dataset.view !== "exam") { stopTimer(); } VIEW = t.dataset.view; render(); }));
+function setTabs() { document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.view === VIEW))); }
+function render() { setTabs(); if (VIEW === "exam" && EX && EX.phase === "run" && !timerId) startTimer(); if (VIEW === "exam") renderExam(); else if (VIEW === "drill") renderDrill(); else renderHistory(); }
+
+// ===================== FINAL EXAM =====================
+let EX = null, timerId = null;
+function buildFull() {
+  const items = [];
+  CONTENT_SLIDES.forEach((n) => { const pool = BANK.filter((q) => q.s === n); if (pool.length) items.push(makeInst(R.pick(pool))); });
+  return items;
+}
+function buildSection(k) {
+  const pool = BANK.filter((q) => q.sec === k);
+  const pick = shuffle(pool).slice(0, Math.min(20, pool.length)).sort((a, b) => a.s - b.s);
+  return pick.map(makeInst);
+}
+function startExam(kind, sec, timed) {
+  const items = kind === "full" ? buildFull() : buildSection(sec);
+  EX = { kind, sec, items, idx: 0, phase: "run", start: Date.now(), limit: timed ? (kind === "full" ? 75 : 25) * 60 : 0, confirm: false, filter: "all" };
+  startTimer(); render(); window.scrollTo(0, 0);
+}
+function elapsed() { return (Date.now() - EX.start) / 1000; }
+function startTimer() { stopTimer(); timerId = setInterval(() => { if (!EX || EX.phase !== "run") return stopTimer(); if (EX.limit && elapsed() >= EX.limit) { submitExam(true); return; } const t = $("#timer"); if (t) paintTimer(t); }, 1000); }
+function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+function paintTimer(el) { if (EX.limit) { const left = EX.limit - elapsed(); el.innerHTML = `time left <b>${fmtTime(left)}</b>`; el.classList.toggle("low", left < 300); } else el.innerHTML = `elapsed <b>${fmtTime(elapsed())}</b>`; }
+
+function renderExam() {
+  if (!EX) return renderExamHome();
+  if (EX.phase === "run") return renderExamRun();
+  if (EX.phase === "mark") return renderExamMark();
+  return renderExamReport();
+}
+function renderExamHome() {
+  const n = CONTENT_SLIDES.filter((s) => BANK.some((q) => q.s === s)).length;
+  const last = store.attempts[store.attempts.length - 1];
+  main().innerHTML = `<section class="panel">
+    <h2>Final exam</h2>
+    <p class="muted">Answer without hints; everything is graded when you submit. Calculations use fresh numbers every attempt, and open questions are marked by you against model key points.</p>
+    <div class="grid2">
+      <div class="choice"><h3>Full exam · every slide</h3><p>${n} questions, one drawn from each content slide (2–49), in deck order. Allow about 75 minutes.</p>
+        <label class="chk"><input type="checkbox" id="full-timed" checked> 75-minute time limit</label>
+        <div><button class="btn primary" id="start-full">Start full exam</button></div></div>
+      <div class="choice"><h3>Section exam</h3><p>Up to 20 questions from one section of the deck. Allow about 25 minutes.</p>
+        <select id="sec-pick" aria-label="Section">${SECTIONS.map(([k, name]) => `<option value="${k}">${esc(name)} (${BANK.filter((q) => q.sec === k).length})</option>`).join("")}</select>
+        <label class="chk"><input type="checkbox" id="sec-timed"> 25-minute time limit</label>
+        <div><button class="btn" id="start-sec">Start section exam</button></div></div>
+    </div>
+    ${last ? `<div class="restudy"><span class="eyebrow">Last attempt · ${new Date(last.t).toLocaleString()} · ${esc(last.label)} · ${last.pct}%</span>
+      ${last.weak && last.weak.length ? `<p class="small muted">Slides to restudy: ${last.weak.map((s) => `<b>${s}</b>`).join(", ")}</p>` : `<p class="small muted">No weak slides in your last attempt.</p>`}</div>` : ""}
+  </section>`;
+  $("#start-full").onclick = () => startExam("full", null, $("#full-timed").checked);
+  $("#start-sec").onclick = () => startExam("section", $("#sec-pick").value, $("#sec-timed").checked);
+}
+function renderExamRun() {
+  const inst = EX.items[EX.idx], nAns = EX.items.filter(answered).length, last = EX.idx === EX.items.length - 1;
+  main().innerHTML = `
+    <div class="bar-sticky">
+      <div class="status"><span><b>${esc(EX.kind === "full" ? "Full exam" : SECNAME[EX.sec])}</b></span><span>Q <b>${EX.idx + 1}</b>/${EX.items.length}</span>
+        <span class="track" aria-hidden="true"><i style="width:${(nAns / EX.items.length) * 100}%"></i></span><span>answered <b>${nAns}</b></span><span class="timer" id="timer"></span></div>
+      <div class="nav" aria-label="Question navigator">${EX.items.map((it, i) => `<button data-go="${i}" class="${answered(it) ? "ans" : ""} ${i === EX.idx ? "cur" : ""} ${it.flagged ? "flag" : ""}" aria-label="Question ${i + 1}${answered(it) ? ", answered" : ""}${it.flagged ? ", flagged" : ""}">${i + 1}</button>`).join("")}</div>
+    </div>
+    <section class="panel" id="qpanel">
+      ${qHead(inst)}
+      <div id="qbody">${qBody(inst, "edit")}</div>
+      ${EX.confirm ? `<div class="confirm"><span>${EX.items.length - nAns} question${EX.items.length - nAns === 1 ? "" : "s"} unanswered. Submit anyway?</span><span class="grp row"><button class="btn" id="keep">Keep working</button><button class="btn li" id="really">Submit now</button></span></div>` : ""}
+      <div class="actions"><div class="grp"><button class="btn" id="prev" ${EX.idx === 0 ? "disabled" : ""}>Previous</button><button class="btn ghost" id="flag">${inst.flagged ? "Unflag" : "Flag for review"}</button></div>
+        <div class="grp">${last ? "" : `<button class="btn primary" id="next">Next</button>`}<button class="btn li" id="submit">Submit exam</button></div></div>
+    </section>`;
+  paintTimer($("#timer"));
+  bindBody($("#qbody"), inst, (rerender) => { if (rerender) { const y = window.scrollY; renderExamRun(); window.scrollTo(0, y); } else refreshNav(); });
+  document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { EX.idx = +b.dataset.go; EX.confirm = false; renderExamRun(); }));
   const on = (id, fn) => { const el = $("#" + id); if (el) el.onclick = fn; };
-  on("act-prev", () => { S.idx--; renderQuestion(); renderStatus(); });
-  on("act-next", () => { S.idx++; renderQuestion(); renderStatus(); });
-  on("act-check", () => { if (!answered(q, w)) return; w.checked = true; w.ok = grade(q, w); record(q.id, w.ok); renderQuestion(); renderStatus(); renderTopics(); });
-  on("act-restart", () => { buildList(); renderAll(); });
-  on("act-finish", finishMock);
+  on("prev", () => { EX.idx--; EX.confirm = false; renderExamRun(); });
+  on("next", () => { EX.idx++; EX.confirm = false; renderExamRun(); });
+  on("flag", () => { inst.flagged = !inst.flagged; renderExamRun(); });
+  on("submit", () => { if (EX.items.every(answered)) submitExam(false); else { EX.confirm = true; renderExamRun(); } });
+  on("keep", () => { EX.confirm = false; const i = EX.items.findIndex((x) => !answered(x)); if (i >= 0) EX.idx = i; renderExamRun(); });
+  on("really", () => submitExam(false));
+}
+function refreshNav() {
+  document.querySelectorAll("[data-go]").forEach((b) => { const it = EX.items[+b.dataset.go]; b.classList.toggle("ans", answered(it)); });
+  const n = EX.items.filter(answered).length; const tr = $(".track > i"); if (tr) tr.style.width = `${(n / EX.items.length) * 100}%`;
+}
+function submitExam(timeUp) {
+  stopTimer(); EX.used = elapsed(); EX.timeUp = timeUp; EX.confirm = false;
+  EX.phase = EX.items.some((it) => it.q.type === "short" && answered(it)) ? "mark" : "report";
+  if (EX.phase === "report") finishExam(); else render();
+  window.scrollTo(0, 0);
+}
+function renderExamMark() {
+  const shorts = EX.items.filter((it) => it.q.type === "short" && answered(it));
+  main().innerHTML = `<section class="panel"><h2>Mark your written answers</h2>
+    <p class="muted">${EX.timeUp ? "Time is up. " : ""}For each open question, compare your answer with the model and tick the key points you actually covered. Be strict: a point counts only if your answer states it.</p></section>
+    ${shorts.map((it, i) => `<section class="panel" data-si="${i}">${qHead(it)}<div class="yours">${esc(it.text)}</div>${markBlock(it)}</section>`).join("")}
+    <div class="actions"><span></span><button class="btn primary" id="tomark">See my results</button></div>`;
+  shorts.forEach((it, i) => bindBody($(`[data-si="${i}"]`), it, () => {}));
+  $("#tomark").onclick = () => { finishExam(); window.scrollTo(0, 0); };
+}
+function finishExam() {
+  EX.phase = "report";
+  EX.items.forEach((it) => { it.sc = score(it); updateBox(it.id, it.sc >= 0.75, false); });
+  const tot = EX.items.reduce((a, it) => a + it.sc, 0) / EX.items.length;
+  const secs = {}; EX.items.forEach((it) => { const k = it.q.sec; secs[k] = secs[k] || [0, 0]; secs[k][0] += it.sc; secs[k][1]++; });
+  const weak = [...new Set(EX.items.filter((it) => it.sc < 0.75).map((it) => it.q.s))].sort((a, b) => a - b);
+  EX.result = { pct: pct(tot), secs, weak };
+  store.attempts.push({ t: Date.now(), kind: EX.kind, label: EX.kind === "full" ? "Full exam" : SECNAME[EX.sec], pct: pct(tot), n: EX.items.length, mins: Math.round(EX.used / 60), secs: Object.fromEntries(Object.entries(secs).map(([k, v]) => [k, Math.round((v[0] / v[1]) * 100)])), weak });
+  save(); render();
+}
+function renderExamReport() {
+  const r = EX.result, prev = store.attempts.filter((a) => a.kind === EX.kind && (EX.kind === "full" || a.label === SECNAME[EX.sec]));
+  const before = prev.length > 1 ? prev[prev.length - 2].pct : null;
+  const verdict = r.pct >= 85 ? "Mastery level. Keep it there with a drill session every few days." : r.pct >= 65 ? "Solid base. Restudy the slides below, then drill them until they turn green." : "Not yet. Work through the restudy list, drill each section, then retake.";
+  const items = EX.items.map((it, i) => ({ it, i })).filter(({ it }) => EX.filter === "all" || it.sc < 0.999);
+  main().innerHTML = `<section class="panel">
+    <span class="eyebrow">${esc(EX.kind === "full" ? "Full exam" : SECNAME[EX.sec])} · ${EX.items.length} questions · ${Math.round(EX.used / 60)} min${EX.timeUp ? " · time ran out" : ""}</span>
+    <div class="score"><span class="big">${r.pct}%</span><span class="muted">${before !== null ? `previous ${before}% · ` : ""}${esc(verdict)}</span></div>
+    <div class="breakdown">${SECTIONS.filter(([k]) => r.secs[k]).map(([k, name]) => { const v = r.secs[k], p = pct(v[0] / v[1]); return `<div class="brow"><span>${esc(name)}</span><span class="bar"><i style="width:${p}%"></i></span><span class="v">${p}%</span></div>`; }).join("")}</div>
+    <div class="actions"><div class="grp"><button class="btn primary" id="drillweak" ${r.weak.length ? "" : "disabled"}>Drill my weak slides</button><button class="btn" id="retake">Retake with new questions</button></div><button class="btn ghost" id="home">Exam home</button></div>
+  </section>
+  ${r.weak.length ? `<section class="panel"><h2>Slides to restudy</h2><div class="restudy">${r.weak.map((s) => `<div class="item"><b>Slide ${s} · ${esc(slideTitle(s))}</b><span class="small">${esc(SLIDES[s] ? SLIDES[s][1] : "")}</span></div>`).join("")}</div></section>` : ""}
+  <section class="panel"><div class="row between"><h2>Every answer</h2><span class="row"><label class="chk"><input type="radio" name="flt" value="all" ${EX.filter === "all" ? "checked" : ""}> all</label><label class="chk"><input type="radio" name="flt" value="miss" ${EX.filter !== "all" ? "checked" : ""}> missed only</label></span></div>
+    <div class="nav">${EX.items.map((it, i) => `<button data-jump="${i}" class="r-${grade(it.sc)}" aria-label="Question ${i + 1}, ${grade(it.sc)}">${i + 1}</button>`).join("")}</div>
+    <div class="review">${items.map(({ it, i }) => { const g = grade(it.sc); return `<div class="item" id="rv-${i}">
+      <span class="mark ${g}">Q${i + 1} · slide ${it.q.s} · ${g === "good" ? "correct" : g === "part" ? `partly right (${pct(it.sc)}%)` : "missed"}</span>
+      <span class="q">${esc(it.q.q)}</span>
+      <p><span class="muted">You:</span> ${esc(yourText(it))}</p>
+      ${g !== "good" ? `<p><span class="muted">Answer:</span> ${esc(correctText(it.q))}</p>` : ""}
+      ${it.q.e ? `<p class="muted">${esc(it.q.e)}</p>` : ""}</div>`; }).join("") || `<p class="muted">Nothing missed.</p>`}</div></section>`;
+  $("#retake").onclick = () => startExam(EX.kind, EX.sec, !!EX.limit);
+  $("#home").onclick = () => { EX = null; render(); };
+  $("#drillweak").onclick = () => { DR = newDrill(new Set(r.weak.map((s) => SEC_OF[s])), r.weak); VIEW = "drill"; render(); };
+  document.querySelectorAll('input[name="flt"]').forEach((x) => (x.onchange = () => { EX.filter = x.value; renderExamReport(); }));
+  document.querySelectorAll("[data-jump]").forEach((b) => (b.onclick = () => { if (EX.filter !== "all") { EX.filter = "all"; renderExamReport(); } const el = $("#rv-" + b.dataset.jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }));
 }
 
-// ---------- mock results ----------
-function finishMock() {
-  S.list.forEach((id) => { const q = qById(id), w = W(id); w.checked = true; w.ok = answered(q, w) && grade(q, w); record(id, w.ok); });
-  S.mockDone = true;
-  const right = S.list.filter((id) => S.work[id].ok).length, n = S.list.length;
-  const byT = TOPICS.map(([k, name]) => { const ids = S.list.filter((id) => qById(id).t === k); return { name, n: ids.length, c: ids.filter((id) => S.work[id].ok).length }; }).filter((r) => r.n);
-  const missed = S.list.filter((id) => !S.work[id].ok).map(qById);
-  const pct = Math.round((right / n) * 100);
-  const verdict = pct >= 85 ? "Mastered — ready to present this deck." : pct >= 65 ? "Solid. Drill the topics below 70 %." : "Keep going: practise the weak topics, then retake.";
-  $("#status").innerHTML = "";
-  $("#card").innerHTML = `<div class="results">
-    <div class="qhead"><span class="chip kind">Mock exam result</span></div>
-    <div class="score"><span class="big">${right}/${n}</span><span class="of">${pct}% · ${esc(verdict)}</span></div>
-    <div class="breakdown">${byT.map((r) => { const p = Math.round((r.c / r.n) * 100); return `<div class="brow"><span>${esc(r.name)}</span><span class="bar"><i style="width:${p}%"></i></span><span class="v">${r.c}/${r.n}</span></div>`; }).join("")}</div>
-    ${missed.length ? `<div class="missed"><span class="eyebrow">What you missed</span>${missed.map((q) => `<div class="item"><span class="q">${esc(q.q)}</span><span class="a">Answer: ${esc(answerText(q))}</span><p>${esc(q.e)} (Slide ${q.s})</p></div>`).join("")}</div>` : ""}
-    <div class="actions"><div class="grp"><button class="btn" id="res-review" ${missed.length ? "" : "disabled"}>Practise my mistakes</button></div><div class="grp"><button class="btn primary" id="res-retake">New mock exam</button></div></div>
-  </div>`;
-  $("#res-retake").onclick = () => { buildList(); renderAll(); };
-  $("#res-review").onclick = () => setMode("review");
-  renderTopics();
+// ===================== MASTERY DRILL =====================
+let DR = null;
+function newDrill(secs, slides) { return { secs, slides: slides || null, cur: null, recent: [], n: 0, right: 0, phase: "pick" }; }
+function drillPool() { return BANK.filter((q) => DR.secs.has(q.sec) && (!DR.slides || DR.slides.includes(q.s))); }
+function nextDrillItem() {
+  const pool = drillPool().filter((q) => boxOf(q.id) < MASTER);
+  if (!pool.length) return null;
+  const fresh = pool.filter((q) => !DR.recent.includes(q.id));
+  const cand = (fresh.length ? fresh : pool);
+  const minBox = Math.min(...cand.map((q) => boxOf(q.id)));
+  const low = cand.filter((q) => boxOf(q.id) <= minBox + 1);
+  return makeInst(R.pick(low));
+}
+function masteryOf(filter) { const qs = BANK.filter(filter); const m = qs.filter((q) => boxOf(q.id) >= MASTER).length; return { m, n: qs.length, p: qs.length ? m / qs.length : 0 }; }
+function renderDrill() {
+  if (!DR) DR = newDrill(new Set(SECTIONS.map(([k]) => k)));
+  const all = masteryOf(() => true);
+  const head = `<section class="panel"><div class="row between"><h2>Mastery drill</h2><span class="chip box">${all.m}/${all.n} mastered · ${pct(all.p)}%</span></div>
+    <p class="muted">Spaced repetition: an item is mastered after ${MASTER} correct answers in a row (calculations change numbers each time). A wrong answer sends it back to the start, so weak points come back until they stick.</p>
+    <div class="breakdown">${SECTIONS.map(([k, name]) => { const s = masteryOf((q) => q.sec === k); return `<label class="brow"><span class="row"><input type="checkbox" data-sec="${k}" ${DR.secs.has(k) ? "checked" : ""}> ${esc(name)}</span><span class="bar li"><i style="width:${pct(s.p)}%"></i></span><span class="v">${s.m}/${s.n}</span></label>`; }).join("")}</div>
+    ${DR.slides ? `<p class="small muted">Focused on your weak slides: ${DR.slides.join(", ")}. <button class="link" id="unfocus">Drill whole sections instead</button></p>` : ""}
+  </section>`;
+  if (DR.phase === "pick" || !DR.cur) { DR.cur = nextDrillItem(); DR.phase = "answer"; }
+  if (!DR.cur) { main().innerHTML = head + `<section class="panel empty"><h2>Everything here is mastered</h2><p>Pick more sections above, or take the full exam to check retention.</p></section>`; bindDrillHead(); return; }
+  const it = DR.cur, q = it.q, b = boxOf(it.id);
+  let fb = "";
+  if (DR.phase === "mark") fb = `<div class="yours">${esc(it.text)}</div>${markBlock(it)}`;
+  if (DR.phase === "done") {
+    const g = grade(it.sc);
+    fb = `<div class="feedback ${g}"><span class="verdict">${g === "good" ? "Correct" : g === "part" ? `Partly right (${pct(it.sc)}%)` : "Not yet"}${it.hinted && it.sc >= 0.75 ? " — used the hint, so it stays at the same level" : ""}</span>
+      ${q.type === "short" ? `<p><b>Model answer:</b> ${esc(q.model)}</p>` : g !== "good" ? `<p class="ans">Answer: ${esc(correctText(q))}</p>` : ""}${q.e ? `<p>${esc(q.e)}</p>` : ""}</div>${keyIdea(q.s)}`;
+  }
+  const hintBlock = it.hinted && DR.phase === "answer" ? keyIdea(q.s) : "";
+  const primary = DR.phase === "answer" ? `<button class="btn primary" id="check" ${answered(it) ? "" : "disabled"}>${q.type === "short" ? "Compare with model" : "Check"}</button>`
+    : DR.phase === "mark" ? `<button class="btn primary" id="savemark">Save my mark</button>` : `<button class="btn primary" id="dnext">Next question</button>`;
+  main().innerHTML = head + `<section class="panel" id="dpanel">
+    ${qHead(it, `<span class="chip box">level ${b}/${MASTER}</span>`)}
+    <div id="dbody">${qBody(it, DR.phase === "done" && q.type !== "short" ? "reveal" : DR.phase === "answer" ? "edit" : "reveal")}</div>
+    ${hintBlock}${fb}
+    <div class="actions"><div class="grp">${DR.phase === "answer" && !it.hinted ? `<button class="btn ghost" id="hint">Show the slide's key idea</button>` : ""}<span class="small muted">this session ${DR.right}/${DR.n}</span></div><div class="grp">${primary}</div></div>
+  </section>`;
+  bindDrillHead();
+  bindBody($("#dpanel"), it, (rr) => { if (DR.phase === "answer") { if (rr) renderDrill(); else { const c = $("#check"); if (c) c.disabled = !answered(it); } } });
+  const on = (id, fn) => { const el = $("#" + id); if (el) el.onclick = fn; };
+  on("hint", () => { it.hinted = true; renderDrill(); });
+  on("check", () => { if (!answered(it)) return; if (q.type === "short") { DR.phase = "mark"; renderDrill(); return; } finishDrillItem(); });
+  on("savemark", finishDrillItem);
+  on("dnext", () => { DR.phase = "pick"; renderDrill(); const p = $("#dpanel"); if (p) p.scrollIntoView({ block: "nearest" }); });
+}
+function finishDrillItem() {
+  const it = DR.cur; it.sc = score(it); const ok = it.sc >= 0.75;
+  updateBox(it.id, ok, it.hinted); DR.n++; if (ok) DR.right++;
+  DR.recent = [it.id, ...DR.recent].slice(0, 4); DR.phase = "done"; renderDrill();
+}
+function bindDrillHead() {
+  document.querySelectorAll("[data-sec]").forEach((c) => (c.onchange = () => { if (c.checked) DR.secs.add(c.dataset.sec); else DR.secs.delete(c.dataset.sec); DR.slides = null; DR.phase = "pick"; renderDrill(); }));
+  const u = $("#unfocus"); if (u) u.onclick = () => { DR.slides = null; DR.phase = "pick"; renderDrill(); };
 }
 
-// ---------- modes, reset, keys ----------
-function setMode(m) {
-  S.mode = m;
-  document.querySelectorAll(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-  buildList(); renderAll();
+// ===================== HISTORY =====================
+function renderHistory() {
+  const A = store.attempts;
+  const chart = A.length >= 2 ? (() => {
+    const W = 640, H = 200, x0 = 40, x1 = 620, y0 = 170, y1 = 16; const X = (i) => x0 + (i / (A.length - 1)) * (x1 - x0), Y = (p) => y0 - (p / 100) * (y0 - y1);
+    const pts = A.map((a, i) => `${X(i).toFixed(1)},${Y(a.pct).toFixed(1)}`).join(" ");
+    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Exam scores over time">
+      ${[0, 50, 85, 100].map((p) => `<line x1="${x0}" x2="${x1}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)" stroke-width="1" ${p === 85 ? 'stroke-dasharray="5 4"' : ""}/><text x="${x0 - 6}" y="${Y(p) + 4}" font-size="11" text-anchor="end" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${p}</text>`).join("")}
+      <text x="${x1}" y="${Y(85) - 5}" font-size="11" text-anchor="end" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">mastery line 85%</text>
+      <polyline points="${pts}" fill="none" stroke="var(--li)" stroke-width="2.5"/>
+      ${A.map((a, i) => `<circle cx="${X(i)}" cy="${Y(a.pct)}" r="${i === A.length - 1 ? 5 : 3.5}" fill="${a.kind === "full" ? "var(--li)" : "var(--teal)"}"/>`).join("")}
+    </svg><p class="small muted">Violet dots: full exams · teal dots: section exams.</p></div>`;
+  })() : "";
+  main().innerHTML = `<section class="panel"><h2>Your history</h2>
+    ${A.length ? chart + `<div class="tablewrap"><table class="hist"><thead><tr><th>When</th><th>Exam</th><th>Questions</th><th>Time</th><th style="text-align:right">Score</th></tr></thead><tbody>
+      ${A.slice().reverse().map((a) => `<tr><td>${esc(new Date(a.t).toLocaleString())}</td><td>${esc(a.label)}</td><td class="num">${a.n}</td><td class="num">${a.mins ?? "–"} min</td><td class="num"><b>${a.pct}%</b></td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty"><p>No exams yet. Take a section exam or the full exam; every attempt is stored here with its score, time and weak slides.</p></div>`}
+  </section>
+  <section class="panel"><h2>Mastery by section</h2><div class="breakdown">${SECTIONS.map(([k, name]) => { const s = masteryOf((q) => q.sec === k); return `<div class="brow"><span>${esc(name)}</span><span class="bar li"><i style="width:${pct(s.p)}%"></i></span><span class="v">${s.m}/${s.n}</span></div>`; }).join("")}</div>
+    <div class="row" id="resetbox"><button class="link" id="reset1">Reset mastery levels</button><span class="muted">·</span><button class="link" id="reset2">Clear exam history</button></div>
+    <p class="small muted">Stored in this browser only.</p></section>`;
+  const box = $("#resetbox");
+  const ask = (msg, fn) => { box.innerHTML = `<span>${msg}</span><button class="link danger" id="yes">Erase</button><button class="link" id="no">Keep</button>`; $("#yes").onclick = () => { fn(); save(); renderHistory(); }; $("#no").onclick = renderHistory; };
+  $("#reset1").onclick = () => ask("Erase all mastery levels?", () => { store.box = {}; });
+  $("#reset2").onclick = () => ask("Erase all exam attempts?", () => { store.attempts = []; });
 }
-function renderAll() { renderTopics(); renderStatus(); renderQuestion(); }
-document.querySelectorAll(".mode").forEach((b) => b.onclick = () => setMode(b.dataset.mode));
-$("#topics").addEventListener("click", (e) => { const b = e.target.closest(".topic"); if (!b) return; S.topic = b.dataset.topic; buildList(); renderAll(); });
 
-function bindReset() {
-  const box = $("#reset");
-  $("#reset-start").onclick = () => {
-    box.innerHTML = `<span>Erase all saved answers?</span><button class="link danger" id="reset-yes">Erase</button><button class="link" id="reset-no">Keep</button>`;
-    $("#reset-yes").onclick = () => { store = {}; save(); box.innerHTML = `<span>Progress erased.</span>`; setTimeout(() => { box.innerHTML = `<button class="link" id="reset-start">Reset my progress</button>`; bindReset(); }, 1600); buildList(); renderAll(); };
-    $("#reset-no").onclick = () => { box.innerHTML = `<button class="link" id="reset-start">Reset my progress</button>`; bindReset(); };
-  };
-}
-bindReset();
-
+// ===================== keys =====================
 document.addEventListener("keydown", (e) => {
-  if (e.target.tagName === "INPUT" && e.key !== "Enter") return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName;
+  if (tag === "TEXTAREA" || tag === "SELECT") return;
+  if (tag === "INPUT" && e.key !== "Enter") return;
   const n = parseInt(e.key, 10);
-  if (n >= 1 && n <= 5) { const b = document.querySelectorAll("#card .opt")[n - 1]; if (b && !b.disabled) { b.click(); e.preventDefault(); } return; }
-  if (e.key === "Enter") {
-    if (e.target.tagName === "BUTTON") return;
-    const b = $("#act-check") || $("#act-next") || $("#act-finish");
+  if (n >= 1 && n <= 6) { const b = document.querySelectorAll("#main .opt")[n - 1]; if (b && !b.disabled) { b.click(); e.preventDefault(); } return; }
+  if (e.key === "Enter" && tag !== "BUTTON") {
+    const b = $("#check") || $("#savemark") || $("#dnext") || $("#next");
     if (b && !b.disabled) { b.click(); e.preventDefault(); }
   }
 });
 
-buildList();
-renderAll();
+render();
+
 </script>
