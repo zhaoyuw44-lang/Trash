@@ -1,0 +1,500 @@
+<title>NFL 转播理解测验</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Oswald:wght@400..700&display=swap">
+<style>
+/* Layout: single reading column like a broadcast rundown; score bug + field diagram sit above each scenario question. */
+:root {
+  --bg: #F5F4EC;
+  --panel: #FFFFFA;
+  --line: #DEDCCD;
+  --fg: #17231B;
+  --muted: #55645A;
+  --turf: #123524;
+  --turf-2: #1C4A33;
+  --accent: #2563D9;
+  --yellow: #F2C230;
+  --good: #1E7A45;
+  --good-bg: #DDF0E3;
+  --bad: #B0391F;
+  --bad-bg: #F8DED6;
+  --chip: #E9E8DC;
+  --sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --cond: 'Oswald', 'Noto Sans SC', 'Arial Narrow', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1712; --panel: #17221B; --line: #2A3A30; --fg: #EDEEE6; --muted: #A5B4A9;
+    --turf: #0B2417; --turf-2: #183D2A; --accent: #7AA5F5; --yellow: #F2C230;
+    --good: #6FD39A; --good-bg: #173A26; --bad: #F2937A; --bad-bg: #3E1E16; --chip: #223128;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1712; --panel: #17221B; --line: #2A3A30; --fg: #EDEEE6; --muted: #A5B4A9;
+  --turf: #0B2417; --turf-2: #183D2A; --accent: #7AA5F5; --yellow: #F2C230;
+  --good: #6FD39A; --good-bg: #173A26; --bad: #F2937A; --bad-bg: #3E1E16; --chip: #223128;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 880px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; }
+h1 { font-size: 26px; font-weight: 900; margin: 0; text-wrap: balance; }
+h2 { font-size: 20px; margin: 0 0 8px; text-wrap: balance; }
+.eyebrow { font-family: var(--cond); letter-spacing: 2px; font-size: 13px; color: var(--accent); text-transform: uppercase; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.progress { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; margin: 8px 0 20px; }
+.progress > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--chip); color: var(--fg); }
+.chip.lv { background: var(--turf-2); color: #F5F4EC; font-family: var(--cond); letter-spacing: 1px; }
+.qtext { font-size: 18px; font-weight: 500; margin: 12px 0 16px; }
+.scenario { display: grid; gap: 10px; margin: 4px 0 8px; }
+.note { font-size: 15px; background: var(--chip); border-radius: 8px; padding: 8px 12px; }
+.opts { display: grid; gap: 10px; }
+.opt { text-align: left; font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt .key { font-family: var(--cond); font-weight: 600; min-width: 22px; color: var(--muted); }
+.opt.correct { border-color: var(--good); background: var(--good-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt:disabled { cursor: default; }
+.feedback { margin-top: 16px; border-radius: 10px; padding: 14px 16px; border: 1px solid var(--line); background: var(--bg); }
+.feedback .verdict { font-weight: 700; margin-bottom: 6px; }
+.feedback .verdict.ok { color: var(--good); }
+.feedback .verdict.no { color: var(--bad); }
+.feedback p { margin: 6px 0; }
+.slideref { font-size: 14px; margin-top: 8px; }
+.slideref a { color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn { font: inherit; font-weight: 700; border-radius: 10px; padding: 10px 18px; border: 2px solid var(--fg); background: var(--fg); color: var(--bg); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--fg); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+/* Score bug */
+.bugwrap { overflow-x: auto; }
+.bug { display: inline-flex; min-width: max-content; height: 48px; border-radius: 8px; overflow: hidden; background: #101814; font-family: var(--cond); color: #F7F5EC; }
+.bug .tm { display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.bug .tm.HRN { background: #2B4A7A; }
+.bug .tm.RDG { background: #7A3B2B; }
+.bug .ab { font-size: 20px; font-weight: 600; }
+.bug .pt { font-size: 28px; font-weight: 700; min-width: 30px; text-align: right; }
+.bug .tos { display: flex; flex-direction: column; gap: 3px; }
+.bug .to { width: 14px; height: 4px; background: #F7F5EC; }
+.bug .to.used { background: #5E6B63; }
+.bug .poss { width: 9px; height: 9px; border-radius: 50%; background: #F2C230; }
+.bug .poss.off { background: transparent; }
+.bug .cell { display: flex; align-items: center; padding: 0 12px; font-size: 20px; }
+.bug .dd { background: #F2C230; color: #17231B; font-weight: 600; }
+.bug .unk { color: #F2C230; }
+.fieldwrap { overflow-x: auto; }
+.field { width: 100%; min-width: 560px; height: auto; display: block; border-radius: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 4px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+
+/* Start + results */
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+.levels .card { padding: 14px; }
+.levels b { font-family: var(--cond); letter-spacing: 1px; }
+.bars { display: grid; gap: 8px; }
+.barrow { display: grid; grid-template-columns: minmax(96px, 150px) 1fr 64px; gap: 10px; align-items: center; font-size: 14px; }
+.bar { height: 12px; background: var(--chip); border-radius: 6px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--good); }
+.bar > div.weak { background: var(--bad); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.big { font-family: var(--cond); font-size: 56px; font-weight: 700; line-height: 1; }
+.weaklist { margin: 8px 0 0; padding-left: 20px; }
+.weaklist li { margin: 4px 0; }
+.wronglist { font-size: 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+a { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">NFL 电视观赛入门 · 配套测验</p>
+      <h1 id="title">看懂转播：40 题测验</h1>
+    </div>
+    <p class="muted small" id="counter"></p>
+  </header>
+  <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+  <main id="app"></main>
+</div>
+
+<script>
+const DECK = 'https://claude.ai/artifact/M9GCa7vk5BzofPdWCedb6n';
+const SLIDES = {
+  4:'场地：码数 0 → 50 → 0', 5:'两个时钟', 8:'4 次机会推进 10 码', 9:'第 4 档的三个选择',
+  12:'示意比分条', 13:'读出压力', 16:'蓝线与黄线', 17:'OWN 与 OPP 换算', 20:'五种得分方式', 21:'比分算术',
+  24:'常见犯规表', 26:'听懂宣判', 27:'第 6 节自测', 29:'教练挑战', 30:'自动复核', 33:'局势用语', 34:'比赛动作用语',
+  37:'停不停表', 38:'领先方与落后方的工具', 41:'Dynamic Kickoff 站位与落点', 42:'加时赛', 45:'2026 规则变化', 46:'2025 规则变化'
+};
+const TOPICS = {
+  basics:{n:'比赛基础', s:4}, downs:{n:'档数与距离', s:8}, bug:{n:'读懂比分条', s:12}, field:{n:'场地位置与两条线', s:16},
+  scoring:{n:'得分方式', s:20}, penalties:{n:'犯规与宣判', s:24}, replay:{n:'挑战与回放', s:29}, vocab:{n:'解说词汇', s:33},
+  clock:{n:'末段时间管理', s:37}, kick:{n:'开球与加时赛', s:41}, changes:{n:'规则变化', s:45}
+};
+const LEVELS = {1:'L1 回忆', 2:'L2 读屏', 3:'L3 预测', 4:'L4 解释'};
+const LEVEL_DESC = {1:'记住规则本身', 2:'读出比分条和场地图', 3:'预测下一步会发生什么', 4:'解释球队为什么这样做'};
+
+// sc: scenario. off = 持球方（总在左侧，向右进攻）。los/ltg = 离持球方本方球门线的码数（0–100）。
+const Q = [
+// ---------- L1 回忆 ----------
+{id:1, lv:1, tp:'basics', sl:[4], q:'每支球队同时在场上的球员有几人？',
+ o:[{t:'11 人', ok:1},{t:'12 人', w:'第 12 人在场上是“场上人数过多”的犯规，罚 5 码。'},{t:'10 人', w:'少于 11 人不是常态，规则规定每队 11 人。'},{t:'9 人', w:'这是棒球的人数。'}],
+ ex:'每队场上 11 人（Rule 5-1-1）。'},
+{id:2, lv:1, tp:'basics', sl:[5], q:'常规时间里，每队有几次暂停（Timeouts）？',
+ o:[{t:'每半场 3 次', ok:1},{t:'整场一共 3 次', w:'暂停按半场计算，下半场会重新给 3 次。'},{t:'每节 2 次', w:'暂停不按节计算。'},{t:'每半场 2 次', w:'2 次是常规赛加时赛每队的暂停数。'}],
+ ex:'每队每半场 3 次暂停；常规赛加时赛每队 2 次（Rule 4-5-1）。'},
+{id:3, lv:1, tp:'scoring', sl:[20], q:'达阵后打两分转换（Two-Point Conversion），球在哪里开球？',
+ o:[{t:'对方 2 码线', ok:1},{t:'对方 15 码线', w:'15 码线是踢附加分（1 分）时的开球位置。'},{t:'对方 10 码线', w:'规则写的是 2 码线。'},{t:'对方 5 码线', w:'规则写的是 2 码线。'}],
+ ex:'Try 的开球位置：踢球（1 分）在对方 15 码线，跑或传（2 分）在对方 2 码线（Rule 11-3-1）。'},
+{id:4, lv:1, tp:'scoring', sl:[20,21], q:'进攻方的持球者在本方达阵区内被拦下，形成安全分（Safety）。结果是？',
+ o:[{t:'防守方得 2 分，之后还会拿到球权', ok:1},{t:'防守方得 2 分，进攻方继续持球', w:'安全分后，失分方要从本方 20 码线踢 Safety Kick，把球交出去。'},{t:'进攻方得 2 分', w:'安全分是防守方得分。'},{t:'防守方得 3 分', w:'安全分是 2 分，3 分是射门。'}],
+ ex:'安全分是防守方 +2（Rule 11-1）。失分方从本方 20 码线踢 Safety Kick（Rule 6-1-2(a)），所以得分方还会拿到球权。'},
+{id:5, lv:1, tp:'replay', sl:[29], q:'主教练扔红旗挑战，结果录像没有推翻原判。代价是什么？',
+ o:[{t:'被扣掉 1 次暂停', ok:1},{t:'罚 15 码', w:'15 码是在没有暂停时仍试图挑战的罚则，不是挑战失败的代价。'},{t:'没有代价', w:'挑战失败会被扣暂停。'},{t:'本场不能再挑战', w:'挑战失败不会取消剩余挑战次数。'}],
+ ex:'挑战需要手里有暂停；挑战失败扣 1 次暂停（Rule 15-1-1(d)(e)）。'},
+{id:6, lv:1, tp:'replay', sl:[30], q:'下面哪种情况不需要教练挑战，录像官员会自动复核？',
+ o:[{t:'任何一次得分', ok:1},{t:'第 1 节一次普通的接球判定', w:'两分钟警告之前的普通接球判定，需要教练挑战。'},{t:'第 2 节中段的一次出界判定', w:'两分钟警告之前的出界判定，需要教练挑战。'},{t:'一次 5 码的越位判罚', w:'越位这类判罚不在自动复核范围内。'}],
+ ex:'所有得分、所有 Try、抄截、被对方拿到的掉球、第 4 档未达目标线等，只由录像官员发起复核（Rule 15-1-2）。'},
+{id:7, lv:1, tp:'kick', sl:[42], q:'常规赛加时赛的时长和结局是？',
+ o:[{t:'1 节 10 分钟，打完仍平就是平局', ok:1},{t:'每节 15 分钟，一直打到分出胜负', w:'这是季后赛加时赛。'},{t:'不限时，先得分者立即获胜', w:'这是早年的“突然死亡”概念，现在两队都保证有球权。'},{t:'1 节 5 分钟', w:'常规赛加时赛是 10 分钟。'}],
+ ex:'常规赛加时 1 节 10 分钟，两队都有机会拿球，打完仍平即平局（Rule 16-1-3）。'},
+{id:8, lv:1, tp:'changes', sl:[45], q:'2026 赛季关于短踢（Onside Kick）的新规是？',
+ o:[{t:'任何时间都可以申报，但必须先告知裁判', ok:1},{t:'只有第 4 节落后时才能用', w:'这是较早的限制。2025 年已放宽为落后方都能申报，2026 年再放宽到任何时间。'},{t:'任何时间都可以，而且不用告知裁判，可以突袭', w:'规则要求先告知主裁判，裁判再通知接球方。'},{t:'取消短踢', w:'短踢没有被取消。'}],
+ ex:'2026 年 Rule 6-1-6：踢球方可在比赛任何时间申报短踢，须在 Play Clock 开始前通知主裁判。'},
+{id:9, lv:1, tp:'vocab', sl:[33], q:'解说说 “That’s a three-and-out.” 是什么意思？',
+ o:[{t:'进攻方连续三档没拿到首攻，第 4 档通常弃踢', ok:1},{t:'三次传球都没接到', w:'Three-and-out 说的是一轮进攻的结果，不限于传球。'},{t:'第 3 节结束', w:'节次结束不是这个说法。'},{t:'三名球员受伤下场', w:'与伤病无关。'}],
+ ex:'Three-and-out 是解说用语：进攻方三档推进没达到目标线，只能在第 4 档弃踢。'},
+{id:10, lv:1, tp:'penalties', sl:[24], q:'下面哪个犯规会带“自动首攻”（Automatic First Down）？',
+ o:[{t:'防守拉人（Defensive Holding）', ok:1},{t:'防守越位（Offside）', w:'常见误解：对方犯规不一定给首攻。越位只罚 5 码，罚码够距离时才自然首攻。'},{t:'进攻拉人（Offensive Holding）', w:'进攻方犯规只会让进攻方后退。'},{t:'抢跑（False Start）', w:'抢跑是进攻犯规，罚 5 码。'}],
+ ex:'防守拉人：5 码 + 自动首攻（Rule 12-1）。越位、侵入只罚 5 码，没有自动首攻。'},
+
+// ---------- L2 读屏 ----------
+{id:11, lv:2, tp:'bug', sl:[12,17], sc:{off:'HRN', s:{HRN:10,RDG:14}, qtr:'2ND', clk:'8:12', dd:'3RD & 6', to:{HRN:3,RDG:2}, los:59, ltg:65},
+ q:'HRN 持球。球离 RDG 的达阵区还有几码？',
+ o:[{t:'41 码', ok:1},{t:'59 码', w:'把 “RDG 41” 当成了本方 41。码数前面是 RDG，说明球在 RDG 那一侧。'},{t:'6 码', w:'6 码是离黄线（目标线）的距离，不是离达阵区的距离。'},{t:'35 码', w:'35 是黄线所在的码线（RDG 35），不是球的位置。'}],
+ ex:'比分条写 “RDG 41”：球在 RDG 一侧的 41 码线，对持球的 HRN 来说是“对方 41”，离达阵区 41 码。'},
+{id:12, lv:2, tp:'field', sl:[16], sc:{off:'HRN', s:{HRN:7,RDG:3}, qtr:'1ST', clk:'6:40', dd:'2ND & 7', to:{HRN:3,RDG:3}, los:28, ltg:35},
+ q:'看场地图。下面哪个说法正确？',
+ o:[{t:'蓝线在 HRN 28，是这一档开球的位置；黄线在 HRN 35，是首攻目标线', ok:1},{t:'黄线是开球位置，蓝线是首攻目标线', w:'把两条线弄反了。蓝线是起点（攻防线），黄线是目标。'},{t:'越过黄线就能得分', w:'越过黄线是首攻，不是得分。得分要越过对方球门线。'},{t:'蓝线和黄线之间永远相差 10 码', w:'只有新一轮第 1 档时相差 10 码，这里是 2nd & 7，相差 7 码。'}],
+ ex:'蓝线是攻防线（Line of Scrimmage），黄线是首攻目标线（Line to Gain）。两线距离等于 “&” 后面的数字。'},
+{id:13, lv:2, tp:'field', sl:[17,9], sc:{off:'HRN', s:{HRN:17,RDG:20}, qtr:'4TH', clk:'0:20', dd:'4TH & 6', to:{HRN:1,RDG:2}, los:35, ltg:41},
+ q:'如果 HRN 现在射门追平，大约是多少码的射门？',
+ o:[{t:'约 82 码，基本不可能', ok:1},{t:'约 52 码', w:'把 “HRN 35”（本方 35）当成了对方 35。'},{t:'约 35 码', w:'既弄错了本方/对方，也没有加上达阵区和踢球点的距离。'},{t:'约 45 码', w:'没有正确换算本方码线。'}],
+ ex:'球在 HRN 自己的 35 码线，离对方球门线 65 码。射门距离约为 65 + 10（达阵区）+ 7（踢球点后撤）≈ 82 码（惯例估算）。'},
+{id:14, lv:2, tp:'downs', sl:[8], sc:{off:'HRN', s:{HRN:13,RDG:13}, qtr:'3RD', clk:'4:05', dd:'1ST & GOAL', to:{HRN:2,RDG:3}, los:96, ltg:100},
+ q:'比分条显示 “1ST & GOAL”，球在 RDG 4。黄线（目标线）在哪里？',
+ o:[{t:'就在 RDG 的球门线上', ok:1},{t:'在蓝线前 10 码，也就是达阵区深处', w:'离球门线不足 10 码时，目标线就是球门线，而不是固定 10 码。'},{t:'和蓝线重合', w:'黄线在蓝线前方 4 码的球门线上。'},{t:'在 RDG 14 码线', w:'方向反了，目标线在进攻方向的前方。'}],
+ ex:'离对方球门线不足 10 码时，目标线就是球门线（Rule 3-8-3），比分条显示 “& Goal”。'},
+{id:15, lv:2, tp:'field', sl:[17], sc:{off:'HRN', s:{HRN:0,RDG:10}, qtr:'2ND', clk:'2:31', dd:'2ND & 5', to:{HRN:3,RDG:3}, los:78, ltg:83},
+ q:'HRN 现在算不算进入 Red Zone？',
+ o:[{t:'还不算。Red Zone 从对方 20 码线开始，还差 2 码', ok:1},{t:'算，过了中场就算 Red Zone', w:'过了中场只是进入对方半场。Red Zone 是对方 20 码线以内。'},{t:'算，对方 25 码线以内都算', w:'解说说的 Red Zone 是对方 20 码线以内。'},{t:'不算，Red Zone 指本方 20 码线以内', w:'方向反了，Red Zone 在对方半场。'}],
+ ex:'Red Zone 是解说用语：对方 20 码线到球门线之间。球在 RDG 22，还差 2 码。'},
+{id:16, lv:2, tp:'downs', sl:[8], sc:{off:'HRN', s:{HRN:3,RDG:0}, qtr:'1ST', clk:'9:15', dd:'3RD & 12', to:{HRN:3,RDG:3}, los:20, ltg:32, marks:[{y:29,l:'推进到 HRN 29',c:'#F7F5EC'}]},
+ q:'这一档 HRN 跑了 9 码，在 HRN 29 被拦下。下一档比分条应该显示？',
+ o:[{t:'4TH & 3 · HRN 29', ok:1},{t:'1ST & 10 · HRN 29', w:'有推进不等于首攻。要越过黄线（HRN 32）才重新计档。'},{t:'3RD & 3 · HRN 29', w:'这一档已经用掉了，下一档是第 4 档。'},{t:'4TH & 12 · HRN 29', w:'推进的 9 码要从距离里扣掉：12 − 9 = 3。'}],
+ ex:'黄线在 HRN 32，球停在 HRN 29，还差 3 码。第 3 档用掉，变成 4th & 3。'},
+{id:17, lv:2, tp:'penalties', sl:[26], sc:{off:'HRN', s:{HRN:14,RDG:10}, qtr:'3RD', clk:'11:02', dd:'2ND & 6', to:{HRN:3,RDG:3}, los:70, ltg:76},
+ q:'裁判宣判：“Holding, offense, number 77. Ten-yard penalty. Repeat second down.” 新局面是？',
+ o:[{t:'2ND & 16 · RDG 40', ok:1},{t:'2ND & 16 · RDG 20', w:'方向反了。进攻方犯规，球往后退，离对方达阵区更远。'},{t:'1ST & 10 · RDG 20', w:'常见误解：有犯规就是首攻。这是进攻方犯规，只会后退。'},{t:'3RD & 16 · RDG 40', w:'“Repeat second down” 表示重打第 2 档，不消耗档数。'}],
+ ex:'进攻拉人罚 10 码（Rule 12-1）：RDG 30 退到 RDG 40，距离 6 + 10 = 16，重打第 2 档。'},
+{id:18, lv:2, tp:'penalties', sl:[24,26], sc:{off:'HRN', s:{HRN:7,RDG:7}, qtr:'2ND', clk:'5:44', dd:'3RD & 8', to:{HRN:2,RDG:3}, los:40, ltg:48, marks:[{y:78,l:'犯规地点 RDG 22',c:'#F2C230'}]},
+ q:'HRN 长传，防守方在 RDG 22 被判干扰传球：“Pass interference, defense, number 24. The ball will be placed at the spot of the foul. Automatic first down.” 新局面是？',
+ o:[{t:'1ST & 10 · RDG 22', ok:1},{t:'1ST & 10 · HRN 45', w:'把 DPI 当成了 5 码罚则。DPI 是在犯规地点给球。'},{t:'1ST & 10 · RDG 45', w:'把 DPI 当成了 15 码罚则。DPI 是在犯规地点给球。'},{t:'3RD & 8 · RDG 22', w:'DPI 带自动首攻，不会重打第 3 档。'}],
+ ex:'防守干扰传球在犯规地点执行，并给进攻方首攻（Rule 8-5）。一次判罚就从 HRN 40 推进到 RDG 22，共 38 码。'},
+{id:19, lv:2, tp:'penalties', sl:[26,27], sc:{off:'HRN', s:{HRN:10,RDG:17}, qtr:'3RD', clk:'7:30', dd:'3RD & 4', to:{HRN:3,RDG:2}, los:30, ltg:34},
+ q:'宣判：“Offside, defense, number 95. Five-yard penalty. First down.” 越位不带自动首攻，为什么这里是首攻？新局面是？',
+ o:[{t:'罚 5 码已经超过还差的 4 码，球越过目标线 → 1ST & 10 · HRN 35', ok:1},{t:'所有防守犯规都给首攻 → 1ST & 10 · HRN 35', w:'结论碰巧对，理由错了。越位没有自动首攻，是罚码够距离才首攻。'},{t:'球往后退 5 码 → 1ST & 10 · HRN 25', w:'防守方犯规，球往前进，不是后退。'},{t:'罚则不移动球 → 3RD & 4 · HRN 30', w:'越位要罚 5 码，球会前进。'}],
+ ex:'越位罚 5 码，不带自动首攻（Rule 7）。这里只差 4 码，5 码罚则把球推过了黄线，所以变成新的一轮（Rule 7，New Series of Downs）。'},
+{id:20, lv:2, tp:'vocab', sl:[33,8], sc:{off:'HRN', s:{HRN:20,RDG:24}, qtr:'4TH', clk:'6:12', dd:'?', spot:'?', to:{HRN:2,RDG:3}, los:92, ltg:100},
+ q:'解说说：“They’re in the red zone, first and goal at the 8.” 比分条上被遮住的两格应该是？',
+ o:[{t:'1ST & GOAL · RDG 8', ok:1},{t:'1ST & 10 · RDG 8', w:'离球门线只有 8 码，目标线就是球门线，所以是 “& Goal”。'},{t:'1ST & GOAL · HRN 8', w:'弄反了本方和对方。在 Red Zone 说明在对方一侧。'},{t:'1ST & 8 · RDG 10', w:'“at the 8” 指球在 8 码线。'}],
+ ex:'“First and goal at the 8”：第 1 档，目标线是球门线，球在对方 8 码线。'},
+
+// ---------- L3 预测 ----------
+{id:21, lv:3, tp:'clock', sl:[37], sc:{off:'HRN', s:{HRN:20,RDG:17}, qtr:'4TH', clk:'4:10', dd:'2ND & 5', to:{HRN:2,RDG:1}, los:60, ltg:65, marks:[{y:67,l:'出界点 RDG 33',c:'#F7F5EC'}]},
+ q:'HRN 跑卫持球跑出边线（RDG 33）。这一档后时钟停吗？什么时候再走？',
+ o:[{t:'停；因为在下半场最后 5 分钟内，要等到下一次开球才再走', ok:1},{t:'不停，跑球不会停表', w:'持球出界会停表，跑球也一样。'},{t:'停；裁判示意比赛就绪后马上再走', w:'这是平时的规定。下半场最后 5 分钟内，要等到下一次开球。'},{t:'停，直到有一方叫暂停才再走', w:'不需要暂停，下一次开球时时钟就会走。'}],
+ ex:'出界停表（Rule 4-4）。下半场最后 5 分钟内，出界后的时钟在下一次开球时才重新走（Rule 4-3-2(a)）。'},
+{id:22, lv:3, tp:'clock', sl:[37], sc:{off:'HRN', s:{HRN:21,RDG:24}, qtr:'4TH', clk:'3:30', dd:'3RD & 4', to:{HRN:2,RDG:3}, los:45, ltg:49, marks:[{y:52,l:'场内被擒抱 RDG 48',c:'#F7F5EC'}]},
+ q:'HRN 接球员接球后在场内被擒抱，推进 7 码，拿到首攻。这一档后时钟停吗？为什么？',
+ o:[{t:'不停。场内被擒抱不停表，NFL 也不会因为首攻而停表', ok:1},{t:'停，因为拿到了首攻', w:'这是大学橄榄球的规定。NFL 的停表情形里没有“首攻”。'},{t:'停，因为快到两分钟警告了', w:'两分钟警告只在剩余时间降到 2:00 以下前的最后一档结束时出现。'},{t:'停到下一次开球，因为在最后 5 分钟内', w:'“等到开球才走”只适用于出界等停表情形。场内被擒抱本来就不停表。'}],
+ ex:'Rule 4-4 列出的停表情形包括出界、传球未完成、犯规、球权转换、得分、暂停和两分钟警告，没有首攻。'},
+{id:23, lv:3, tp:'clock', sl:[38], sc:{off:'HRN', s:{HRN:17,RDG:20}, qtr:'4TH', clk:'0:51', dd:'1ST & 10', to:{HRN:0,RDG:1}, los:78, ltg:88},
+ note:'上一档 HRN 传球成功，在场内被拦下。时钟正在走，HRN 没有暂停。',
+ q:'HRN 下一档最可能怎么做？',
+ o:[{t:'快速列队，开球后立刻砸球（Spike）停表', ok:1},{t:'叫暂停', w:'比分条显示 HRN 的暂停已经用完。'},{t:'跪地（Kneel Down）', w:'跪地是领先方耗时间用的，落后方要的是停表。'},{t:'正常进围圈，用满 40 秒再开球', w:'落后方用满 40 秒，等于把时间白白送掉。'}],
+ ex:'Spike 是合法的传球未完成，会停表，代价是用掉一档（Rule 8-2-1 Item 3）。HRN 落后 3 分、已在射程内，先保住时间最重要。'},
+{id:24, lv:3, tp:'clock', sl:[38], sc:{off:'HRN', s:{HRN:24,RDG:20}, qtr:'4TH', clk:'1:55', dd:'1ST & 10', to:{HRN:1,RDG:0}, los:40, ltg:50},
+ q:'HRN 领先 4 分，持球，RDG 没有暂停。HRN 下一步最可能做什么？',
+ o:[{t:'连续跪地，让时间走完', ok:1},{t:'长传，争取再达阵扩大领先', w:'传球未完成会停表，还有被抄截的风险。'},{t:'砸球（Spike）停表', w:'领先方不需要停表，停表只会帮对手。'},{t:'立刻弃踢', w:'弃踢等于把球交给对手，让对手有机会反超。'}],
+ ex:'跪地不停表（球死于场内，Rule 7-2-1(c)），每档之间还能用满 40 秒 Play Clock。RDG 没有暂停，3 次跪地大约能耗掉 2 分钟，超过剩下的 1:55。'},
+{id:25, lv:3, tp:'downs', sl:[9], sc:{off:'HRN', s:{HRN:0,RDG:0}, qtr:'1ST', clk:'10:00', dd:'4TH & 12', to:{HRN:3,RDG:3}, los:25, ltg:37},
+ q:'比赛刚开始，比分 0:0。HRN 最可能怎么做？',
+ o:[{t:'弃踢（Punt）', ok:1},{t:'继续进攻', w:'差 12 码很难达成。失败后 RDG 在 HRN 25 接管，离达阵只有 25 码。'},{t:'射门', w:'球在本方 25，射门约 92 码，不现实。'},{t:'砸球停表', w:'Spike 会用掉第 4 档，直接交出球权。'}],
+ ex:'第 4 档在本方半场、距离很长、比赛还早，通常弃踢，把 RDG 推远（Rule 7 第 4 档失败即交出球权）。'},
+{id:26, lv:3, tp:'scoring', sl:[21], sc:{off:'HRN', s:{HRN:20,RDG:22}, qtr:'4TH', clk:'0:00', dd:'TRY', spot:'RDG 2', to:{HRN:0,RDG:1}, los:98, ltg:100, nolines:1, marks:[{y:85,l:'附加分开球点',c:'#F7F5EC'},{y:98,l:'两分转换开球点',c:'#F2C230'}]},
+ note:'HRN 在最后一档达阵，比分 20:22。Try 不计时，所以时间到了仍要进行。',
+ q:'HRN 接下来应该怎么选？',
+ o:[{t:'打两分转换：成功就追平，进入加时', ok:1},{t:'踢附加分：稳妥', w:'附加分只有 1 分，打完仍落后 1 分，比赛结束就输了。'},{t:'不用打了，时间已经是 0:00', w:'Try 是不计时的一档（Rule 11-3-1），达阵后照常进行。'},{t:'直接短踢', w:'达阵后先进行 Try，然后才开球。'}],
+ ex:'落后 2 分，只有两分转换（2 分）能追平（Rule 11-1、11-3）。'},
+{id:27, lv:3, tp:'penalties', sl:[27,24], sc:{off:'HRN', s:{HRN:3,RDG:7}, qtr:'2ND', clk:'9:40', dd:'3RD & 10', to:{HRN:3,RDG:3}, los:40, ltg:50},
+ note:'这一档 HRN 传球未完成，同时 HRN 61 号被判进攻拉人（10 码）。',
+ q:'防守方 RDG 最可能怎么选？',
+ o:[{t:'拒绝罚则：保留传球未完成，HRN 变成 4th & 10，多半要弃踢', ok:1},{t:'接受罚则：罚码越多越好', w:'接受后变成 3rd & 20，HRN 还能再打一次第 3 档。'},{t:'接受罚则：RDG 因此拿到首攻和球权', w:'常见误解：犯规不会把球权直接交给对方，进攻方犯规只会后退。'},{t:'申请录像复核', w:'是否接受罚则由受害方选择，不需要复核。'}],
+ ex:'受害方可以拒绝罚则（Penalty Declined），保留这一档的结果。拒绝后是 4th & 10；接受反而给 HRN 多一次第 3 档。'},
+{id:28, lv:3, tp:'replay', sl:[30], sc:{off:'HRN', s:{HRN:17,RDG:20}, qtr:'4TH', clk:'1:20', dd:'2ND & 4', to:{HRN:1,RDG:2}, los:62, ltg:66, marks:[{y:70,l:'接球点 RDG 30',c:'#F7F5EC'}]},
+ q:'RDG 主教练认为 HRN 这次接球判错了。他可以扔红旗挑战吗？',
+ o:[{t:'不行。两分钟警告后只有录像官员能发起复核', ok:1},{t:'可以，只要还有暂停', w:'两分钟警告后，教练不能挑战。'},{t:'可以，挑战失败罚 15 码', w:'两分钟警告后，教练不能挑战。'},{t:'不行，因为接球判定不能复核', w:'接球是可以复核的，只是这时要由录像官员发起。'}],
+ ex:'每半场两分钟警告之后，复核只能由录像官员发起（Rule 15-1-2(a)）。'},
+{id:29, lv:3, tp:'kick', sl:[41], sc:{off:'HRN', s:{HRN:10,RDG:7}, qtr:'3RD', clk:'15:00', dd:'KICKOFF', spot:'HRN 35', to:{HRN:3,RDG:3}, los:35, kick:1, marks:[{y:88,l:'落点 RDG 12',c:'#F2C230'}]},
+ note:'HRN 开球。球先落在 RDG 12（Landing Zone 内），再弹进达阵区，RDG 回攻员在达阵区里跪下。',
+ q:'RDG 从哪里开始进攻？',
+ o:[{t:'本方 20 码线', ok:1},{t:'本方 35 码线', w:'35 码线只适用于球直接飞进达阵区的情况。这次球先落在 Landing Zone。'},{t:'本方 25 码线', w:'规则只有 20 和 35 两种 Touchback 位置。'},{t:'本方 12 码线（落点）', w:'球进了达阵区被跪下，是 Touchback，不在落点。'}],
+ ex:'Rule 6-1-5(a)：球先落在 Landing Zone 再进达阵区并被跪下，Touchback 在 20 码线；直接飞进达阵区才是 35 码线。'},
+{id:30, lv:3, tp:'penalties', sl:[24,26], sc:{off:'HRN', s:{HRN:13,RDG:17}, qtr:'4TH', clk:'5:20', dd:'2ND & GOAL', to:{HRN:2,RDG:2}, los:96, ltg:100},
+ q:'宣判：“Holding, defense, number 55. Half the distance to the goal. Automatic first down.” 新局面是？',
+ o:[{t:'1ST & GOAL · RDG 2', ok:1},{t:'直接判 HRN 达阵', w:'罚码不会把球推进达阵区。离球门线太近时只罚一半距离。'},{t:'2ND & GOAL · RDG 2', w:'防守拉人带自动首攻，不会重打第 2 档。'},{t:'1ST & 10 · RDG 2', w:'离球门线不足 10 码，目标线就是球门线，所以是 “& Goal”。'}],
+ ex:'防守拉人本应罚 5 码，但球离 RDG 球门线只有 4 码，超过一半距离，所以只罚一半：4 ÷ 2 = 2 码（Rule 14-2-1），再加自动首攻。'},
+
+// ---------- L4 解释 ----------
+{id:31, lv:4, tp:'downs', sl:[9,13], sc:{off:'HRN', s:{HRN:17,RDG:20}, qtr:'4TH', clk:'1:45', dd:'4TH & 2', to:{HRN:1,RDG:2}, los:62, ltg:64},
+ q:'HRN 4th & 2，在对方 38，落后 3 分，第 4 节还剩 1:45，HRN 剩 1 次暂停。哪种分析最准确？',
+ o:[{t:'射门约 55 码，踢进可追平，但不中的话 RDG 从约 45 码线接管；继续进攻只要 2 码，成功就保住球权、争取达阵或更近的射门，失败则 RDG 在本方 38 接管；弃踢把 RDG 推远，但 HRN 只剩 1 次暂停，很可能拿不回球', ok:1},
+     {t:'射门只有约 38 码，很稳，直接踢', w:'射门距离要加上达阵区 10 码和踢球点后撤约 7 码：38 + 17 ≈ 55 码。'},
+     {t:'落后 3 分必须达阵，射门毫无意义', w:'落后 3 分，射门 3 分就能追平进入加时。'},
+     {t:'弃踢最安全，失败的风险最小', w:'弃踢后 RDG 持球领先，只剩 1:45、HRN 只有 1 次暂停，RDG 跑几档就能把时间耗完。'}],
+ ex:'三个选项都有代价。估算射门距离：38 + 10 + 约 7 ≈ 55 码（惯例估算）。射门未中，对方从踢球点接管（Rule 11-4-2）。第 4 档失败交出球权（Rule 7）。'},
+{id:32, lv:4, tp:'clock', sl:[37], sc:{off:'HRN', s:{HRN:20,RDG:24}, qtr:'4TH', clk:'1:30', dd:'1ST & 10', to:{HRN:0,RDG:2}, los:35, ltg:45},
+ q:'HRN 落后 4 分，没有暂停。解说说 “Watch them work the sidelines.” 为什么 HRN 会把球传到边线附近？',
+ o:[{t:'接球员接球后跑出界就会停表，没有暂停时这是保住时间的主要办法', ok:1},{t:'在边线附近接球自动获得首攻', w:'首攻只看有没有越过黄线，与边线无关。'},{t:'边线附近不会被判犯规', w:'犯规判罚与场上位置无关。'},{t:'在中路接球会让时钟停下', w:'正好相反：在场内被拦下时钟继续走。'}],
+ ex:'持球出界停表（Rule 4-4）。下半场最后 5 分钟内，出界后要等下一次开球才走表（Rule 4-3-2(a)），能省下不少时间。'},
+{id:33, lv:4, tp:'scoring', sl:[21], q:'落后 9 分、比赛只剩一次球权时，解说为什么说 “It’s a two-score game”？',
+ o:[{t:'一次球权最多拿到 8 分（达阵 6 + 两分转换 2），不够追平 9 分', ok:1},{t:'因为射门只算 2 分', w:'射门是 3 分。'},{t:'因为达阵后不能尝试两分转换', w:'达阵后可以选择两分转换。'},{t:'因为规则限制每次球权最多得 7 分', w:'达阵加两分转换可以得 8 分。'}],
+ ex:'由分值推算：达阵 6 + 两分转换 2 = 8 分（Rule 11-1）。落后 9 分就至少需要两次得分。'},
+{id:34, lv:4, tp:'penalties', sl:[24], q:'为什么在长传中被判防守干扰传球（DPI），对防守方的代价特别大？',
+ o:[{t:'在犯规地点给球并首攻，可能一次推进三四十码', ok:1},{t:'罚 15 码并驱逐犯规球员', w:'DPI 不是固定 15 码，也不会自动驱逐。'},{t:'直接判进攻方达阵', w:'即使在达阵区内犯规，也只是把球放在 1 码线。'},{t:'罚 5 码并让进攻方损失一档', w:'这把非法接触和故意地面传球的罚则混在了一起。'}],
+ ex:'DPI 在犯规地点执行并给首攻；在达阵区内犯规，球放在 1 码线（Rule 8-5）。'},
+{id:35, lv:4, tp:'kick', sl:[41,46], q:'2025 年 Touchback 改到 35 码线后，为什么踢球员更愿意把球踢进 Landing Zone，而不是直接踢进达阵区？',
+ o:[{t:'直接踢进达阵区，对方从 35 码线开始，位置很好；踢进 Landing Zone 逼对方回攻，有机会把对方拦在 35 码线以内', ok:1},{t:'规则禁止把开球直接踢进达阵区', w:'可以踢进达阵区，结果是 35 码线的 Touchback。'},{t:'球落在 Landing Zone，对方无论如何只能从 20 码线开始', w:'球留在场内就要回攻，回攻到哪就从哪开始。'},{t:'踢进达阵区要罚 5 码', w:'不是犯规，只是给对方 35 码线。'}],
+ ex:'Rule 6-1-5：直接飞进达阵区的 Touchback 在 35 码线。这是根据规则做的策略推理。'},
+{id:36, lv:4, tp:'changes', sl:[45], q:'2026 年为什么修改“从 50 码线开球出现 Touchback”的规则？',
+ o:[{t:'以前从 50 码线踢出界，对方只能从本方 25 开始，比 35 码线的 Touchback 更划算；现在 50 码线开球的 Touchback 只给 20，就没必要故意踢出界', ok:1},{t:'2026 年起禁止从 50 码线开球', w:'没有禁止。踢球方因对方犯规前移时，仍可能从 50 码线开球。'},{t:'从 50 码线开球自动算短踢', w:'短踢必须申报，与开球位置无关。'},{t:'所有 Touchback 一律改到 20 码线', w:'只有 50 码线开球的 Touchback 改成 20，其他仍按 Rule 6-1-5。'}],
+ ex:'2026 年 Rule 6-1-5 修改：50 码线开球出现 Touchback，球放在 20 码线。踢出界的罚则是对方在距开球点 25 码处开始（Rule 6-2-4）。'},
+{id:37, lv:4, tp:'clock', sl:[38], sc:{off:'HRN', s:{HRN:21,RDG:17}, qtr:'4TH', clk:'2:40', dd:'1ST & 10', to:{HRN:2,RDG:3}, los:30, ltg:40},
+ note:'HRN 领先，跑球在场内被擒抱后，RDG 立刻叫了暂停。',
+ q:'RDG 为什么要在防守时叫暂停？',
+ o:[{t:'场内被擒抱不停表；RDG 用暂停停表，留住时间，拿回球权后还有时间进攻', ok:1},{t:'暂停会让 HRN 自动损失一档', w:'暂停不影响档数。'},{t:'叫暂停才能申请录像复核', w:'暂停与复核无关，挑战才需要有暂停。'},{t:'不叫暂停会被判拖延比赛', w:'拖延比赛是进攻方 Play Clock 走完还没开球。'}],
+ ex:'跑球在场内被拦下不停表（Rule 4-4）。落后方在防守时用暂停，阻止领先方消耗时间。'},
+{id:38, lv:4, tp:'replay', sl:[29], q:'第 3 节，主教练只剩 1 次暂停。他觉得一个判罚可能有问题，却没有扔红旗。最合理的解释是？',
+ o:[{t:'挑战失败会扣掉最后 1 次暂停，比赛末段可能更需要它', ok:1},{t:'第 3 节不能挑战', w:'两分钟警告之前都可以挑战。'},{t:'挑战失败要罚 15 码', w:'挑战失败是扣暂停。15 码是没有暂停时仍要挑战的罚则。'},{t:'只剩 1 次暂停时规则禁止挑战', w:'只要还有暂停就可以挑战。'}],
+ ex:'挑战需要手里有暂停，失败扣 1 次（Rule 15-1-1）。改判还需要“清楚且明显”的证据（Rule 15-2-1），只是“可能有问题”不够。'},
+{id:39, lv:4, tp:'clock', sl:[38], sc:{off:'HRN', s:{HRN:17,RDG:20}, qtr:'4TH', clk:'0:08', dd:'2ND & 6', to:{HRN:0,RDG:1}, los:80, ltg:86},
+ note:'上一档 HRN 传球未完成，时钟已经停在 0:08。',
+ q:'解说说：“No need to spike it here.” 为什么？',
+ o:[{t:'时钟已经因为传球未完成停了；Spike 的作用是停住正在走的时钟，现在砸球只会浪费一档', ok:1},{t:'最后 10 秒砸球是违规', w:'Spike 合法，任何时间都可以用。'},{t:'Spike 一定会被判故意地面传球，罚 10 码', w:'开球后立即掷地停表是规则允许的例外（Rule 8-2-1 Item 3）。'},{t:'Spike 会让时钟重新开始走', w:'Spike 是传球未完成，会停表，不会让时钟走。'}],
+ ex:'Spike 用一档换停表（Rule 8-2-1 Item 3）。时钟已经停了，就应该直接打一档真正的进攻或射门。'},
+{id:40, lv:4, tp:'kick', sl:[42], sc:{off:'RDG', s:{HRN:23,RDG:20}, qtr:'OT', clk:'6:30', dd:'4TH & 6', to:{HRN:2,RDG:1}, los:40, ltg:46},
+ note:'常规赛加时：HRN 先拿球并射门得分（23:20）。现在是 RDG 的第一次进攻。',
+ q:'RDG 4th & 6 在本方 40。为什么 RDG 几乎不可能弃踢？',
+ o:[{t:'两队都拿过球后，分高的一方获胜。RDG 弃踢就结束了自己的球权，HRN 直接获胜', ok:1},{t:'加时赛禁止弃踢', w:'没有这样的规定。'},{t:'弃踢后 HRN 还要再得分才能赢', w:'两队都有过球权后，领先的 HRN 已经获胜。'},{t:'弃踢会导致比赛以平局结束', w:'比分不是平局，HRN 领先 3 分。'}],
+ ex:'Rule 16-1-3(b)：两队都有过球权机会后，分高的一方获胜。RDG 必须在这次球权里至少射门追平。'}
+];
+
+// ---------- 渲染：比分条 ----------
+function spotText(sc){
+  if (sc.spot) return sc.spot;
+  const def = sc.off === 'HRN' ? 'RDG' : 'HRN';
+  if (sc.los === 50) return '50';
+  return sc.los < 50 ? sc.off + ' ' + sc.los : def + ' ' + (100 - sc.los);
+}
+function bugHTML(sc){
+  const team = t => {
+    const left = sc.to[t];
+    let tos = '';
+    for (let i = 0; i < 3; i++) tos += '<span class="to' + (i < left ? '' : ' used') + '"></span>';
+    return '<div class="tm ' + t + '"><span class="ab">' + t + '</span><span class="tos" aria-label="' + t + ' 剩 ' + left + ' 次暂停">' + tos + '</span><span class="pt">' + sc.s[t] + '</span><span class="poss' + (sc.off === t ? '' : ' off') + '"></span></div>';
+  };
+  const dd = sc.dd === '?' ? '<div class="cell dd unk" style="color:#17231B">？？</div>' : '<div class="cell dd">' + sc.dd + '</div>';
+  const sp = spotText(sc);
+  const spot = sp === '?' ? '<div class="cell unk">？？</div>' : '<div class="cell">' + sp + '</div>';
+  return '<div class="bugwrap"><div class="bug" role="img" aria-label="示意比分条">' + team('HRN') + team('RDG') +
+    '<div class="cell">' + sc.qtr + '</div><div class="cell">' + sc.clk + '</div>' + dd + spot + '</div></div>';
+}
+
+// ---------- 渲染：场地 ----------
+const TEAM_COLOR = {HRN:'#2B4A7A', RDG:'#7A3B2B'};
+function fieldSVG(sc){
+  const X = y => 100 + y * 10; // 0..100 码 → 100..1100
+  const def = sc.off === 'HRN' ? 'RDG' : 'HRN';
+  let s = '<svg class="field" viewBox="0 0 1200 290" role="img" aria-label="俯视球场示意图，' + sc.off + ' 从左向右进攻">';
+  s += '<rect x="0" y="0" width="1200" height="290" fill="#1F5C3A"/>';
+  s += '<rect x="0" y="0" width="100" height="290" fill="' + TEAM_COLOR[sc.off] + '"/>';
+  s += '<rect x="1100" y="0" width="100" height="290" fill="' + TEAM_COLOR[def] + '"/>';
+  if (sc.kick) s += '<rect x="' + X(80) + '" y="0" width="200" height="290" fill="#F2C230" opacity="0.25"/><text x="' + X(90) + '" y="24" fill="#F7F5EC" font-family="Noto Sans SC, sans-serif" font-size="18" text-anchor="middle">Landing Zone</text>';
+  for (let y = 5; y < 100; y += 5) s += '<line x1="' + X(y) + '" y1="0" x2="' + X(y) + '" y2="290" stroke="#F4F2E6" stroke-width="' + (y % 10 ? 1.5 : 2.5) + '" opacity="0.55"/>';
+  s += '<line x1="100" y1="0" x2="100" y2="290" stroke="#F4F2E6" stroke-width="5"/><line x1="1100" y1="0" x2="1100" y2="290" stroke="#F4F2E6" stroke-width="5"/>';
+  for (let y = 10; y < 100; y += 10) {
+    const n = y <= 50 ? y : 100 - y;
+    s += '<text x="' + X(y) + '" y="272" fill="#F4F2E6" font-family="Oswald, Arial Narrow, sans-serif" font-size="26" font-weight="600" text-anchor="middle">' + n + '</text>';
+  }
+  s += '<text x="50" y="152" fill="#F7F5EC" font-family="Oswald, sans-serif" font-size="26" font-weight="600" text-anchor="middle">' + sc.off + '</text>';
+  s += '<text x="1150" y="152" fill="#F7F5EC" font-family="Oswald, sans-serif" font-size="26" font-weight="600" text-anchor="middle">' + def + '</text>';
+  if (!sc.nolines && !sc.kick) {
+    s += '<rect x="' + (X(sc.los) - 4) + '" y="0" width="8" height="290" fill="#2563D9"/>';
+    if (sc.ltg != null) s += '<rect x="' + (X(Math.min(sc.ltg, 100)) - 4) + '" y="0" width="8" height="290" fill="#F2C230"/>';
+  }
+  // 进攻方向
+  s += '<path d="M 130 40 L 230 40" stroke="#F7F5EC" stroke-width="4"/><path d="M 230 30 L 248 40 L 230 50 Z" fill="#F7F5EC"/><text x="130" y="72" fill="#F7F5EC" font-family="Noto Sans SC, sans-serif" font-size="18">' + sc.off + (sc.kick ? ' 开球方向' : ' 进攻方向') + '</text>';
+  // 球
+  s += '<ellipse cx="' + (X(sc.los) - (sc.kick ? 0 : 14)) + '" cy="150" rx="14" ry="9" fill="#8A4B22" stroke="#F7F5EC" stroke-width="2"/>';
+  (sc.marks || []).forEach((m, i) => {
+    const y0 = i % 2 ? 40 : 110;
+    s += '<circle cx="' + X(m.y) + '" cy="' + (y0 + 40) + '" r="9" fill="' + m.c + '" stroke="#17231B" stroke-width="2"/>';
+    const anchor = m.y > 85 ? 'end' : 'middle';
+    s += '<text x="' + X(m.y) + '" y="' + (y0 + 76) + '" fill="#F7F5EC" font-family="Noto Sans SC, sans-serif" font-size="18" font-weight="700" text-anchor="' + anchor + '">' + m.l + '</text>';
+  });
+  if (sc.kick) {
+    const m = (sc.marks || [])[0];
+    if (m) s += '<path d="M ' + X(sc.los) + ' 140 Q ' + ((X(sc.los) + X(m.y)) / 2) + ' 20 ' + X(m.y) + ' 140" stroke="#F2C230" stroke-width="3" stroke-dasharray="10 8" fill="none"/>';
+  }
+  s += '<rect x="1" y="1" width="1198" height="288" fill="none" stroke="#F4F2E6" stroke-width="3"/></svg>';
+  return '<div class="fieldwrap">' + s + '</div>';
+}
+function legendHTML(sc){
+  if (sc.nolines || sc.kick) return '';
+  return '<div class="legend"><span style="--c:#2563D9">蓝线 = 攻防线（本档开球处）</span><span style="--c:#F2C230">黄线 = 首攻目标线</span><span class="muted">示意图，未按比例；球队虚构</span></div>';
+}
+
+// ---------- 状态 ----------
+let round = [];     // 当前轮的题目 id 顺序
+let idx = 0;
+let answers = {};   // id → {chosen, ok}
+let retryMode = false;
+let optOrder = {};  // id → 选项下标顺序
+let lastWrong = [];
+const app = document.getElementById('app');
+const KEYS = ['A','B','C','D'];
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function byId(id){ return Q.find(q => q.id === id); }
+function slideLinks(sl){ return sl.map(n => '<a href="' + DECK + '#slide-' + n + '" target="_blank" rel="noopener">第 ' + n + ' 张 · ' + (SLIDES[n] || '') + '</a>').join('，'); }
+function setCounter(){
+  const c = document.getElementById('counter');
+  const bar = document.getElementById('bar');
+  if (!round.length) { c.textContent = '共 ' + Q.length + ' 题'; bar.style.width = '0'; return; }
+  c.textContent = (retryMode ? '错题重做 · ' : '') + '第 ' + Math.min(idx + 1, round.length) + ' / ' + round.length + ' 题';
+  bar.style.width = (Object.keys(answers).length / round.length * 100) + '%';
+}
+
+function startView(){
+  round = []; setCounter();
+  const nSc = Q.filter(q => q.sc).length;
+  let lv = '';
+  [1,2,3,4].forEach(l => { lv += '<div class="card"><b>' + LEVELS[l] + '</b><p class="small muted" style="margin:4px 0 0">' + LEVEL_DESC[l] + ' · ' + Q.filter(q => q.lv === l).length + ' 题</p></div>'; });
+  app.innerHTML = '<section class="card"><h2>这份测验考的是“看懂转播”，不是背规则</h2>' +
+    '<p>40 题分四个层次。其中 ' + nSc + ' 题是情境题，附有示意比分条和俯视场地图（球队 HRN 港湾苍鹭、RDG 山脊狐均为虚构）。每题作答后会显示解析，以及对应的幻灯片页码。</p>' +
+    '<div class="levels">' + lv + '</div>' +
+    '<p class="small muted">规则依据：2026 NFL Official Playing Rules 及联盟公告。射门距离“+17 码”、Red Zone 等属于转播惯例，题中会注明。可以用键盘 1–4 或 A–D 选择答案，Enter 进入下一题。</p>' +
+    '<div class="actions"><button class="btn" id="go">开始测验</button></div></section>';
+  document.getElementById('go').onclick = () => begin(Q.map(q => q.id), false);
+}
+
+function begin(ids, retry){
+  retryMode = retry;
+  round = retry ? shuffle(ids) : ids.slice();
+  idx = 0; answers = {}; optOrder = {};
+  round.forEach(id => { const n = byId(id).o.length; optOrder[id] = shuffle([...Array(n).keys()]); });
+  renderQ();
+}
+
+function renderQ(){
+  setCounter();
+  const q = byId(round[idx]);
+  const a = answers[q.id];
+  let h = '<section class="card"><div class="chips"><span class="chip lv">' + LEVELS[q.lv] + '</span><span class="chip">' + TOPICS[q.tp].n + '</span>' + (q.sc ? '<span class="chip">情境题</span>' : '') + '</div>';
+  if (q.sc) h += '<div class="scenario">' + bugHTML(q.sc) + fieldSVG(q.sc) + legendHTML(q.sc) + (q.note ? '<p class="note">' + q.note + '</p>' : '') + '</div>';
+  h += '<p class="qtext">' + q.q + '</p><div class="opts" role="group" aria-label="选项">';
+  optOrder[q.id].forEach((oi, pos) => {
+    const o = q.o[oi];
+    let cls = 'opt';
+    if (a) { if (o.ok) cls += ' correct'; else if (a.chosen === oi) cls += ' wrong'; }
+    h += '<button class="' + cls + '" data-oi="' + oi + '" id="opt-' + q.id + '-' + oi + '"' + (a ? ' disabled' : '') + '><span class="key">' + KEYS[pos] + '</span><span>' + o.t + '</span></button>';
+  });
+  h += '</div>';
+  if (a) {
+    const chosen = q.o[a.chosen];
+    h += '<div class="feedback" aria-live="polite"><p class="verdict ' + (a.ok ? 'ok' : 'no') + '">' + (a.ok ? '答对了' : '答错了') + '</p>';
+    if (!a.ok && chosen.w) h += '<p><b>你选的选项：</b>' + chosen.w + '</p>';
+    h += '<p><b>解析：</b>' + q.ex + '</p><p class="slideref">对应幻灯片：' + slideLinks(q.sl) + '</p></div>';
+  }
+  h += '<div class="actions">';
+  if (a) h += '<button class="btn" id="next">' + (idx + 1 < round.length ? '下一题' : '查看结果') + '</button>';
+  h += '</div></section>';
+  app.innerHTML = h;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(q, +b.dataset.oi));
+  const nx = document.getElementById('next');
+  if (nx) { nx.onclick = next; nx.focus(); }
+}
+
+function choose(q, oi){
+  if (answers[q.id]) return;
+  answers[q.id] = {chosen: oi, ok: !!q.o[oi].ok};
+  renderQ();
+}
+function next(){
+  if (idx + 1 < round.length) { idx++; renderQ(); window.scrollTo({top: 0}); }
+  else resultsView();
+}
+
+function resultsView(){
+  setCounter();
+  const ids = round;
+  const correct = ids.filter(id => answers[id] && answers[id].ok).length;
+  lastWrong = ids.filter(id => !(answers[id] && answers[id].ok));
+  const stat = (key, val) => { const sub = ids.filter(id => byId(id)[key] === val); return {n: sub.length, c: sub.filter(id => answers[id] && answers[id].ok).length}; };
+  let topicRows = '', weak = [];
+  Object.keys(TOPICS).forEach(t => {
+    const s = stat('tp', t); if (!s.n) return;
+    const pct = Math.round(s.c / s.n * 100);
+    const isWeak = pct < 70;
+    if (isWeak) weak.push({t, pct, s});
+    topicRows += '<div class="barrow"><span>' + TOPICS[t].n + '</span><div class="bar"><div class="' + (isWeak ? 'weak' : '') + '" style="width:' + pct + '%"></div></div><span class="num">' + s.c + ' / ' + s.n + '</span></div>';
+  });
+  let levelRows = '';
+  [1,2,3,4].forEach(l => { const s = stat('lv', l); if (!s.n) return; const pct = Math.round(s.c / s.n * 100);
+    levelRows += '<div class="barrow"><span>' + LEVELS[l] + '</span><div class="bar"><div class="' + (pct < 70 ? 'weak' : '') + '" style="width:' + pct + '%"></div></div><span class="num">' + s.c + ' / ' + s.n + '</span></div>'; });
+  let weakHTML = weak.length
+    ? '<ul class="weaklist">' + weak.map(w => '<li><b>' + TOPICS[w.t].n + '</b>（' + w.pct + '%）：建议复习 <a href="' + DECK + '#slide-' + TOPICS[w.t].s + '" target="_blank" rel="noopener">第 ' + TOPICS[w.t].s + ' 张幻灯片</a> 所在小节</li>').join('') + '</ul>'
+    : '<p>所有主题的正确率都在 70% 以上。</p>';
+  let wrongHTML = lastWrong.length
+    ? '<ul class="weaklist wronglist">' + lastWrong.map(id => { const q = byId(id); return '<li>' + LEVELS[q.lv] + ' · ' + q.q + '</li>'; }).join('') + '</ul>'
+    : '<p>没有错题。</p>';
+  app.innerHTML = '<section class="card"><p class="eyebrow">' + (retryMode ? '错题重做结果' : '测验结果') + '</p>' +
+    '<p class="big">' + correct + ' / ' + ids.length + '</p><p class="muted">正确率 ' + Math.round(correct / ids.length * 100) + '%。低于 70% 的主题标为红色。</p>' +
+    '<div class="grid2" style="margin-top:16px"><div><h2>按主题</h2><div class="bars">' + topicRows + '</div></div><div><h2>按层次</h2><div class="bars">' + levelRows + '</div></div></div>' +
+    '<h2 style="margin-top:20px">薄弱环节</h2>' + weakHTML +
+    '<h2 style="margin-top:20px">错题（' + lastWrong.length + '）</h2>' + wrongHTML +
+    '<div class="actions"><button class="btn" id="retry"' + (lastWrong.length ? '' : ' disabled') + '>只重做错题（随机顺序）</button><button class="btn ghost" id="again">全部重来</button></div></section>';
+  document.getElementById('retry').onclick = () => begin(lastWrong, true);
+  document.getElementById('again').onclick = () => begin(Q.map(q => q.id), false);
+  try { localStorage.setItem('nflExamLast', JSON.stringify({correct, total: ids.length, at: Date.now()})); } catch (e) {}
+}
+
+document.addEventListener('keydown', e => {
+  if (!round.length || idx >= round.length) return;
+  const q = byId(round[idx]);
+  if (!q || !app.querySelector('.opts')) return;
+  const k = e.key.toUpperCase();
+  let pos = ['1','2','3','4'].indexOf(k); if (pos < 0) pos = KEYS.indexOf(k);
+  if (pos >= 0 && !answers[q.id] && pos < optOrder[q.id].length) { choose(q, optOrder[q.id][pos]); }
+  else if (e.key === 'Enter' && answers[q.id] && document.activeElement && document.activeElement.id !== 'next') { next(); }
+});
+
+startView();
+</script>
