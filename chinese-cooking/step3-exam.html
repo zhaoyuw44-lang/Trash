@@ -1,0 +1,267 @@
+<title>中餐技法考试</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, focused and calm
+   IDEA a cook's order-ticket rail: one ticket (question) at a time, the rail of 40 tickets fills in as you go
+   PICTURE the large question card, with the 40-cell progress rail above it
+   COLOUR white ground, soy-brown ink, chili red for wrong/accent, scallion green for right
+   TYPE Noto Sans SC 900 display + Noto Sans SC 400 text
+   LAYOUT title row with score at right; rail; card centred at max 760px; phone: same order, stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15110e);--ink:light-dark(#221a14,#f2ebe3);--muted:light-dark(#6b5d52,#b9ab9e);
+--line:light-dark(#e7ded4,#3a3029);--panel:light-dark(#faf6f1,#1f1915);
+--chili:light-dark(#c3132b,#ff6b6b);--scal:light-dark(#2e7d32,#7fc883);--soy:light-dark(#7a4a22,#d49a62);
+--okbg:light-dark(#e9f5e9,#1d2e1e);--badbg:light-dark(#fdeaea,#3a1c1e);--sel:light-dark(#fff4e5,#3a2c1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--chili)}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font-weight:900;font-size:clamp(32px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+.score{text-align:right}
+.score b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.score span{display:block;color:var(--muted);font-size:13px}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--chili)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rail{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:18px}
+.cell{height:26px;border-radius:5px;border:1px solid var(--line);background:var(--panel);cursor:pointer;padding:0;font-size:11px;color:var(--muted)}
+.cell.ok{background:var(--scal);border-color:var(--scal);color:#fff}
+.cell.bad{background:var(--chili);border-color:var(--chili);color:#fff}
+.cell.cur{outline:2px solid var(--soy);outline-offset:1px}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.tag.lv{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag.tr{background:var(--badbg);border-color:transparent}
+.qtext{font-size:clamp(18px,2.4vw,22px);font-weight:700;line-height:1.45;margin:0 0 6px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--soy)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opt.multi .k{border-radius:6px}
+.opt.sel{background:var(--sel);border-color:var(--soy)}
+.opt.sel .k{background:var(--soy);border-color:var(--soy);color:#fff}
+.opt.right{background:var(--okbg);border-color:var(--scal)}
+.opt.wrong{background:var(--badbg);border-color:var(--chili)}
+.opt:disabled{cursor:default}
+.num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num input{font:inherit;font-size:18px;width:9em;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:130px;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{font:inherit;font-weight:700;border-radius:12px;padding:11px 20px;border:0;background:var(--chili);color:#fff;cursor:pointer;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{margin-top:18px;border-radius:14px;padding:16px 18px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}.fb.self{background:var(--panel)}
+.fb h3{margin:0 0 6px;font-size:18px}
+.fb p{margin:6px 0}
+.maps{font-size:14.5px;margin-top:10px}
+.maps a{display:inline-block;margin:2px 8px 2px 0}
+.banner{background:var(--sel);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.sum h2{font-size:clamp(26px,3.4vw,34px);font-weight:900;letter-spacing:-.02em;margin:0 0 6px}
+.bars{display:grid;gap:8px;margin:14px 0 22px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.track{height:14px;border-radius:7px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;background:var(--scal)}
+.fill.low{background:var(--chili)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.weak li{margin-bottom:6px}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+@media(max-width:600px){.rail{grid-template-columns:repeat(10,minmax(0,1fr))}.bar{grid-template-columns:6.5em minmax(0,1fr) 4em;font-size:14px}.score{text-align:left}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>中餐技法考试</h1><p class="sub">40 题 · 4 个层级 · 每题答完立刻显示解析和对应的指南章节</p></div>
+    <div class="score" aria-live="polite"><b id="scoreNum">0 / 0</b><span id="scoreSub">已答 0 / 40</span></div>
+  </div>
+  <div class="levels" id="levels" role="group" aria-label="按层级跳转"></div>
+  <div class="rail" id="rail" aria-label="答题进度"></div>
+  <div id="main"></div>
+  <p class="foot">进度只保存在你这台设备的浏览器里。对应指南：<a id="guideLink" href="https://claude.ai/artifact/VHJw98jaoAdnbVwhN9bSau">中餐技法图解</a>。</p>
+</div></div>
+
+<script>
+{
+const GUIDE = "https://claude.ai/artifact/VHJw98jaoAdnbVwhN9bSau";
+const SEC = {knife:"第 1 节 刀工与备料",velvet:"第 2 节 上浆与腌制",stirfry:"第 3 节 炒与爆、锅气",steam:"第 4 节 蒸、白灼与焯水",braise:"第 5 节 红烧与炒糖色",thicken:"第 6 节 勾芡与淀粉选择",dough:"第 7 节 面团",rice:"第 8 节 米饭与炒饭",flavor:"第 9 节 调味",pantry:"常备食材",trouble:"故障排查",myths:"迷思与未核实说法",
+"dish-haoyouniurou":"蚝油牛肉","dish-huajipian":"水滑鸡片","dish-gongbaojiding":"宫保鸡丁","dish-suanlatang":"酸辣汤","dish-haoyoushengcai":"蚝油生菜","dish-jiaozi":"猪肉白菜水饺","dish-mifan":"白米饭","dish-mantou":"馒头","dish-hongshaorou":"红烧肉","dish-tudousi":"酸辣土豆丝","dish-qingzhengyu":"清蒸鲈鱼","dish-suanrongqingcai":"蒜蓉炒青菜","dish-mapodoufu":"麻婆豆腐","dish-jianshuimian":"手工碱水面","dish-baiqieji":"白切鸡","dish-congyoubing":"葱油饼","dish-hongshaoniurou":"红烧牛腩","dish-danchaofan":"蛋炒饭"};
+const TOPIC = {knife:"刀工",velvet:"上浆",stirfry:"炒",steam:"蒸/白灼",braise:"红烧",thicken:"勾芡",dough:"面团",rice:"米饭",flavor:"调味",safety:"食品安全"};
+const TOPIC_SLIDE = {knife:"knife",velvet:"velvet",stirfry:"stirfry",steam:"steam",braise:"braise",thicken:"thicken",dough:"dough",rice:"rice",flavor:"flavor",safety:"rice"};
+const LV = {1:"识记",2:"解释科学",3:"诊断问题",4:"设计菜品"};
+const TAGN = {tr:"故障排查",qty:"计量换算",sub:"替代",safe:"食品安全"};
+
+// t: s 单选 / m 多选 / n 数值 / o 开放自评
+const Q = [
+// ---------- 层级 1 识记
+{id:1,lv:1,tp:"knife",t:"s",q:"切「丝」的常用规格是？",o:["1–1.5 cm 的立方","2–3 mm 见方、5–6 cm 长","2–3 mm 厚的片","2.5–4 cm 的块"],a:1,e:"丝 2–3 mm 见方、5–6 cm 长；丁 1–1.5 cm；块 2.5–4 cm；片 2–3 mm 厚。这些是行业惯例，不是科学标准。",sl:["knife"]},
+{id:2,lv:1,tp:"velvet",t:"s",q:"给牛肉做碱嫩化，美国超市里应该买哪一个？",o:["Baking Powder","Cream of Tartar","Baking Soda","Cornstarch"],a:2,e:"Baking Soda 就是小苏打（碳酸氢钠）。Baking Powder（泡打粉）里含有酸性成分，会抵消碱的作用，不能替代。",sl:["velvet","dish-haoyouniurou"]},
+{id:3,lv:1,tp:"flavor",tg:["sub"],t:"s",q:"做麻婆豆腐买不到郫县豆瓣酱，下面哪个替代最接近？",o:["Sriracha","Lee Kum Kee Chili Bean Sauce (Toban Djan)","Gochujang","番茄酱 + 辣椒面"],a:1,e:"LKK Chili Bean Sauce 同样是发酵蚕豆辣酱，提供咸、鲜、辣；Gochujang 偏甜，Sriracha 偏酸甜、没有豆酱的发酵鲜味。这是经验替代建议。",sl:["flavor","dish-mapodoufu"]},
+{id:4,lv:1,tp:"safety",tg:["safe"],t:"s",q:"USDA 规定禽肉（整鸡、鸡腿、鸡胸）的安全最低内部温度是？",o:["145°F","155°F","160°F","165°F"],a:3,e:"禽肉 165°F（74°C）；绞肉 160°F；猪牛羊整块肉与鱼 145°F，整块肉静置 3 分钟。来源：USDA FSIS Safe Temperature Chart。",sl:["steam","dish-baiqieji"]},
+{id:5,lv:1,tp:"dough",t:"s",q:"下面哪一种最适合用冷水面团？",o:["水饺","葱油饼","蒸饺","锅贴"],a:0,e:"冷水面筋道有韧性，适合水饺和面条；葱油饼、蒸饺、锅贴多用烫面，更软、更可塑。",sl:["dough","dish-jiaozi"]},
+{id:6,lv:1,tp:"thicken",t:"s",q:"根据 Jane 等（1999），哪类淀粉的糊化温度较低？",o:["马铃薯淀粉（磷酸酯含量高）","玉米淀粉","两者完全相同","取决于加热时间，与淀粉种类无关"],a:0,e:"磷酸酯含量高的淀粉（如马铃薯淀粉）糊化温度较低。来源：Jane 等 1999，Cereal Chemistry。",sl:["thicken"]},
+{id:7,lv:1,tp:"braise",t:"s",q:"炒糖色时，糖变成枣红色主要是哪种反应？",o:["美拉德反应","焦糖化","蛋白质变性","淀粉糊化"],a:1,e:"只有糖、没有氨基化合物参与的褐变是焦糖化（Kroh 1994）。煎肉上色才主要是美拉德反应。",sl:["braise","dish-hongshaorou"]},
+{id:8,lv:1,tp:"flavor",t:"s",q:"实验中，受试者把花椒引起的嘴唇麻感与多少频率的振动相匹配？",o:["约 5 Hz","约 50 Hz","约 500 Hz","约 5,000 Hz"],a:1,e:"约 50 Hz，对应 RA1 类触觉神经纤维（Hagura 等 2013，Proc R Soc B）。",sl:["flavor"]},
+{id:9,lv:1,tp:"safety",tg:["safe"],t:"s",q:"USDA 建议多数熟剩菜在冰箱里最多放多久？",o:["1–2 天","3–4 天","7 天","没有异味就可以吃"],a:1,e:"多数熟剩菜 3–4 天内吃完，复热到 165°F；更久的就冷冻。来源：USDA FSIS Food Safety Basics。",sl:["rice"]},
+{id:10,lv:1,tp:"flavor",tg:["sub"],t:"s",q:"家里没有绍兴料酒，最常用的替代是？",o:["Dry Sherry（干型雪利）","Mirin（味醂）","米醋","啤酒"],a:0,e:"干型雪利和绍兴酒同为陈酿型酒，风味接近；味醂偏甜，米醋是酸，啤酒有苦味。这是经验替代，也可以直接省略。",sl:["pantry"]},
+// ---------- 层级 2 解释科学
+{id:11,lv:2,tp:"velvet",t:"s",q:"为什么小苏打腌过的牛肉更嫩？",o:["它中和了肉里的酸，使蛋白溶进汤里","它提高肉的 pH，从而提高保水、降低蒸煮损失和硬度","它在肉表面形成一层焦糖","它杀死了让肉变硬的细菌"],a:1,e:"研究中，每增加 0.1% 小苏打，鸡胸肉 pH 约升高 0.17，保水提高、蒸煮损失和硬度下降；建议浓度不超过约 0.3%（Petracci 等 2014）。用多了会有碱味。",sl:["velvet","dish-haoyouniurou"]},
+{id:12,lv:2,tp:"steam",t:"s",q:"为什么蒸鱼既快又不容易蒸老？",o:["蒸汽温度可达 150°C","蒸汽在鱼表面冷凝时释放大量潜热，而常压下温度上限约 100°C","水滴渗进鱼肉内部加热","蒸锅里氧气少"],a:1,e:"水的汽化焓约 2,257 kJ/kg，冷凝时全部释放，所以传热快；但常压下蒸汽不超过约 100°C，比炒锅温和得多（McGee 2004；OSU Extension）。",sl:["steam","dish-qingzhengyu"]},
+{id:13,lv:2,tp:"rice",t:"s",q:"为什么冷藏过的米饭更适合做炒饭？",o:["淀粉回生，米粒变硬、表面更干，不易粘连","冷藏让淀粉糊化得更充分","冷藏时已经发生了美拉德反应","细菌发酵让米饭变干"],a:0,e:"糊化后的淀粉冷却储存时会回生：分子重新有序排列，米粒变硬（Wang 等 2015）。前提是剩饭在 2 小时内冷藏。",sl:["rice","dish-danchaofan"]},
+{id:14,lv:2,tp:"safety",tg:["safe"],t:"s",q:"一锅米饭在关了电的电饭煲里放了一整夜。第二天炒到滚烫，安全吗？",o:["不安全：蜡样芽孢杆菌产生的呕吐毒素耐热，复热无法去除","安全：高温炒制能杀死所有细菌","安全：只要用微波炉加热两分钟","安全：没有异味就没问题"],a:0,e:"B. cereus 芽孢能在煮饭后存活，室温下萌发并产生 cereulide；这种毒素在 121°C 仍稳定（UF/IFAS EDIS FS269）。应该倒掉。",sl:["rice","dish-mifan","myths"]},
+{id:15,lv:2,tp:"flavor",t:"s",q:"谷氨酸和肌苷酸一起用为什么特别鲜？",o:["谷氨酸结合在 T1R1 捕蝇草结构域铰链附近，核苷酸结合在开口附近，使受体更稳定地保持闭合","两者竞争同一个位点，交替激活","肌苷酸激活 TRPV1","谷氨酸降低了咸味，让鲜味更突出"],a:0,e:"Zhang 等（2008，PNAS）的模型；鲜味相乘现象最早由 Yamaguchi（1967）定量描述。",sl:["flavor"]},
+{id:16,lv:2,tp:"flavor",t:"s",q:"为什么吃辣会感觉「烫」？",o:["辣椒素让口腔温度升高 2–3°C","辣椒素激活 TRPV1，而 TRPV1 本身也是被致痛高温激活的通道","辣椒素作用于甜味受体","辣椒素抑制双孔钾通道"],a:1,e:"Caterina 等（1997，Nature）克隆出辣椒素受体 TRPV1，它也被致痛范围的高温激活，所以大脑把两者感知为相似的「烫」。抑制双孔钾通道的是花椒的山椒素。",sl:["flavor"]},
+{id:17,lv:2,tp:"dough",t:"s",q:"葱油饼用烫面，为什么更软、擀开不容易回缩？",o:["热水提高了淀粉糊化程度并改变了蛋白结构","热水杀死了面粉里的酵母","热水让面筋更多更强","热水把盐溶解得更彻底"],a:0,e:"55–95°C 热水和面时，水温越高淀粉糊化程度越高，蛋白二级结构也改变（Li 等 2021，食品科学）。「面筋网络减弱」的证据较间接。",sl:["dough","dish-congyoubing"]},
+{id:18,lv:2,tp:"dough",t:"s",q:"馒头面团为什么会膨胀？",o:["蒸汽从外面钻进面团","酵母发酵糖产生 CO₂，气体被面筋网络包住","小苏打与面粉里的酸反应","淀粉糊化时放出气体"],a:1,e:"酵母发酵产生 CO₂（Struyf 等 2017），面筋的弹性网络把气体留住（Shewry 等 2002）。所以揉面要充分。",sl:["dough","dish-mantou"]},
+{id:19,lv:2,tp:"safety",tg:["safe"],t:"m",q:"关于「生鸡要不要洗」，选出所有正确的说法。",o:["USDA 实验中，洗鸡的人约 26% 把细菌带到了沙拉生菜上","不洗鸡的人也有约 20% 污染了生菜，所以洗手和清洁同样关键","用流水冲洗能去掉大部分致病菌，所以应该洗","真正杀菌的步骤是把鸡肉做到 165°F"],a:[0,1,3],e:"USDA FSIS 2019 年观察实验：洗鸡者 26%、不洗鸡者 20% 污染了生菜，60% 洗鸡者的水槽被污染。不要洗生禽；处理后用肥皂洗手、清洁水槽台面；靠烹饪到 165°F 杀菌。",sl:["myths"]},
+{id:20,lv:2,tp:"braise",t:"s",q:"红烧肉、牛腩为什么要小火炖很久才软？",o:["胶原蛋白在 53–63°C 变性，长时间湿热加热逐渐转化为明胶","糖要很久才能渗进肌纤维","老抽需要时间软化蛋白","肌原纤维蛋白在 100°C 会溶解"],a:0,e:"胶原蛋白变性温度 53–63°C，久炖溶解成明胶（Tornberg 2005）。所以多胶原部位适合久炖，瘦嫩部位适合快炒。",sl:["braise","dish-hongshaoniurou"]},
+// ---------- 层级 3 诊断（故障排查）
+{id:21,lv:3,tp:"stirfry",tg:["tr"],t:"m",q:"你的宫保鸡丁出了一锅水，鸡肉发白没有焦香。选出所有可能的原因。",o:["一次下了太多鸡丁，锅温掉到约 100°C","鸡丁腌料太湿、没有沥干","锅没烧热就下料","花生放得太早","用了鸡腿肉而不是鸡胸"],a:[0,1,2],e:"美拉德褐变需要干燥高温的表面；水会把温度限制在约 100°C（Hodge 1953；McGee 2004）。解决：锅烧到冒烟再下油；鸡丁分批（每批 ≤300 g）单层铺开先煎 1 分钟；腌料别太稀。",sl:["trouble","stirfry","dish-gongbaojiding"]},
+{id:22,lv:3,tp:"velvet",tg:["tr"],t:"m",q:"蚝油牛肉又老又硬。选出所有可能的原因。",o:["顺着纹路切","没用小苏打、也没上浆","牛肉在锅里炒了 5 分钟","碗汁里加了淀粉"],a:[0,1,2],e:"解决：逆纹切 3 mm 片（经验做法）；约 0.4% 肉重的小苏打 + 淀粉上浆（Petracci 2014）；单层煎到七八成熟先盛出，最后回锅 30 秒——蛋白加热越久收缩越多（Tornberg 2005）。碗汁勾芡不会让肉变硬。",sl:["trouble","velvet","dish-haoyouniurou"]},
+{id:23,lv:3,tp:"thicken",tg:["tr"],t:"s",q:"酸辣汤淋了淀粉水，汤还是稀的，表面有点浑。最可能的原因？",o:["淋芡时汤没有在沸腾，淀粉没有充分糊化","淀粉用冷水调开导致失效","用了鸡汤而不是清水","蛋液放多了"],a:0,e:"淀粉要在接近沸腾时才充分糊化、变稠变透明（Jane 1999）。解决：保持沸腾，边搅边淋，煮到由浑转清。冷水调开是正确做法，能防止结块。",sl:["trouble","thicken","dish-suanlatang"]},
+{id:24,lv:3,tp:"thicken",tg:["tr"],t:"m",q:"芡汁结成一团团的，口感黏糊。选出所有可能的原因。",o:["把干淀粉直接撒进了热汤","一次倒入全部淀粉水，也没有搅动","淀粉放得太多","淀粉先用冷水调开了"],a:[0,1,2],e:"解决：淀粉与冷水约 1:2 调匀；分 2–3 次淋入、边淋边搅；看到合适稠度就停。冷藏后变稠是回生（Wang 2015），加少许水复热即可。",sl:["trouble","thicken"]},
+{id:25,lv:3,tp:"dough",tg:["tr"],t:"m",q:"猪肉白菜饺子一下锅就破了好几个。选出所有可能的原因。",o:["白菜没有腌过挤水，馅太湿","封口处沾了馅或油","水一直大滚，没有「点水」","用冷水和的面"],a:[0,1,2],e:"解决：白菜加盐腌 15 分钟后用力挤干（渗透作用）；封口保持干净；水开后点 2–3 次冷水保持微沸。冷水面正是水饺的标准面团。",sl:["trouble","dough","dish-jiaozi"]},
+{id:26,lv:3,tp:"rice",tg:["tr"],t:"m",q:"用茉莉香米煮出的饭软烂黏糊。选出所有可能的原因。",o:["照包装上写的 1:2 水量","淘米后没沥干，又按刻度加满了水","煮好后焖了 10 分钟才开盖","用的是茉莉香米"],a:[0,1],e:"中式米饭常用体积比约 1:1.1–1.3（经验值）；淘米后先沥干。焖 10 分钟是正确步骤，让水分分布均匀。",sl:["trouble","rice","dish-mifan"]},
+{id:27,lv:3,tp:"dough",tg:["tr"],t:"m",q:"馒头蒸好一开盖就塌了，表面起皱。选出所有可能的原因。",o:["二次醒发过度","蒸好立刻掀盖","锅盖的水滴到了馒头上","面团揉到了光滑有弹性"],a:[0,1,2],e:"解决：二次醒发到略膨胀、按下慢回弹即可；关火焖 3–5 分钟再开盖；锅盖包毛巾。这三条是经验做法；面筋需充分揉出才能保气（Shewry 2002；Struyf 2017）。",sl:["trouble","dough","dish-mantou"]},
+{id:28,lv:3,tp:"braise",tg:["tr"],t:"s",q:"红烧肉颜色很深，但吃起来发苦。最可能的原因？",o:["糖色炒过头，焦糖化过度","用了冰糖而不是白糖","加的是热水","老抽放少了"],a:0,e:"焦糖化继续进行会产生苦味的深色聚合物（Kroh 1994）。解决：小火，糖冒大泡、转浅枣红色立刻下肉；炒过头只能倒掉重来。",sl:["trouble","braise","dish-hongshaorou"]},
+{id:29,lv:3,tp:"knife",tg:["tr"],t:"m",q:"酸辣土豆丝下锅后黏成一坨。选出所有可能的原因。",o:["切完没泡水冲洗表面淀粉","冲洗后没沥干就下锅","火太小，炒了很久","最后加了醋"],a:[0,1,2],e:"表面淀粉受热糊化会粘连（Jane 1999）；带水下锅会让锅温降到约 100°C，土豆丝被「煮」软。解决：泡水冲至水清、甩干、大火 1.5–2 分钟。",sl:["trouble","knife","dish-tudousi"]},
+{id:30,lv:3,tp:"steam",tg:["tr"],t:"m",q:"清蒸鱼外层已经过老，靠骨头处还没熟，而且有腥味。选出所有可能的原因。",o:["水还没大开就把鱼放进去，加热时间被拉长","鱼直接贴着盘子，底部蒸汽不流通","蒸好后没有倒掉盘里的汤汁","出锅后浇了热油"],a:[0,1,2],e:"解决：水大开再放鱼；盘底垫葱姜或筷子把鱼架高；倒掉蒸出的腥汁，铺新葱丝后浇热油、淋豉油；最厚处 145°F。",sl:["trouble","steam","dish-qingzhengyu"]},
+{id:31,lv:3,tp:"flavor",tg:["tr"],t:"s",q:"宫保鸡丁的干辣椒发黑，整盘有焦苦味。最可能的原因？",o:["油温过高或辣椒炒得太久","辣椒去了籽","放了花椒","糖放多了"],a:0,e:"解决：中火下辣椒和花椒，辣椒转深红立即下鸡丁，不要等变黑。",sl:["flavor","dish-gongbaojiding"]},
+{id:32,lv:3,tp:"stirfry",tg:["tr"],t:"m",q:"蒜蓉炒青菜出了很多水，颜色也发黄。选出所有可能的原因。",o:["菜洗完没甩干","一次下太多，锅温太低","炒和焖的时间太长","出锅前才加盐"],a:[0,1,2],e:"水会把锅温压在约 100°C；久煮让叶绿素降解变黄（McGee 2004）。解决：甩干、大火、1–2 分钟；出锅前加盐是正确做法。",sl:["trouble","stirfry","dish-suanrongqingcai"]},
+// ---------- 层级 4 设计
+{id:33,lv:4,tp:"velvet",tg:["qty"],t:"n",q:"蚝油牛肉的配方是 2 人份用 300 g 牛肉。要做 5 人份，需要多少克牛肉？",unit:"g",a:750,tol:5,e:"系数 = 5 ÷ 2 = 2.5。牛肉 750 g；小苏打 ¼ tsp → 约 ⅝ tsp（仍约 0.4% 肉重）；蚝油 1½ → 3¾ tbsp。但家用炉火力有限，牛肉要分 3 批煎，每批不超过约 300 g，否则会出水。",sl:["velvet","dish-haoyouniurou","stirfry"]},
+{id:34,lv:4,tp:"thicken",tg:["qty"],t:"n",q:"按「每 ½ cup 液体约 1 tsp 玉米淀粉」的薄芡比例，1½ cup 酱汁需要几 tsp 玉米淀粉？",unit:"tsp",a:3,tol:0.01,e:"1½ ÷ ½ = 3，所以 3 tsp = 1 tbsp，用约 2 tbsp 冷水调开。比例是经验值：分次淋入，看稠度调整。换成土豆淀粉时它糊化温度更低（Jane 1999），先少放、看效果再补。",sl:["thicken","dish-haoyoushengcai"]},
+{id:35,lv:4,tp:"flavor",tg:["sub"],t:"s",q:"你要做麻婆豆腐，家里既没有郫县豆瓣酱也没有绍兴料酒，只能去普通超市。最合理的组合是？",o:["Lee Kum Kee Chili Bean Sauce + Dry Sherry（或省略料酒）","Sriracha + 米醋","番茄酱 + 啤酒","Gochujang + Mirin"],a:0,e:"LKK Chili Bean Sauce 同为发酵蚕豆辣酱，保留咸、鲜、辣（发酵带来谷氨酸）；干型雪利接近绍兴酒的陈酿风味，料酒在麻婆豆腐里用量小，也可省。Gochujang 和 Mirin 都偏甜，会改变味型。替代建议为经验做法。",sl:["flavor","pantry","dish-mapodoufu"]},
+{id:36,lv:4,tp:"stirfry",t:"m",q:"你用电磁炉和一口 12 寸平底锅做 3 人份宫保鸡丁。选出所有合理的做法。",o:["鸡丁分两批煎","锅充分预热，鸡丁腌好后沥掉多余汁水","换成圆底炒锅，锅气更足","多加点水防止粘锅"],a:[0,1],e:"电磁炉只加热与线圈贴合的平底，圆底锅几乎不工作；加水会把温度压到 100°C，无法褐变。分批、预热、控水是家用火力下的关键。",sl:["stirfry"]},
+{id:37,lv:4,tp:"dough",tg:["qty"],t:"n",q:"做手工碱水面：250 g 面粉，按面粉重 1.2% 加烤小苏打，需要多少克？",unit:"g",a:3,tol:0.1,e:"250 × 1.2% = 3 g。烤小苏打（碳酸钠）碱性比小苏打强、有腐蚀性：别碰眼睛，接触后洗手，装罐贴标签。碱让面条发黄、更有弹性（Fu 2008）；烤小苏打替代碱水的做法仅经二手来源核实。",sl:["dough","dish-jianshuimian"]},
+{id:38,lv:4,tp:"flavor",t:"o",q:"设计一道体现「鲜味相乘」的家常菜：写出主料，至少一种谷氨酸来源和一种核苷酸来源，并用一两句话解释原理。",model:"示例：香菇焖鸡。谷氨酸来源：生抽、蚝油（或少许味精）；核苷酸来源：鸡肉（肌苷酸 IMP）+ 干香菇（鸟苷酸 GMP）。原理：谷氨酸结合在鲜味受体 T1R1 的铰链附近，核苷酸结合在开口附近，让受体更稳定地保持激活，鲜味远超两者之和（Yamaguchi 1967；Zhang 等 2008；鲣鱼 IMP、香菇 GMP 的发现见 Kurihara 2015）。",rub:["写出至少一种谷氨酸来源（酱油、豆瓣、蚝油、味精等）","写出至少一种核苷酸来源（肉、鱼含 IMP；干香菇含 GMP）","原理提到「受体上两个相邻位点 / 两者合用远超单独之和」"],sl:["flavor"]},
+{id:39,lv:4,tp:"safety",tg:["safe"],t:"m",q:"周日你炖了 4 L 红烧牛腩，想分成一周的午饭。选出所有正确的做法。",o:["分装到浅盒里加速冷却，2 小时内放进冰箱","冷藏的部分 3–4 天内吃完，其余冷冻","复热到 165°F","整锅放在炉子上自然冷却过夜，第二天再分装"],a:[0,1,2],e:"家庭规则：2 小时内冷藏、3–4 天内吃完、复热到 165°F（USDA FSIS）。餐饮业标准要求 2 小时内从 135°F 降到 70°F、再 4 小时内降到 41°F（FDA Food Code 2022）——一整锅放在室温下远达不到。",sl:["rice","dish-hongshaoniurou"]},
+{id:40,lv:4,tp:"safety",tg:["safe"],t:"m",q:"今晚要做宫保鸡丁（生鸡腿肉）和拍黄瓜（凉菜）。选出所有正确的操作安排。",o:["先做拍黄瓜；或者生肉和凉菜用不同的砧板和刀","处理完生鸡后用肥皂洗手","切鸡前先在水槽里冲洗生鸡","接触过生鸡的台面和水槽要清洁"],a:[0,1,3],e:"凉菜不再加热，必须避免交叉污染。USDA 实验显示，冲洗生禽会让水槽和周围被污染，且洗手不充分是主要传播途径（USDA FSIS 2019）。",sl:["myths","dish-paihuanggua","dish-gongbaojiding"]}
+];
+SEC["dish-paihuanggua"]="拍黄瓜";
+
+const KEY="cnc-exam-v1";
+let S = {ans:{}, mode:"all", queue:Q.map(q=>q.id), idx:0, lvFilter:0, view:"q"};
+try{const raw=localStorage.getItem(KEY); if(raw){const v=JSON.parse(raw); if(v&&v.ans) S=Object.assign(S,v);}}catch(e){}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.data&&hot.data.ans) S=Object.assign(S,hot.data);
+if(hot&&hot.snapshot) hot.snapshot(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const byId=id=>Q.find(q=>q.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+let draft=null;
+
+function grade(q,g){
+  if(q.t==="s") return g===q.a;
+  if(q.t==="m") return Array.isArray(g)&&g.length===q.a.length&&q.a.every(x=>g.includes(x));
+  if(q.t==="n") return Math.abs(parseFloat(g)-q.a)<=q.tol;
+  return g&&g.self===true;
+}
+function header(){
+  const done=Object.keys(S.ans).length, ok=Object.values(S.ans).filter(a=>a.ok).length;
+  document.getElementById("scoreNum").textContent=ok+" / "+done;
+  document.getElementById("scoreSub").textContent="已答 "+done+" / "+Q.length+(S.mode==="retry"?" · 错题重练中":"");
+  const lv=document.getElementById("levels");
+  lv.innerHTML=[0,1,2,3,4].map(l=>`<button class="chip${S.lvFilter===l&&S.mode==="all"?" on":""}" data-lv="${l}">${l?("层级 "+l+" · "+LV[l]):"全部 40 题"}</button>`).join("")+`<button class="chip" data-sum="1">查看成绩</button>`;
+  const rail=document.getElementById("rail"), cur=S.queue[S.idx];
+  rail.innerHTML=Q.map(q=>{const a=S.ans[q.id];return `<button class="cell${a?(a.ok?" ok":" bad"):""}${S.view==="q"&&q.id===cur?" cur":""}" data-go="${q.id}" aria-label="第 ${q.id} 题${a?(a.ok?" 答对":" 答错"):" 未答"}">${q.id}</button>`;}).join("");
+}
+function slideLinks(q){
+  return q.sl.map(s=>`<a href="${GUIDE}#${s}">${esc(SEC[s]||s)} →</a>`).join("");
+}
+function renderQ(){
+  const id=S.queue[S.idx]; const q=byId(id); const a=S.ans[id];
+  if(!draft||draft.id!==id) draft={id, g: a?a.g:(q.t==="m"?[]:null)};
+  const tags=(q.tg||[]).map(t=>`<span class="tag${t==="tr"?" tr":""}">${TAGN[t]}</span>`).join("");
+  let body="";
+  if(q.t==="s"||q.t==="m"){
+    body=`<div class="opts">`+q.o.map((o,i)=>{
+      const sel=q.t==="s"?draft.g===i:(draft.g||[]).includes(i);
+      let cls="opt"+(q.t==="m"?" multi":"")+(sel?" sel":"");
+      if(a){const right=q.t==="s"?q.a===i:q.a.includes(i); if(right) cls+=" right"; else if(sel) cls+=" wrong";}
+      return `<button class="${cls}" data-opt="${i}" ${a?"disabled":""}><span class="k">${"ABCDE"[i]}</span><span>${esc(o)}</span></button>`;}).join("")+`</div>`;
+  } else if(q.t==="n"){
+    body=`<div class="num"><input id="numIn" type="text" inputmode="decimal" autocomplete="off" value="${draft.g??""}" ${a?"disabled":""} aria-label="数值答案"><span>${esc(q.unit)}</span></div>`;
+  } else {
+    body=`<textarea id="openIn" placeholder="写下你的设计…" ${a?"disabled":""}>${esc(draft.g&&draft.g.text||"")}</textarea>`;
+  }
+  const hint=q.t==="m"?"多选：选出所有正确项，全部选对才得分。":q.t==="n"?"填写数字。":q.t==="o"?"开放题：写完后查看参考答案，再按评分要点自评。":"单选。";
+  let fb="";
+  if(a){
+    if(q.t==="o"){
+      fb=`<div class="fb ${a.ok?"ok":"bad"}"><h3>${a.ok?"自评：达标":"自评：未达标"}</h3><p><b>参考答案：</b>${esc(q.model)}</p><p><b>评分要点：</b></p><ul>${q.rub.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><div class="maps">对应指南：${slideLinks(q)}</div></div>`;
+    } else {
+      const corr=q.t==="s"?"ABCDE"[q.a]:q.t==="m"?q.a.map(i=>"ABCDE"[i]).join("、"):q.a+" "+q.unit;
+      fb=`<div class="fb ${a.ok?"ok":"bad"}"><h3>${a.ok?"✓ 答对了":"✗ 答错了"}　正确答案：${corr}</h3><p>${esc(q.e)}</p><div class="maps">对应指南：${slideLinks(q)}</div></div>`;
+    }
+  } else if(q.t==="o"&&draft.reveal){
+    fb=`<div class="fb self"><h3>参考答案</h3><p>${esc(q.model)}</p><p><b>评分要点（全部满足算达标）：</b></p><ul>${q.rub.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><div class="row"><button class="btn" data-self="1">我达标了</button><button class="btn ghost" data-self="0">还没达标</button></div></div>`;
+  }
+  const pos=S.mode==="retry"?`<div class="banner">错题重练（随机顺序）：第 ${S.idx+1} / ${S.queue.length} 题</div>`:"";
+  const canSubmit=q.t==="s"?draft.g!==null:q.t==="m"?(draft.g||[]).length>0:q.t==="n"?(draft.g!==null&&String(draft.g).trim()!==""):true;
+  const last=S.idx>=S.queue.length-1;
+  let btns="";
+  if(!a){
+    btns=q.t==="o"?(draft.reveal?"":`<button class="btn" data-reveal="1">查看参考答案</button>`):`<button class="btn" data-submit="1" ${canSubmit?"":"disabled"}>提交</button>`;
+  } else {
+    btns=last?`<button class="btn" data-sum="1">查看成绩</button>`:`<button class="btn" data-next="1">下一题</button>`;
+  }
+  const prev=S.idx>0?`<button class="btn ghost" data-prev="1">上一题</button>`:"";
+  document.getElementById("main").innerHTML=`${pos}<article class="card">
+    <div class="meta"><span class="tag lv">层级 ${q.lv} · ${LV[q.lv]}</span><span class="tag">第 ${q.id} 题</span><span class="tag">${TOPIC[q.tp]}</span>${tags}</div>
+    <p class="qtext">${esc(q.q)}</p><p class="hint">${hint}</p>${body}${fb}
+    <div class="row">${prev}${btns}</div></article>`;
+}
+function renderSum(){
+  const rows=Object.keys(TOPIC).map(t=>{const qs=Q.filter(q=>q.tp===t);const done=qs.filter(q=>S.ans[q.id]);const ok=done.filter(q=>S.ans[q.id].ok).length;return {t,n:qs.length,done:done.length,ok};});
+  const lvRows=[1,2,3,4].map(l=>{const qs=Q.filter(q=>q.lv===l);const ok=qs.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length;return {l,n:qs.length,ok};});
+  const total=Object.values(S.ans).filter(a=>a.ok).length, done=Object.keys(S.ans).length;
+  const wrong=Q.filter(q=>S.ans[q.id]&&!S.ans[q.id].ok);
+  const weak=rows.filter(r=>r.done>0&&r.ok/r.done<0.7);
+  const bar=(label,ok,n,den)=>{const p=den?Math.round(ok/den*100):0;return `<div class="bar"><span>${label}</span><div class="track"><div class="fill${den&&p<70?" low":""}" style="width:${p}%"></div></div><span class="v">${ok}/${n}</span></div>`;};
+  const trQ=Q.filter(q=>(q.tg||[]).includes("tr")), trOk=trQ.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length;
+  document.getElementById("main").innerHTML=`<article class="card sum">
+    <h2>得分 ${total} / ${Q.length}${done<Q.length?`（还有 ${Q.length-done} 题未答）`:""}</h2>
+    <p class="hint">按主题统计（答对 / 题数）。红色表示已答部分正确率低于 70%。故障排查题：${trOk} / ${trQ.length}。</p>
+    <div class="bars">${rows.map(r=>bar(TOPIC[r.t],r.ok,r.n,r.done)).join("")}</div>
+    <h3>按层级</h3><div class="bars">${lvRows.map(r=>bar("层级 "+r.l+" "+LV[r.l],r.ok,r.n,r.n)).join("")}</div>
+    <h3>薄弱环节</h3>${weak.length?`<ul class="weak">${weak.map(r=>`<li><b>${TOPIC[r.t]}</b>：${r.ok}/${r.done} 正确。复习 <a href="${GUIDE}#${TOPIC_SLIDE[r.t]}">${esc(SEC[TOPIC_SLIDE[r.t]])} →</a>${r.t==="safety"?`，以及 <a href="${GUIDE}#myths">迷思与未核实说法 →</a>`:""}</li>`).join("")}</ul>`:`<p>${done?"已答的主题正确率都在 70% 以上。":"还没有答题。"}</p>`}
+    ${wrong.length?`<h3>答错的题</h3><p>${wrong.map(q=>`<a href="#" data-go="${q.id}">第 ${q.id} 题</a>`).join("、")}</p>`:""}
+    <div class="row"><button class="btn" data-retry="1" ${wrong.length?"":"disabled"}>只重做错题（${wrong.length} 题，随机顺序）</button><button class="btn ghost" data-reset="1">全部清空重来</button></div>
+  </article>`;
+}
+function render(){header(); if(S.view==="sum") renderSum(); else renderQ(); save();}
+function startAll(lv){S.mode="all";S.lvFilter=lv;S.queue=Q.map(q=>q.id);const first=lv?Q.find(q=>q.lv===lv).id:Q.find(q=>!S.ans[q.id])?.id||1;S.idx=S.queue.indexOf(first);S.view="q";draft=null;render();}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button,a[data-go]"); if(!b) return;
+  const d=b.dataset;
+  if(d.lv!==undefined){startAll(+d.lv);return;}
+  if(d.sum){S.view="sum";render();return;}
+  if(d.go){ev.preventDefault();const id=+d.go;if(!S.queue.includes(id)){S.mode="all";S.queue=Q.map(q=>q.id);}S.idx=S.queue.indexOf(id);S.view="q";draft=null;render();window.scrollTo({top:0});return;}
+  const q=byId(S.queue[S.idx]);
+  if(d.opt!==undefined){const i=+d.opt;if(q.t==="s")draft.g=i;else{const g=draft.g||[];draft.g=g.includes(i)?g.filter(x=>x!==i):g.concat(i);}renderQ();return;}
+  if(d.submit){let g=draft.g;if(q.t==="n"){g=document.getElementById("numIn").value.trim();}S.ans[q.id]={g,ok:grade(q,g)};render();return;}
+  if(d.reveal){draft.g={text:document.getElementById("openIn").value};draft.reveal=true;renderQ();return;}
+  if(d.self!==undefined){const text=(draft.g&&draft.g.text)||"";S.ans[q.id]={g:{text,self:d.self==="1"},ok:d.self==="1"};render();return;}
+  if(d.next){S.idx=Math.min(S.idx+1,S.queue.length-1);draft=null;render();return;}
+  if(d.prev){S.idx=Math.max(S.idx-1,0);draft=null;render();return;}
+  if(d.retry){const w=Q.filter(x=>S.ans[x.id]&&!S.ans[x.id].ok).map(x=>x.id);w.forEach(id=>delete S.ans[id]);S.mode="retry";S.queue=shuffle(w);S.idx=0;S.view="q";draft=null;render();return;}
+  if(d.reset){S={ans:{},mode:"all",queue:Q.map(q=>q.id),idx:0,lvFilter:0,view:"q"};draft=null;render();return;}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id==="numIn"){draft.g=ev.target.value;const sb=document.querySelector("[data-submit]");if(sb)sb.disabled=ev.target.value.trim()==="";}
+  if(ev.target.id==="openIn"){draft.g={text:ev.target.value};}
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.id==="numIn"){const sb=document.querySelector("[data-submit]");if(sb&&!sb.disabled)sb.click();}});
+if(S.idx>=S.queue.length) S.idx=0;
+render();
+}
+</script>
