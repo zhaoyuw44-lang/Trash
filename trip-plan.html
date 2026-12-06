@@ -75,6 +75,7 @@ svg text{font-family:inherit;letter-spacing:0}
 .t-ink{fill:var(--ink)} .t-muted{fill:var(--muted)} .t-blue{fill:var(--blue)} .t-red{fill:var(--red)}
 .s-line{stroke:var(--line)} .f-card{fill:var(--card)} .f-bg{fill:var(--bg)}
 table{width:100%;border-collapse:collapse;font-size:15px}
+input[type=time]{font:inherit;font-size:15px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:7.5em}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:none}
 th{white-space:nowrap;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
@@ -134,18 +135,18 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 <div class="gnav"><div class="in">
   <a class="brand" href="#top">圣诞观赛之旅</a>
   <nav aria-label="页面导航">
-    <a href="#overview">总览</a><a href="#days">每日行程</a><a href="#culture">演出博物馆</a><a href="#tickets">买票</a><a href="#stay">住哪里</a><a href="#eat">吃什么</a><a href="#safe">安全</a><a href="#maps">地图</a><a href="#book">预订清单</a><a href="#pack">打包</a><a href="#shop">购物</a><a href="#games">看球</a><a href="#changes">更新记录</a>
+    <a href="#overview">总览</a><a href="#flights">航班</a><a href="#days">每日行程</a><a href="#culture">演出博物馆</a><a href="#tickets">买票</a><a href="#stay">住哪里</a><a href="#eat">吃什么</a><a href="#safe">安全</a><a href="#maps">地图</a><a href="#book">预订清单</a><a href="#pack">打包</a><a href="#shop">购物</a><a href="#games">看球</a><a href="#changes">更新记录</a>
   </nav>
 </div></div>
 <header class="hero" id="top">
-  <p class="kicker">2026 冬季 · 12/22 – 12/29</p>
+  <p class="kicker">2026 冬季 · 12/22 – 12/30</p>
   <h1>Boston 到 Miami，<br><span class="grad">一场接一场。</span></h1>
   <p class="sub">两场 Celtics、一场 Dolphins、一场 Panthers，再加 Inter Miami 两座球场。全程飞机加 Uber，只背一个书包。</p>
   <div class="cta"><a class="btn pri" href="#days">查看每日行程</a><a class="btn sec" href="#book">预订清单 ›</a></div>
   <div class="stats">
-    <div><b>7</b><span>晚</span></div>
+    <div><b>8</b><span>晚</span></div>
     <div><b>4</b><span>场比赛</span></div>
-    <div><b>3</b><span>段航班</span></div>
+    <div><b>5</b><span>段航班</span></div>
     <div><b>1</b><span>个书包</span></div>
   </div>
 </header>
@@ -154,15 +155,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 
 <!-- ================= CHANGES ================= -->
 <p class="eyebrow">总览</p>
-<h2 id="overview">8 天，一眼看完。</h2>
+<h2 id="overview">9 天，一眼看完。</h2>
 <div class="card">
-  <svg viewBox="0 0 810 250" role="img" aria-label="8 天时间轴">
+  <svg viewBox="0 0 910 250" role="img" aria-label="9 天时间轴：12/22 到 12/30">
     <rect x="10" y="20" width="440" height="34" rx="8" fill="#2b59c3"/>
     <text x="230" y="43" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Boston · 住 TD Garden 附近（4 晚）</text>
     <rect x="450" y="20" width="200" height="34" rx="0" fill="#0f9d9a"/>
     <text x="550" y="43" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Brickell（2 晚）</text>
-    <rect x="650" y="20" width="150" height="34" rx="0" fill="#0b7c79"/>
-    <text x="725" y="43" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">FLL 附近（1 晚）</text>
+    <rect x="650" y="20" width="200" height="34" rx="0" fill="#0b7c79"/>
+    <text x="750" y="43" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Las Olas（2 晚）</text>
     <g font-size="15" text-anchor="middle">
       <!-- day columns: x center = 10 + 100*i + 50 -->
       <g><line x1="10" y1="64" x2="10" y2="240" class="s-line" stroke-width="1"/></g>
@@ -174,6 +175,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
       <text x="560" y="84" class="t-ink" font-weight="700">12/27</text><text x="560" y="102" class="t-muted" font-size="12">周日</text>
       <text x="660" y="84" class="t-ink" font-weight="700">12/28</text><text x="660" y="102" class="t-muted" font-size="12">周一</text>
       <text x="760" y="84" class="t-ink" font-weight="700">12/29</text><text x="760" y="102" class="t-muted" font-size="12">周二</text>
+      <text x="860" y="84" class="t-ink" font-weight="700">12/30</text><text x="860" y="102" class="t-muted" font-size="12">周三</text>
     </g>
     <!-- events -->
     <g font-size="12.5" text-anchor="middle">
@@ -192,7 +194,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
       <rect x="328" y="196" width="64" height="22" rx="11" fill="#007a33"/><text x="360" y="212" fill="#fff" font-weight="700">Celtics</text>
 
       <circle cx="460" cy="132" r="18" fill="#e9822f"/><text x="460" y="137" fill="#fff" font-weight="700">✈</text>
-      <text x="460" y="170" class="t-ink">BOS→MIA</text><text x="460" y="186" class="t-ink">Inter Miami 新球场</text>
+      <text x="460" y="170" class="t-ink">BOS→ATL→MIA</text><text x="460" y="186" class="t-ink">Frontier</text>
 
       <circle cx="560" cy="132" r="18" fill="#d62839"/><text x="560" y="137" fill="#fff" font-weight="700">★</text>
       <rect x="524" y="160" width="72" height="22" rx="11" fill="#008e97"/><text x="560" y="176" fill="#fff" font-weight="700">Dolphins</text>
@@ -201,8 +203,11 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
       <text x="660" y="170" class="t-ink">Vizcaya</text><text x="660" y="186" class="t-ink">→ FLL 酒店</text>
       <rect x="624" y="196" width="72" height="22" rx="11" fill="#c8102e"/><text x="660" y="212" fill="#fff" font-weight="700">Panthers</text>
 
-      <circle cx="760" cy="132" r="18" fill="#e9822f"/><text x="760" y="137" fill="#fff" font-weight="700">✈</text>
-      <text x="760" y="170" class="t-ink">Chase Stadium</text><text x="760" y="186" class="t-ink">FLL→STL</text>
+      <circle cx="760" cy="132" r="18" fill="#d62839"/><text x="760" y="137" fill="#fff" font-weight="700">★</text>
+      <text x="760" y="170" class="t-ink">Chase Stadium</text><text x="760" y="186" class="t-ink">自由活动</text>
+
+      <circle cx="860" cy="132" r="18" fill="#e9822f"/><text x="860" y="137" fill="#fff" font-weight="700">✈</text>
+      <text x="860" y="170" class="t-ink">FLL→ATL</text><text x="860" y="186" class="t-ink">→STL</text>
     </g>
   </svg>
 </div>
@@ -237,8 +242,70 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
     <text x="555" y="230" text-anchor="middle" class="t-ink" font-size="15" font-weight="700">St. Louis</text>
     <text x="555" y="250" text-anchor="middle" class="t-muted" font-size="12">出发 / 回家</text>
   </svg>
-  <p class="muted" style="margin:6px 0 0">温差约 20°C：羽绒服在 Boston 穿，到 Miami 压缩进书包，12/29 回 STL 再拿出来。</p>
+  <p class="muted" style="margin:6px 0 0">温差约 20°C：羽绒服在 Boston 穿，到 Miami 压缩进书包，12/30 回 STL 再拿出来。</p>
 </div>
+
+<!-- ================= FLIGHTS ================= -->
+<p class="eyebrow">航班</p>
+<h2 id="flights">5 段航班，3 天飞。</h2>
+<div class="card">
+  <svg viewBox="0 0 860 300" role="img" aria-label="航线示意：12/22 American 3788 从 St. Louis 飞 Boston；12/26 Frontier 1773 从 Boston 飞 Atlanta，再坐 Frontier 2272 飞 Miami；12/30 Delta 1271 从 Fort Lauderdale 飞 Atlanta，再坐 Delta 1257 飞回 St. Louis">
+    <defs>
+      <marker id="fa-aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#0078d2"/></marker>
+      <marker id="fa-f9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f8f4a"/></marker>
+      <marker id="fa-dl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d0103a"/></marker>
+    </defs>
+    <path d="M130,100 Q340,10 552,42" fill="none" stroke="#0078d2" stroke-width="4" marker-end="url(#fa-aa)"/>
+    <path d="M582,82 Q520,170 404,196" fill="none" stroke="#1f8f4a" stroke-width="4" marker-end="url(#fa-f9)"/>
+    <path d="M396,224 Q600,300 756,262" fill="none" stroke="#1f8f4a" stroke-width="4" marker-end="url(#fa-f9)"/>
+    <path d="M688,196 Q560,160 412,186" fill="none" stroke="#d0103a" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#fa-dl)"/>
+    <path d="M328,206 Q200,214 122,146" fill="none" stroke="#d0103a" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#fa-dl)"/>
+    <circle cx="96" cy="118" r="34" fill="#7a5c3e"/><text x="96" y="124" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">STL</text>
+    <circle cx="590" cy="50" r="34" fill="#2b59c3"/><text x="590" y="56" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">BOS</text>
+    <circle cx="366" cy="206" r="34" fill="#5b6b7c"/><text x="366" y="212" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">ATL</text>
+    <circle cx="718" cy="196" r="28" fill="#0b7c79"/><text x="718" y="202" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">FLL</text>
+    <circle cx="790" cy="256" r="28" fill="#0f9d9a"/><text x="790" y="262" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">MIA</text>
+    <g font-size="14" font-weight="700">
+      <text x="330" y="34" text-anchor="middle" fill="#0078d2">① 12/22 · AA 3788</text>
+      <text x="520" y="150" fill="#1f8f4a">② 12/26 · F9 1773</text>
+      <text x="520" y="288" fill="#1f8f4a">③ 12/26 · F9 2272</text>
+      <text x="560" y="214" fill="#d0103a">④ 12/30 · DL 1271</text>
+      <text x="120" y="244" fill="#d0103a">⑤ 12/30 · DL 1257</text>
+    </g>
+    <text x="366" y="262" text-anchor="middle" class="t-muted" font-size="13">两天都在 Atlanta 转机</text>
+  </svg>
+</div>
+<div class="card scroll">
+  <table>
+    <tr><th>日期</th><th>航班</th><th>航段</th><th>起飞</th><th>到达</th><th>备注</th></tr>
+    <tr><td>12/22 周二</td><td><b>American AA 3788</b></td><td>STL → BOS</td><td><input type="time" id="ft-1d" aria-label="AA 3788 起飞时间"></td><td><input type="time" id="ft-1a" aria-label="AA 3788 到达时间"></td><td>3000 以上的号码多是 American Eagle 支线小飞机，书包放不进头顶行李架的话，可能要在登机口托运（免费，下机时在舱门边取）。<a href="https://www.flightaware.com/live/flight/AAL3788" target="_blank" rel="noopener">航班动态</a></td></tr>
+    <tr><td rowspan="2">12/26 周六</td><td><b>Frontier F9 1773</b></td><td>BOS → ATL</td><td><input type="time" id="ft-2d" aria-label="F9 1773 起飞时间"></td><td><input type="time" id="ft-2a" aria-label="F9 1773 到达时间"></td><td>在 Atlanta 转机。<a href="https://www.flightaware.com/live/flight/FFT1773" target="_blank" rel="noopener">航班动态</a></td></tr>
+    <tr><td><b>Frontier F9 2272</b></td><td>ATL → MIA</td><td><input type="time" id="ft-3d" aria-label="F9 2272 起飞时间"></td><td><input type="time" id="ft-3a" aria-label="F9 2272 到达时间"></td><td>公开资料里这班是<b>傍晚</b>从 ATL 起飞（约 18:30，资料是 2026 年 9 月的），以确认邮件为准。<a href="https://www.flightaware.com/live/flight/FFT2272" target="_blank" rel="noopener">航班动态</a></td></tr>
+    <tr><td rowspan="2">12/30 周三</td><td><b>Delta DL 1271</b></td><td>FLL → ATL</td><td><input type="time" id="ft-4d" aria-label="DL 1271 起飞时间"></td><td><input type="time" id="ft-4a" aria-label="DL 1271 到达时间"></td><td>公开资料里 1271 是 Fort Lauderdale → Atlanta，所以从 <b>FLL</b> 走。<a href="https://www.flightaware.com/live/flight/DAL1271" target="_blank" rel="noopener">航班动态</a></td></tr>
+    <tr><td><b>Delta DL 1257</b></td><td>ATL → STL</td><td><input type="time" id="ft-5d" aria-label="DL 1257 起飞时间"></td><td><input type="time" id="ft-5a" aria-label="DL 1257 到达时间"></td><td>我查到的公开资料里 1257 飞的是 Atlanta → Baltimore。航班号会按季节换航线，<b>请在确认邮件里核对第二段的目的地是 STL</b>。<a href="https://www.flightaware.com/live/flight/DAL1257" target="_blank" rel="noopener">航班动态</a></td></tr>
+  </table>
+  <p class="muted" style="margin:10px 0 0;font-size:14px">起飞、到达时间我查不到可靠的 12 月时刻表，请照确认邮件填进格子里。填的时间只保存在这台设备的浏览器里。</p>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h3 style="margin-top:0">🎒 Frontier 的书包尺寸</h3>
+    <ul>
+      <li>免费的只有<b>一件个人物品</b>，最大 <b>14 × 18 × 8 英寸（约 36 × 46 × 20 厘米）</b>，要能塞进前座下面</li>
+      <li>普通双肩包装满后常常超过 8 英寸厚。出发前量一下</li>
+      <li>超了就在 Frontier 官网或 app <b>提前加购 carry-on</b>，比到登机口再补便宜很多</li>
+      <li>American 和 Delta 的经济舱（包括基本经济舱）都可以免费带一件 carry-on 上飞机</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">🔁 Atlanta 转机</h3>
+    <ul>
+      <li>看确认邮件：<b>两段是不是同一个确认号</b>。同一张票的话，第一段误点，航空公司会帮你改签第二段；分开买的两张票就没有这个保障</li>
+      <li>ATL 很大，到达和出发常在不同的 Concourse，中间坐机场内的地铁 <b>Plane Train</b>，留出时间</li>
+      <li>12/26 如果傍晚才到 MIA：Nu Stadium 商店（17:00 关门）和 South Beach 当天来不及，挪到 12/28 上午（见每日行程）</li>
+    </ul>
+  </div>
+</div>
+<div class="note"><b>回程改到 12/30，12/29 晚上要多住一晚。</b>最省事是 Las Olas 的酒店续住到 12/30（共 2 晚），12/29 变成 Fort Lauderdale 自由日。全程现在是 8 晚：Boston 4 + Brickell 2 + Las Olas 2。</div>
 
 <!-- ================= DAYS ================= -->
 <p class="eyebrow">每日行程</p>
@@ -289,15 +356,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 </div></div>
 
 <div class="day trav"><div><div class="d">12/26</div><div class="w">周六</div></div><div>
-  <span class="tag fly">✈ BOS → MIA</span>
+  <span class="tag fly">✈ BOS → ATL → MIA · Frontier 1773 / 2272</span>
   <ul>
-    <li><b>坐上午的航班，不要订当天最后一班</b>（Boston 下雪取消的话，还来得及改签，不影响 27 号下午 1 点的比赛）</li>
+    <li>航班：<b>F9 1773</b> BOS → ATL，转 <b>F9 2272</b> ATL → MIA（时间见上面“航班”）。Boston 下雪的话早上先看 Frontier app 有没有延误</li>
     <li>落地后：羽绒服和抓绒衣压缩进书包，换短袖</li>
-    <li>⚽ <b>先去 Inter Miami 的新主场 Nu Stadium（Miami Freedom Park）</b>：就在 MIA 机场东边，Uber 约 10 分钟。<b>这里不提供球场参观</b>，可以看球场外观、逛新开的公园，进<b>官方球迷商店</b>（每天 10:00–17:00，地址 1900 NW 37th Ave）。12 月是 MLS 休赛期，没有比赛</li>
+    <li>⚽ （下午 3 点前落地才去）<b>先去 Inter Miami 的新主场 Nu Stadium（Miami Freedom Park）</b>：就在 MIA 机场东边，Uber 约 10 分钟。<b>这里不提供球场参观</b>，可以看球场外观、逛新开的公园，进<b>官方球迷商店</b>（每天 10:00–17:00，地址 1900 NW 37th Ave）。12 月是 MLS 休赛期，没有比赛</li>
     <li>然后 Uber 去 <b>Brickell</b> 的酒店（约 15 分钟，住 2 晚；见“住哪里”）</li>
     <li>傍晚（时间够的话）：South Beach、<b>Art Deco 历史街区</b>、Ocean Drive，顺路看 Wolfsonian 设计博物馆</li>
     <li>🎺 晚上：Little Havana 的 Versailles 吃晚饭，然后去 <b>Ball &amp; Chain</b> 听现场拉丁音乐</li>
-    <li>所以 <b>12/26 的航班最好下午 3 点前落地 MIA</b>，赶得上商店 17:00 关门</li>
+    <li><b>如果傍晚才落地</b>（公开资料里 2272 约 18:30 从 ATL 起飞）：直接 Uber 去 Brickell 酒店，晚饭去 Versailles，再去 Ball &amp; Chain；Nu Stadium 挪到 12/28 上午，South Beach 不去了</li>
   </ul>
 </div></div>
 
@@ -326,6 +393,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
   <span class="tag">Vizcaya</span><span class="tag">换酒店</span><span class="tag game">19:00 Panthers</span>
   <ul>
     <li><b>上午 Vizcaya Museum &amp; Gardens</b>（9:30 开门，周二周三闭馆，今天正好开）。备选：Wynwood Walls + PAMM</li>
+    <li>⚽ 12/26 没去成 Nu Stadium 的话：看完 Vizcaya 约 11:30 Uber 过去（约 15 分钟），逛球迷商店，再回酒店拿书包</li>
     <li>回酒店拿书包，约 13:30 <b>Uber 去 Fort Lauderdale</b>（约 45 分钟），入住，放下书包</li>
     <li>🩰 <b>15:00 Nutcracker! Magical Christmas Ballet</b>（Broward Center，从 Las Olas 走路就到，约 17:00 结束）；不看的话就在 Las Olas 散步</li>
     <li>约 18:15 Uber 去 Sunrise（约 25 分钟），<b>19:00 Panthers vs Predators</b>。Uber 从 Gate 3 进、下车走 North Pedestrian Walkway</li>
@@ -333,15 +401,24 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
   </ul>
 </div></div>
 
-<div class="day trav"><div><div class="d">12/29</div><div class="w">周二</div></div><div>
-  <span class="tag fly">✈ FLL → STL</span>
+<div class="day mia"><div><div class="d">12/29</div><div class="w">周二</div></div><div>
+  <span class="tag">Chase Stadium</span><span class="tag">续住 Las Olas</span>
   <ul>
-    <li>建议订<b>中午或下午</b>的航班，上午不用赶</li>
     <li>早上：Lester's Diner 吃美式早餐</li>
-    <li>⚽ <b>Chase Stadium 球场参观</b>（Inter Miami 的老主场，在 Fort Lauderdale，离 Las Olas 约 20 分钟、离 FLL 机场约 20 分钟）：<b>每天整点开始</b>，英语或西班牙语，迟到可能进不去。<a href="https://www.intermiamicf.com/tickets/tours" target="_blank" rel="noopener">在官网预订</a>，并确认节日期间的时间。这里也有球迷商店（周一到周五 10:00–17:00）</li>
-    <li>收拾书包：羽绒服拿出来放最上面，回 STL 很冷</li>
-    <li>用 Uber Reserve 预约去 FLL 的车（约 15 分钟），国内航班提前约 2 小时到机场</li>
-    <li>所以 12/29 的航班建议<b>下午 2 点以后</b>：上午参观 Chase Stadium，结束后直接坐 Uber 去 FLL</li>
+    <li>⚽ <b>Chase Stadium 球场参观</b>（Inter Miami 的老主场，离 Las Olas 约 20 分钟）：<b>每天整点开始</b>，英语或西班牙语，迟到可能进不去。<a href="https://www.intermiamicf.com/tickets/tours" target="_blank" rel="noopener">在官网预订</a>，并确认节日期间的时间。这里也有球迷商店（周一到周五 10:00–17:00）</li>
+    <li>下午选一样：Fort Lauderdale Beach 散步；坐 <b>Water Taxi</b> 看运河边的豪宅；或订含酒店接送的 <b>Everglades 气垫船</b></li>
+    <li>晚上：Las Olas Boulevard 吃晚饭。<b>今晚续住</b>，不用赶飞机</li>
+    <li>睡前收拾书包：羽绒服拿出来放最上面，明天回 STL 很冷</li>
+  </ul>
+</div></div>
+
+<div class="day trav"><div><div class="d">12/30</div><div class="w">周三</div></div><div>
+  <span class="tag fly">✈ FLL → ATL → STL · Delta 1271 / 1257</span>
+  <ul>
+    <li>用 Uber Reserve 预约去 <b>FLL</b> 的车（从 Las Olas 约 15 分钟），国内航班提前约 2 小时到机场</li>
+    <li>航班：<b>DL 1271</b> FLL → ATL，转 <b>DL 1257</b> ATL → STL（时间见上面“航班”；先在确认邮件里核对 1257 的目的地是 STL）</li>
+    <li>ATL 是 Delta 的大本营，转机常要换 Concourse，坐 <b>Plane Train</b>；转机时在机场里吃饭</li>
+    <li>落地前把羽绒服穿上，STL 白天约 5°C</li>
   </ul>
 </div></div>
 
@@ -372,7 +449,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 <p class="muted" style="margin-top:0">三个住处都按“不开车、少叫车、离比赛近”来选。圣诞周房价高，<b>尽快订可免费取消的房价</b>。$ = 便宜，$$$ = 贵；具体价格以订房网站为准。</p>
 
 <div class="card">
-  <svg viewBox="0 0 860 210" role="img" aria-label="三段住宿：Boston North Station 4 晚，Brickell 2 晚，Las Olas 1 晚">
+  <svg viewBox="0 0 860 210" role="img" aria-label="三段住宿：Boston North Station 4 晚，Brickell 2 晚，Las Olas 2 晚">
     <rect x="10" y="20" width="420" height="70" rx="12" fill="#2b59c3"/>
     <text x="30" y="50" fill="#fff" font-size="20" font-weight="700">Boston · North Station</text>
     <text x="30" y="76" fill="#fff" font-size="14">12/22–26 · 4 晚 · 走路去 TD Garden</text>
@@ -381,7 +458,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
     <text x="456" y="76" fill="#fff" font-size="14">12/26–28 · 2 晚</text>
     <rect x="655" y="20" width="195" height="70" rx="12" fill="#0b7c79"/>
     <text x="671" y="50" fill="#fff" font-size="20" font-weight="700">Las Olas</text>
-    <text x="671" y="76" fill="#fff" font-size="14">12/28–29 · 1 晚</text>
+    <text x="671" y="76" fill="#fff" font-size="14">12/28–30 · 2 晚</text>
     <g font-size="13.5" class="t-ink">
       <text x="30" y="122">✓ 两场 Celtics 都走路去</text>
       <text x="30" y="146">✓ 圣诞节当天不用抢 Uber</text>
@@ -404,7 +481,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 <div class="maptabs" role="tablist">
   <button data-city="bos" class="on" role="tab">Boston（4 晚）</button>
   <button data-city="mia" role="tab">Miami（2 晚）</button>
-  <button data-city="fll" role="tab">Fort Lauderdale（1 晚）</button>
+  <button data-city="fll" role="tab">Fort Lauderdale（2 晚）</button>
 </div>
 <div id="livemap" class="livemap"></div>
 <p id="mapfallback" class="muted" style="display:none">地图需要联网才能显示。离线时请看下方“地图”一节的示意图。</p>
@@ -444,7 +521,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
   </p>
 </div>
 
-<h3>③ Fort Lauderdale（12/28–29，1 晚）：Las Olas</h3>
+<h3>③ Fort Lauderdale（12/28–30，2 晚）：Las Olas</h3>
 <div class="card scroll">
   <table>
     <tr><th>酒店</th><th>价位</th><th>为什么</th></tr>
@@ -482,7 +559,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 <tr><td>12/26</td><td>晚：Little Havana，Versailles 或 Sanguich（离 Brickell 约 10 分钟）</td></tr>
 <tr><td>12/27</td><td>早：Publix Pub Sub 当早午饭；比赛中在球场吃；晚：Brickell 附近</td></tr>
 <tr><td>12/28</td><td>午：Wynwood 的 Coyo Taco；晚：去冰球前在 <b>Sawgrass Mills</b> 美食广场吃</td></tr>
-<tr><td>12/29</td><td>早：Lester's Diner；如果航班晚，午饭去 Christina Wan's 吃点心，然后去机场</td></tr>
+<tr><td>12/29</td><td>早：Lester's Diner；午：Christina Wan's 吃点心；晚：Las Olas Boulevard</td></tr>
+<tr><td>12/30</td><td>早：酒店附近简单吃；午：Atlanta 转机时在机场吃</td></tr>
 </table></div><h3>Boston</h3><div class="card scroll"><table><tr><th>类型</th><th>餐厅</th><th>价位</th><th>吃什么 / 为什么</th></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Neptune+Oyster+Boston" target="_blank" rel="noopener">Neptune Oyster</a></td><td>$$$</td><td>★ 热的黄油龙虾卷 (lobster roll)。<b>不接受订位</b>，开门前去排队</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Union+Oyster+House+Boston" target="_blank" rel="noopener">Union Oyster House</a></td><td>$$</td><td>1826 年开业，美国最老的餐厅之一，就在 Freedom Trail 边上。点蛤蜊浓汤 (clam chowder)</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Quincy+Market+Boston" target="_blank" rel="noopener">Quincy Market</a></td><td>$</td><td>室内美食街，面包碗装的 clam chowder、龙虾卷都有，便宜快</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Regina+Pizzeria+Thacher+Street+Boston" target="_blank" rel="noopener">Regina Pizzeria (North End)</a></td><td>$</td><td>1926 年的老店，North End 薄底披萨</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Mike%27s+Pastry+Boston" target="_blank" rel="noopener">Mike&#x27;s Pastry</a> / <a href="https://www.google.com/maps/search/?api=1&amp;query=Modern+Pastry+Boston" target="_blank" rel="noopener">Modern Pastry</a></td><td>$</td><td>意式奶油卷 (cannoli)，两家隔几步，本地人各有所爱</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Omni+Parker+House+Boston" target="_blank" rel="noopener">Omni Parker House</a></td><td>$$</td><td>波士顿奶油派 (Boston cream pie) 的发源地，也在 Freedom Trail 上</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Gourmet+Dumpling+House+Boston" target="_blank" rel="noopener">Gourmet Dumpling House</a></td><td>$</td><td>★ Chinatown 小笼包、葱油饼，排队常见</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Dumpling+Cafe+695+Washington+St+Boston" target="_blank" rel="noopener">Dumpling Cafe</a></td><td>$</td><td>往年<b>圣诞节有营业</b>，12/25 晚饭的稳妥选择（提前打电话确认）</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Q+Restaurant+Chinatown+Boston" target="_blank" rel="noopener">Q Restaurant</a></td><td>$$</td><td>火锅 (hot pot)，冬天很合适</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Sumiao+Hunan+Kitchen+Cambridge" target="_blank" rel="noopener">Sumiao Hunan Kitchen</a></td><td>$$</td><td>湘菜，在 MIT 旁边的 Kendall Square，12/23 午饭或晚饭</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Hub+Hall+Boston+food+hall" target="_blank" rel="noopener">Hub Hall</a></td><td>$</td><td>TD Garden 楼下的美食广场，看球前后最方便</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Felipe%27s+Taqueria+Cambridge" target="_blank" rel="noopener">Felipe&#x27;s Taqueria</a></td><td>$</td><td>Harvard Square 学生最爱的墨西哥卷饼</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Tasty+Burger+Boston" target="_blank" rel="noopener">Tasty Burger</a> · Shake Shack · Dunkin'</td><td>$</td><td>Dunkin' 甜甜圈和咖啡是波士顿起家的，早餐首选</td></tr></table></div><div class="note"><b>12/24 和 12/25 很多餐厅提前关门或不营业。</b>Chinatown 一般照常开，是圣诞节最稳的选择；去之前打电话或看 Google Maps 的节日营业时间。</div><h3>Miami（Brickell / Little Havana / Wynwood）</h3><div class="card scroll"><table><tr><th>类型</th><th>餐厅</th><th>价位</th><th>吃什么 / 为什么</th></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Versailles+Restaurant+Miami" target="_blank" rel="noopener">Versailles</a></td><td>$$</td><td>★ 小哈瓦那 (Little Havana) 最有名的古巴餐厅。旁边的窗口卖古巴咖啡 (cafecito)</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Sanguich+de+Miami+Calle+Ocho" target="_blank" rel="noopener">Sanguich de Miami</a></td><td>$</td><td>★ 古巴三明治 (Cuban sandwich)，Calle Ocho 街上</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Azucar+Ice+Cream+Company+Miami" target="_blank" rel="noopener">Azucar Ice Cream</a></td><td>$</td><td>古巴风味冰淇淋，和上面两家在同一条街</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Joe%27s+Stone+Crab+Miami+Beach" target="_blank" rel="noopener">Joe&#x27;s Stone Crab</a></td><td>$$$</td><td>石蟹 (stone crab) 和青柠派 (key lime pie)，正当季。贵、要排队；旁边的 Joe's Take Away 可以外带</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Coyo+Taco+Wynwood" target="_blank" rel="noopener">Coyo Taco</a></td><td>$</td><td>Wynwood 的墨西哥塔可</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Tropical+Chinese+Restaurant+Miami" target="_blank" rel="noopener">Tropical Chinese</a></td><td>$$</td><td>★ 迈阿密老牌粤式点心 (dim sum)，在西边，Uber 约 20–25 分钟</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Hutong+Miami+Brickell" target="_blank" rel="noopener">Hutong Miami</a></td><td>$$$</td><td>就在 Brickell，北方菜、烤鸭，偏高档</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=MIMI+Chinese+Miami" target="_blank" rel="noopener">MIMI Chinese</a></td><td>$$$</td><td>Downtown 的创意中餐，各种饺子</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Pollo+Tropical+Miami" target="_blank" rel="noopener">Pollo Tropical</a></td><td>$</td><td>★ 佛州本地连锁，加勒比风味烤鸡</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Pincho+Miami" target="_blank" rel="noopener">Pincho</a></td><td>$</td><td>迈阿密起家的汉堡和烤串</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Publix+Brickell" target="_blank" rel="noopener">Publix</a></td><td>$</td><td>★ 佛州超市的 <b>Pub Sub</b> 三明治，本地人公认的“佛州特产”；顺便买水和零食</td></tr></table></div><h3>Fort Lauderdale</h3><div class="card scroll"><table><tr><th>类型</th><th>餐厅</th><th>价位</th><th>吃什么 / 为什么</th></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Southport+Raw+Bar+Fort+Lauderdale" target="_blank" rel="noopener">Southport Raw Bar</a></td><td>$$</td><td>本地人常去的海鲜小馆，生蚝、炸虾</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Lester%27s+Diner+Fort+Lauderdale" target="_blank" rel="noopener">Lester&#x27;s Diner</a></td><td>$</td><td>24 小时营业的老式美国餐馆 (diner)，早餐或宵夜</td></tr><tr><td><span class="tag" style="background:#0f8b8d;color:#fff">本地</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Las+Olas+Boulevard+restaurants" target="_blank" rel="noopener">Las Olas Boulevard</a></td><td>$$</td><td>酒店门口这条街就有几十家餐厅，晚上走走挑一家</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Christina+Wan%27s+Mandarin+House+Fort+Lauderdale" target="_blank" rel="noopener">Christina Wan&#x27;s Mandarin House</a></td><td>$$</td><td>★ 从 1966 年起家的家族中餐馆，粤菜、点心、川菜</td></tr><tr><td><span class="tag" style="background:#d62839;color:#fff">中餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Hong+Kong+City+BBQ+Tamarac" target="_blank" rel="noopener">Hong Kong City BBQ</a></td><td>$</td><td>烧腊饭、炒面，Uber 约 20 分钟</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Sawgrass+Mills+food+court" target="_blank" rel="noopener">Sawgrass Mills</a></td><td>$</td><td>★ 就在 Panthers 球馆旁边的大型奥特莱斯，<b>看冰球前在美食广场吃</b>，顺便逛街</td></tr><tr><td><span class="tag" style="background:#e9822f;color:#fff">快餐</span></td><td>Pollo Tropical · Publix · Shake Shack</td><td>$</td><td>到处都有</td></tr></table></div><div class="note"><b>小费 (tip)：</b>坐下点菜的餐厅给 18–20%；柜台点餐的快餐可以不给。账单上已经有 “Service Charge” 或 “Gratuity” 就不用再给。</div>
 
 <!-- ================= SAFE ================= -->
@@ -583,10 +661,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
       <text x="320" y="88">约 25 分钟</text>
     </g>
     <g font-size="13">
-      <circle cx="470" cy="110" r="12" fill="#0b7c79"/><text x="378" y="70" class="t-ink" font-weight="700">Fort Lauderdale</text><text x="378" y="54" class="t-muted">12/28 住 1 晚</text>
-      <circle cx="470" cy="155" r="10" fill="#e9822f"/><text x="485" y="160" class="t-ink" font-weight="700">FLL ✈ 12/29</text>
+      <circle cx="470" cy="110" r="12" fill="#0b7c79"/><text x="378" y="70" class="t-ink" font-weight="700">Fort Lauderdale</text><text x="378" y="54" class="t-muted">12/28–30 住 2 晚</text>
+      <circle cx="470" cy="155" r="10" fill="#e9822f"/><text x="485" y="160" class="t-ink" font-weight="700">FLL ✈ 12/30</text>
       <circle cx="280" cy="95" r="12" fill="#c8102e"/><text x="200" y="128" class="t-ink" font-weight="700">Amerant Bank Arena</text><text x="200" y="145" class="t-muted">Sunrise · Panthers 12/28</text>
-      <circle cx="130" cy="210" r="10" fill="#2f7d32"/><text x="30" y="240" class="t-ink" font-weight="700">气垫船（可选）</text><text x="30" y="257" class="t-muted">航班晚才来得及</text>
+      <circle cx="130" cy="210" r="10" fill="#2f7d32"/><text x="30" y="240" class="t-ink" font-weight="700">气垫船（可选）</text><text x="30" y="257" class="t-muted">12/29 自由日可以去</text>
       <circle cx="395" cy="265" r="12" fill="#008e97"/><text x="180" y="262" class="t-ink" font-weight="700">Hard Rock Stadium</text><text x="180" y="279" class="t-muted">Dolphins 12/27 · Uber 停 Lot 30</text>
       <circle cx="560" cy="380" r="12" fill="#0f9d9a"/><text x="575" y="410" class="t-ink" font-weight="700">Miami Beach</text><text x="575" y="427" class="t-muted">12/26–28</text>
       <circle cx="505" cy="390" r="9" fill="#0f9d9a"/><text x="420" y="372" class="t-ink" font-weight="700">Wynwood</text>
@@ -608,12 +686,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 <div class="card">
   <h3 style="margin-top:0">① 现在就订 <span class="muted" style="font-size:14px;font-weight:400">（买票链接见 <a href="#tickets">在哪里买票</a>）</span></h3>
   <ul class="check">
-    <li><input type="checkbox" id="b1"><label for="b1"><b>机票 12/22</b> STL → BOS</label></li>
-    <li><input type="checkbox" id="b2"><label for="b2"><b>机票 12/26</b> BOS → MIA（上午班，下午 3 点前落地）</label></li>
-    <li><input type="checkbox" id="b3"><label for="b3"><b>机票 12/29</b> FLL → STL（下午 2 点以后）</label></li>
+    <li><input type="checkbox" id="b1"><label for="b1"><b>机票 12/22</b> American 3788，STL → BOS（已订）</label></li>
+    <li><input type="checkbox" id="b2"><label for="b2"><b>机票 12/26</b> Frontier 1773 + 2272，BOS → ATL → MIA（已订）</label></li>
+    <li><input type="checkbox" id="b3"><label for="b3"><b>机票 12/30</b> Delta 1271 + 1257，FLL → ATL → STL（已订）</label></li>
     <li><input type="checkbox" id="b4"><label for="b4"><b>酒店 Boston</b> 12/22–26，4 晚（首选 citizenM North Station）</label></li>
     <li><input type="checkbox" id="b5"><label for="b5"><b>酒店 Brickell</b> 12/26–28，2 晚（首选 citizenM Brickell）</label></li>
-    <li><input type="checkbox" id="b6"><label for="b6"><b>酒店 Fort Lauderdale</b> 12/28–29，1 晚（首选 Hyatt Centric Las Olas）</label></li>
+    <li><input type="checkbox" id="b6"><label for="b6"><b>酒店 Fort Lauderdale</b> 12/28–30，2 晚（首选 Hyatt Centric Las Olas；已订 1 晚的话<b>续住 12/29</b>）</label></li>
+    <li><input type="checkbox" id="b13"><label for="b13">🎒 量书包：超过 14 × 18 × 8 英寸，就在 Frontier 官网<b>提前买 carry-on</b></label></li>
+    <li><input type="checkbox" id="b14"><label for="b14">📧 核对确认邮件：12/26、12/30 两段是不是同一个确认号；DL 1257 的目的地是不是 STL；把 5 段的时间填进“航班”表格</label></li>
     <li><input type="checkbox" id="b7"><label for="b7">🏀 12/23 19:30 Celtics vs Trail Blazers</label></li>
     <li><input type="checkbox" id="b8"><label for="b8">🏀 12/25 14:30 Celtics vs Heat</label></li>
     <li><input type="checkbox" id="b9"><label for="b9">🏈 12/27 13:00 Dolphins vs Chargers</label></li>
@@ -629,12 +709,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
     <li><input type="checkbox" id="c2"><label for="c2">12/24 Isabella Stewart Gardner Museum（分时段）、MFA Boston</label></li>
     <li><input type="checkbox" id="c3"><label for="c3">12/24 晚、12/25 晚餐厅订位</label></li>
     <li><input type="checkbox" id="c4"><label for="c4">12/28 Vizcaya 门票</label></li>
-    <li><input type="checkbox" id="c5"><label for="c5">（可选，航班在傍晚以后才去）Everglades 气垫船（<b>含酒店接送</b>，例如 <a href="https://seesight-tours.com/tours/everglades-express-from-fort-lauderdale-with-airboat-ride" target="_blank" rel="noopener">Everglades Express</a>）</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5">（可选）12/29 自由日：Everglades 气垫船（<b>含酒店接送</b>，例如 <a href="https://seesight-tours.com/tours/everglades-express-from-fort-lauderdale-with-airboat-ride" target="_blank" rel="noopener">Everglades Express</a>）</label></li>
     <li><input type="checkbox" id="c6"><label for="c6">Uber app 里订 12/27 Dolphins 散场后的 <b>Uber Shuttle</b></label></li>
     <li><input type="checkbox" id="c8"><label for="c8">⚽ 12/29 上午 <b>Chase Stadium 球场参观</b>（<a href="https://www.intermiamicf.com/tickets/tours" target="_blank" rel="noopener">intermiamicf.com</a>）；12/26 的 Nu Stadium 商店不用预订</label></li>
     <li><input type="checkbox" id="c9"><label for="c9">🩰 12/28 15:00 Nutcracker!（<a href="https://www.browardcenter.org" target="_blank" rel="noopener">Broward Center</a> 或 Ticketmaster）</label></li>
     <li><input type="checkbox" id="c10"><label for="c10">（可选）12/27 18:00 Heat vs Hornets、12/22 Museum of Science 门票</label></li>
-    <li><input type="checkbox" id="c7"><label for="c7">Uber Reserve：12/22、12/26、12/29 去机场</label></li>
+    <li><input type="checkbox" id="c7"><label for="c7">Uber Reserve：12/22、12/26、12/30 去机场</label></li>
   </ul>
 </div>
 
@@ -761,6 +841,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 <p class="eyebrow">更新记录</p>
 <h2 id="changes">这次改了什么。</h2>
 <div class="card">
+  <h3 style="margin-top:0">12/06：机票已订</h3>
+  <ul>
+    <li>加上 5 段航班：12/22 American 3788；12/26 Frontier 1773 + 2272（Atlanta 转机）；12/30 Delta 1271 + 1257（Atlanta 转机）</li>
+    <li><b>回程从 12/29 改到 12/30</b>：Las Olas 改住 2 晚，12/29 变成 Fort Lauderdale 自由日，全程 8 晚</li>
+    <li>12/26 如果傍晚才到 MIA，Nu Stadium 挪到 12/28 上午</li>
+    <li>预订清单加了两项：量书包（Frontier 只免费带一件个人物品）、核对确认邮件</li>
+  </ul>
+</div>
+<p class="muted" style="margin:18px 0 6px">下面是更早的一次改动：</p>
+<div class="card">
   <svg viewBox="0 0 860 210" role="img" aria-label="新路线：12/22 STL 飞 Boston，12/26 Boston 飞 Miami，12/29 从 Fort Lauderdale 飞回 STL">
     <defs>
       <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e9822f"/></marker>
@@ -805,6 +895,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
 </footer>
 </div>
 
+<script>
+(function(){
+  var KEY = 'trip-plan-flight-times-v1', t = {};
+  try { t = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { t = {}; }
+  document.querySelectorAll('input[id^="ft-"]').forEach(function(i){
+    if (t[i.id]) i.value = t[i.id];
+    i.addEventListener('change', function(){ t[i.id] = i.value; try { localStorage.setItem(KEY, JSON.stringify(t)); } catch(e) {} });
+  });
+})();
+</script>
 <script>
 (function(){
   var boxes = document.querySelectorAll('.check input[type=checkbox]');
@@ -888,7 +988,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
     },
     fll: {
       view:[26.1300,-80.2100], zoom:11,
-      note:'<b>Fort Lauderdale：住 Las Olas Boulevard（绿色）。</b>晚上走路就能吃饭；去 Panthers 球馆约 25 分钟，12/29 去 FLL 机场约 15 分钟。<br>黄色的 downtown 以西一带晚上比较冷清，不要走路去；海滩白天很好，深夜别独自去。',
+      note:'<b>Fort Lauderdale：住 Las Olas Boulevard（绿色）。</b>晚上走路就能吃饭；去 Panthers 球馆约 25 分钟，12/30 去 FLL 机场约 15 分钟。<br>黄色的 downtown 以西一带晚上比较冷清，不要走路去；海滩白天很好，深夜别独自去。',
       zones:[
         {c:G, t:'推荐住：Las Olas Boulevard', p:[[26.1210,-80.1460],[26.1210,-80.1290],[26.1168,-80.1290],[26.1168,-80.1460]]},
         {c:G, t:'Fort Lauderdale Beach：白天', p:[[26.1400,-80.1060],[26.1400,-80.1020],[26.1050,-80.1030],[26.1050,-80.1070]]},
@@ -899,7 +999,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;back
         {s:'★', c:G, ll:[26.1194,-80.1365], n:'Riverside Hotel'},
         {s:'●', c:'#c8102e', ll:[26.1584,-80.3256], n:'Amerant Bank Arena（Panthers 12/28）', lab:'Panthers 球馆'},
         {s:'●', c:'#e9822f', ll:[26.1520,-80.3195], n:'Sawgrass Mills（看球前吃饭）'},
-        {s:'✈', c:'#e9822f', ll:[26.0726,-80.1527], n:'FLL 机场（12/29 回 STL）', lab:'FLL'},
+        {s:'✈', c:'#e9822f', ll:[26.0726,-80.1527], n:'FLL 机场（12/30 经 Atlanta 回 STL）', lab:'FLL'},
         {s:'⚽', c:'#f7b5cd', ll:[26.1932,-80.1610], n:'Chase Stadium（Inter Miami 老主场，12/29 上午球场参观）', lab:'Chase Stadium'}
       ]
     }
