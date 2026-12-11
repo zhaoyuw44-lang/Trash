@@ -12,6 +12,10 @@ require("./c2_concepts_revolution_design")(fake);
 require("./c3_mechanisms_praxis")(fake);
 require("./c4_culture_spirit_methods_data")(fake);
 require("./c5_meaning_appendix")(fake, REFS);
+require("./c6_imperfect_logic")(fake);
+require("./c7_images")(fake);
+const { Deck } = require("./lib");
+const ord = { specs }; Deck.prototype.order.call(ord); specs.length = 0; specs.push(...ord.specs);
 const idx = {}; specs.forEach((s, i) => s.id && (idx[s.id] = i + 1));
 const strip = (t) => String(t).replace(/§([\w-]+)§/g, (_, id) => idx[id]);
 
@@ -104,10 +108,25 @@ function chartSVG(s, name) {
   save(name, g);
 }
 
+function argmapSVG(s, name) {
+  const W = 1500, H = 560, n = s.cols.length, g = 50, tot = (s.colW || s.cols.map(() => 1)).reduce((a, b) => a + b, 0);
+  let g2 = head(W, H, s.title, "本文绘制的论证结构 · 可编辑SVG");
+  let x = 30;
+  s.cols.forEach((c, ci) => {
+    const w = ((W - 60 - g * (n - 1)) * (s.colW ? s.colW[ci] : 1)) / tot, col = c.color || COLS[ci % 5];
+    g2 += text(x, 82, c.h, 17, HEX[col], 0, "bold");
+    const m = c.items.length, top = 96, gg = 12, hh = (H - 60 - top - gg * (m - 1)) / m;
+    c.items.forEach((it, i) => { const y = top + i * (hh + gg); g2 += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="8" fill="#${TINT[col]}"/>` + text(x + 10, y + 24, it.h, 15, HEX[col], (w - 20) / 15, "bold") + text(x + 10, y + 50, it.t, 13, HEX.dk1, (w - 20) / 13); });
+    if (ci < n - 1) g2 += `<line x1="${x + w + 6}" y1="${(top + H - 60) / 2}" x2="${x + w + g - 6}" y2="${(top + H - 60) / 2}" stroke="#${HEX.dk2}" stroke-width="2.5" marker-end="url(#ar)"/>`;
+    x += w + g;
+  });
+  save(name, g2);
+}
 const pick = (pred) => specs.filter(pred);
 let fi = 0;
 const slug = (s) => String(++fi).padStart(2, "0") + "_" + strip(s.title).replace(/[：:？?，,、（）()“”"\s／/—–\-·]+/g, "_").replace(/_+$/, "").slice(0, 28) + ".svg";
 pick((s) => s.type === "storymap").forEach((s) => storySVG(s, slug(s)));
+pick((s) => s.type === "argmap").forEach((s) => argmapSVG(s, slug(s)));
 pick((s) => s.type === "flow").forEach((s) => flowSVG(s, slug(s)));
 pick((s) => s.type === "cycle").forEach((s) => cycleSVG(s, slug(s)));
 pick((s) => s.type === "ladder").forEach((s) => ladderSVG(s, slug(s)));

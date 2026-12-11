@@ -5,7 +5,7 @@ module.exports = (d) => {
     id: "cover", type: "cover", sectionTitle: S0,
     kicker: "研究型学术演示 · RESEARCH SEMINAR",
     title: "超越既定文明：人类社会的自我超越、文化革命与主动塑造命运的可能性",
-    subtitle: "以1966—1976年中国社会实践为案例：雄心、真实实践、代价与认识论价值\nBeyond Established Civilization: Human Self-transcendence, Cultural Revolution, National Spirit, and the Possibility of Consciously Shaping Humanity's Destiny",
+    subtitle: "以1966—1976年中国社会实践为案例：一场雄心、真实实践与沉重代价并存的不完美实践\nBeyond Established Civilization: Human Self-transcendence, Cultural Revolution, National Spirit, and the Possibility of Consciously Shaping Humanity's Destiny",
     meta: "核心命题作为待检验假设而非预设结论 · 每页标注知识状态与来源 · 原生可编辑图表 · 2026",
     notes: {
       goal: "让听众了解本次演讲的主题、研究对象与基本立场：我们研究的是一个需要检验的命题，而不是去证明一个预设结论。",

@@ -114,7 +114,20 @@ class Deck {
     return o;
   }
 
+  // 带 after 字段的页插入到目标页（及其已插入的后继页）之后
+  order() {
+    const base = this.specs.filter((s) => !s.after);
+    this.specs.filter((s) => s.after).forEach((s) => {
+      let k = base.findIndex((x) => x.id === s.after);
+      if (k < 0) throw new Error("after: unknown id " + s.after);
+      while (k + 1 < base.length && base[k + 1]._anchor === s.after) k++;
+      s._anchor = s.after;
+      base.splice(k + 1, 0, s);
+    });
+    this.specs = base;
+  }
   build() {
+    this.order();
     this.idx = {};
     this.specs.forEach((s, i) => { if (s.id) this.idx[s.id] = i + 1; });
     let curSection = null;
@@ -462,7 +475,7 @@ R.case = (d, slide, s) => {
     const x = MX + c * (cw + g), yy = y + r * (rowH + 0.06);
     const col = ["成果"].includes(k) ? "accent2" : ["局限"].includes(k) ? "accent1" : ["实证数据"].includes(k) ? "accent5" : "lt2";
     box(d, slide, x, yy, cw, rowH, col === "lt2" ? TINT.lt2 : TINT[col]);
-    T(d, slide, k, x + 0.08, yy, 1.05, rowH, { fontSize: 12.5, bold: true, color: col === "lt2" ? HEX.dk2 : HEX[col], valign: "middle", margin: 0 });
+    T(d, slide, k === "局限" ? "缺陷与代价" : k, x + 0.08, yy, 1.05, rowH, { fontSize: 12.5, bold: true, color: col === "lt2" ? HEX.dk2 : HEX[col], valign: "middle", margin: 0 });
     T(d, slide, s.f[k] || "—", x + 1.15, yy, cw - 1.23, rowH, { fit: [14, 9], color: HEX.dk1, valign: "middle", margin: 0.02 });
   }));
 };
@@ -504,6 +517,37 @@ R.image = (d, slide, s) => {
   const x = MX + iw + 0.3, w = 12.13 - iw - 0.3;
   const n = s.side.length, g = 0.2, hh = (6.8 - y - g * (n - 1)) / n;
   s.side.forEach((it, i) => card(d, slide, it, x, y + i * (hh + g), w, hh, { max: 15.5, min: 10, hSize: 15 }));
+};
+
+// 论证地图：若干列（前提→推理→结论），列间箭头
+R.argmap = (d, slide, s) => {
+  let y = lead(d, slide, s);
+  const cols = s.cols, n = cols.length, g = 0.45;
+  const ws = s.colW || cols.map(() => (12.13 - g * (n - 1)) / n);
+  let x = MX;
+  const yb = 6.8;
+  cols.forEach((c, ci) => {
+    const w = ws[ci], col = c.color || COLORS[ci % COLORS.length];
+    T(d, slide, c.h, x, y, w, 0.32, { fontSize: 13, bold: true, color: HEX[col], margin: 0 });
+    const m = c.items.length, gg = 0.14, top = y + 0.38, hh = (yb - top - gg * (m - 1)) / m;
+    c.items.forEach((it, i) => card(d, slide, Object.assign({ color: c.fill || "lt2" }, it), x, top + i * (hh + gg), w, hh, { max: it.max || s.max || 13.5, min: 9.5, hSize: 13.5 }));
+    if (ci < n - 1) arrow(d, slide, x + w + 0.06, (top + yb) / 2, x + w + g - 0.06, (top + yb) / 2, HEX.dk2, 2.25);
+    x += w + g;
+  });
+};
+
+// 画廊：2–3 张图像并排，下方为解读卡片
+R.gallery = (d, slide, s) => {
+  let y = lead(d, slide, s);
+  const ok = s.imgs.filter(hasImg);
+  if (ok.length) s.imgs = ok;
+  const n = s.imgs.length, g = 0.25, w = (12.13 - g * (n - 1)) / n;
+  const ih = s.below ? (s.imgH || 3.55) : 6.8 - y;
+  s.imgs.forEach((k, i) => drawImg(d, slide, k, MX + i * (w + g), y, w, ih));
+  if (s.below) {
+    const yb = y + ih + 0.12 + (s.capPad || 0), m = s.below.length, cw = (12.13 - g * (m - 1)) / m;
+    s.below.forEach((it, i) => card(d, slide, it, MX + i * (cw + g), yb, cw, 6.8 - yb, { max: 14, min: 10, hSize: 14 }));
+  }
 };
 
 // 阶梯（IRL 等）
@@ -649,5 +693,6 @@ function notesText(s) {
 
 let IMG = {};
 function setImg(m) { IMG = m; }
+function hasImg(k) { const im = IMG[k]; if (!im) return false; const f = path.join(__dirname, "..", "img", im.file); return fs.existsSync(f) && fs.statSync(f).size > 0; }
 
-module.exports = { Deck, THEME, HEX, TINT, STATUS, STAGES, STAGES_EN, setRefs, setImg, fit, estHeight, R, T, box, card, chip, arrow, MX, W, H };
+module.exports = { hasImg, IMGS: () => IMG, Deck, THEME, HEX, TINT, STATUS, STAGES, STAGES_EN, setRefs, setImg, fit, estHeight, R, T, box, card, chip, arrow, MX, W, H };
