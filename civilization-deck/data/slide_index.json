@@ -1,0 +1,824 @@
+[
+ {
+  "n": 1,
+  "id": "cover",
+  "type": "cover",
+  "title": "超越既定文明：人类社会的自我超越、文化革命与主动塑造命运的可能性"
+ },
+ {
+  "n": 2,
+  "id": "stance",
+  "type": "cards",
+  "title": "研究立场与学术诚信声明"
+ },
+ {
+  "n": 3,
+  "id": "legend",
+  "type": "cards",
+  "title": "如何阅读本演示：知识状态标签"
+ },
+ {
+  "n": 4,
+  "id": "storymap",
+  "type": "storymap",
+  "title": "章节故事地图：从问题到文明意义"
+ },
+ {
+  "n": 5,
+  "id": "hypo",
+  "type": "cards",
+  "title": "核心研究命题与可检验的子假设"
+ },
+ {
+  "n": 6,
+  "id": "dims",
+  "type": "cycle",
+  "title": "八个评价维度：彼此不可相互替代"
+ },
+ {
+  "n": 7,
+  "id": "toc",
+  "type": "table",
+  "title": "章节与页码索引"
+ },
+ {
+  "n": 8,
+  "id": "ch1",
+  "type": "section",
+  "title": "人类社会自我超越的历史"
+ },
+ {
+  "n": 9,
+  "id": null,
+  "type": "timeline",
+  "title": "长时段：人类社会自我改造的里程碑"
+ },
+ {
+  "n": 10,
+  "id": null,
+  "type": "evolve",
+  "title": "演化链：每次变革解决了什么、留下了什么"
+ },
+ {
+  "n": 11,
+  "id": null,
+  "type": "table",
+  "title": "前人实践比较：从空想社会主义到改革开放"
+ },
+ {
+  "n": 12,
+  "id": null,
+  "type": "timeline",
+  "title": "中国近代：从救亡到革命"
+ },
+ {
+  "n": 13,
+  "id": "pre66",
+  "type": "cards",
+  "title": "1949—1966：社会主义建设的成就与危机"
+ },
+ {
+  "n": 14,
+  "id": "phases",
+  "type": "timeline",
+  "title": "1966—1976年表：十年并非单一阶段"
+ },
+ {
+  "n": 15,
+  "id": "whyCR",
+  "type": "cards",
+  "title": "为什么在社会主义制度基本建立之后发生？"
+ },
+ {
+  "n": 16,
+  "id": null,
+  "type": "cards",
+  "title": "1977年以后：转向与历史评价"
+ },
+ {
+  "n": 17,
+  "id": "ch2",
+  "type": "section",
+  "title": "基础理论与概念"
+ },
+ {
+  "n": 18,
+  "id": null,
+  "type": "cycle",
+  "title": "概念地图：八组概念围绕“人的解放”"
+ },
+ {
+  "n": 19,
+  "id": "concept1",
+  "type": "concepts",
+  "title": "概念（1）：主体性与解放"
+ },
+ {
+  "n": 20,
+  "id": "concept2",
+  "type": "concepts",
+  "title": "概念（2）：生产、关系与异化"
+ },
+ {
+  "n": 21,
+  "id": "concept3",
+  "type": "concepts",
+  "title": "概念（3）：阶级、分工与支配"
+ },
+ {
+  "n": 22,
+  "id": "concept4",
+  "type": "concepts",
+  "title": "概念（4）：再生产、文化与价值"
+ },
+ {
+  "n": 23,
+  "id": "concept5",
+  "type": "concepts",
+  "title": "概念（5）：国际主义、实践与继续革命"
+ },
+ {
+  "n": 24,
+  "id": "concept6",
+  "type": "concepts",
+  "title": "概念（6）：可塑性、演化与自反性"
+ },
+ {
+  "n": 25,
+  "id": null,
+  "type": "table",
+  "title": "区分：已有学术理论 vs. 本文提出的分析工具"
+ },
+ {
+  "n": 26,
+  "id": "ch3",
+  "type": "section",
+  "title": "革命哲学与革命自反性"
+ },
+ {
+  "n": 27,
+  "id": "revdef",
+  "type": "cards",
+  "title": "什么是革命？四组基本区分"
+ },
+ {
+  "n": 28,
+  "id": null,
+  "type": "flow",
+  "title": "革命的六个层次：从政权到自反性"
+ },
+ {
+  "n": 29,
+  "id": "newclass",
+  "type": "cards",
+  "title": "为什么公有制不自动消除支配？"
+ },
+ {
+  "n": 30,
+  "id": "threepairs",
+  "type": "table",
+  "title": "三组关键区分：动员≠自治，集体意志≠自主，革命≠纠错"
+ },
+ {
+  "n": 31,
+  "id": "reflex",
+  "type": "cards",
+  "title": "革命自反性的悖论：谁来批判批判者？"
+ },
+ {
+  "n": 32,
+  "id": "gap",
+  "type": "cards",
+  "title": "雄心与能力之间的距离"
+ },
+ {
+  "n": 33,
+  "id": "ch4",
+  "type": "section",
+  "title": "实践目标与制度设计逻辑"
+ },
+ {
+  "n": 34,
+  "id": null,
+  "type": "table",
+  "title": "十个改造对象：核心问题与实际结果概览"
+ },
+ {
+  "n": 35,
+  "id": null,
+  "type": "table",
+  "title": "设计逻辑（1）：阶级关系与生产关系"
+ },
+ {
+  "n": 36,
+  "id": null,
+  "type": "table",
+  "title": "设计逻辑（2）：官僚体系与教育制度"
+ },
+ {
+  "n": 37,
+  "id": null,
+  "type": "table",
+  "title": "设计逻辑（3）：医疗制度与城乡关系"
+ },
+ {
+  "n": 38,
+  "id": null,
+  "type": "table",
+  "title": "设计逻辑（4）：文化生产与人的思想"
+ },
+ {
+  "n": 39,
+  "id": null,
+  "type": "table",
+  "title": "设计逻辑（5）：民族精神与革命本身"
+ },
+ {
+  "n": 40,
+  "id": "ch5",
+  "type": "section",
+  "title": "机制分析与“为什么”页"
+ },
+ {
+  "n": 41,
+  "id": "system",
+  "type": "cycle",
+  "title": "复杂社会系统视角：六个相互作用的子系统"
+ },
+ {
+  "n": 42,
+  "id": null,
+  "type": "flow",
+  "title": "社会机制：结构如何通过行为再生产或改变自身"
+ },
+ {
+  "n": 43,
+  "id": "why1",
+  "type": "why",
+  "title": "为什么？——社会机制的七问"
+ },
+ {
+  "n": 44,
+  "id": "culturemech",
+  "type": "flow",
+  "title": "文化机制：价值如何通过认可与激励再生产社会关系"
+ },
+ {
+  "n": 45,
+  "id": "why2",
+  "type": "why",
+  "title": "为什么？——文化机制的七问"
+ },
+ {
+  "n": 46,
+  "id": null,
+  "type": "flow",
+  "title": "民族精神机制：从共同经历到集体创造能力"
+ },
+ {
+  "n": 47,
+  "id": "why3",
+  "type": "why",
+  "title": "为什么？——民族精神机制的七问"
+ },
+ {
+  "n": 48,
+  "id": null,
+  "type": "flow",
+  "title": "革命机制：制度—矛盾—反思—重组—新矛盾"
+ },
+ {
+  "n": 49,
+  "id": "why4",
+  "type": "why",
+  "title": "为什么？——革命机制的七问"
+ },
+ {
+  "n": 50,
+  "id": null,
+  "type": "flow",
+  "title": "文明自我超越机制：认识—想象—实践—反馈—纠错"
+ },
+ {
+  "n": 51,
+  "id": "why5",
+  "type": "why",
+  "title": "为什么？——文明自我超越机制的七问"
+ },
+ {
+  "n": 52,
+  "id": null,
+  "type": "table",
+  "title": "五个机制的知识状态汇总"
+ },
+ {
+  "n": 53,
+  "id": "ch6",
+  "type": "section",
+  "title": "真实社会实践"
+ },
+ {
+  "n": 54,
+  "id": "spectrum",
+  "type": "spectrum",
+  "title": "参与的光谱：自愿、组织动员与强制"
+ },
+ {
+  "n": 55,
+  "id": null,
+  "type": "table",
+  "title": "案例总览：起点、规模、参与性质与对应页码"
+ },
+ {
+  "n": 56,
+  "id": "c_work",
+  "type": "case",
+  "title": "案例：工人参加管理与干部参加劳动"
+ },
+ {
+  "n": 57,
+  "id": "c_mass",
+  "type": "case",
+  "title": "案例：群众政治组织与群众监督"
+ },
+ {
+  "n": 58,
+  "id": "c_shc",
+  "type": "case",
+  "title": "案例：上海人民公社与革命委员会"
+ },
+ {
+  "n": 59,
+  "id": "img_sh",
+  "type": "image",
+  "title": "档案图像：1967年上海造反派游行"
+ },
+ {
+  "n": 60,
+  "id": "c_edu",
+  "type": "case",
+  "title": "案例：农村教育扩张"
+ },
+ {
+  "n": 61,
+  "id": "c_wps",
+  "type": "case",
+  "title": "案例：工农兵学员制度与高等教育中断"
+ },
+ {
+  "n": 62,
+  "id": "bf",
+  "type": "case",
+  "title": "案例：赤脚医生与农村合作医疗"
+ },
+ {
+  "n": 63,
+  "id": "img_bf",
+  "type": "image",
+  "title": "档案图像：赤脚医生与农村医疗"
+ },
+ {
+  "n": 64,
+  "id": "c_sdy",
+  "type": "case",
+  "title": "案例：上山下乡与城乡知识流动"
+ },
+ {
+  "n": 65,
+  "id": "c_art",
+  "type": "case",
+  "title": "案例：群众文艺创作与农村电影放映"
+ },
+ {
+  "n": 66,
+  "id": "c_women",
+  "type": "case",
+  "title": "案例：妇女劳动与社会地位"
+ },
+ {
+  "n": 67,
+  "id": "c_coll",
+  "type": "case",
+  "title": "案例：集体主义与公共服务（农田水利等）"
+ },
+ {
+  "n": 68,
+  "id": "img_rfc",
+  "type": "image",
+  "title": "图像：红旗渠（今貌）"
+ },
+ {
+  "n": 69,
+  "id": "c_sci",
+  "type": "case",
+  "title": "案例：自力更生与科技创新"
+ },
+ {
+  "n": 70,
+  "id": "img_dfh",
+  "type": "image",
+  "title": "档案图像：东方红一号卫星测试（1970）"
+ },
+ {
+  "n": 71,
+  "id": "c_taz",
+  "type": "case",
+  "title": "案例：国际主义与坦赞铁路"
+ },
+ {
+  "n": 72,
+  "id": "img_taz",
+  "type": "image",
+  "title": "图像：坦赞铁路沿线的道口标志（2012）"
+ },
+ {
+  "n": 73,
+  "id": "ch7",
+  "type": "section",
+  "title": "文化革命与精神世界"
+ },
+ {
+  "n": 74,
+  "id": null,
+  "type": "cards",
+  "title": "八个文化问题：初步回答与证据强度"
+ },
+ {
+  "n": 75,
+  "id": "c_yb",
+  "type": "case",
+  "title": "案例：革命样板戏"
+ },
+ {
+  "n": 76,
+  "id": "img_poster",
+  "type": "image",
+  "title": "档案图像：文化大革命时期的宣传画"
+ },
+ {
+  "n": 77,
+  "id": null,
+  "type": "cards",
+  "title": "女性英雄形象：解放、去性别化与新的规训"
+ },
+ {
+  "n": 78,
+  "id": null,
+  "type": "table",
+  "title": "文化普及 vs. 文化多样性：两个不同的指标"
+ },
+ {
+  "n": 79,
+  "id": "img_psj",
+  "type": "image",
+  "title": "文化遗产：破坏与保护并存"
+ },
+ {
+  "n": 80,
+  "id": null,
+  "type": "cards",
+  "title": "审查、思想多样性与不同群体的文化经历"
+ },
+ {
+  "n": 81,
+  "id": "ch8",
+  "type": "section",
+  "title": "民族精神与文明自主性"
+ },
+ {
+  "n": 82,
+  "id": null,
+  "type": "table",
+  "title": "五个时期的精神与价值体系比较"
+ },
+ {
+  "n": 83,
+  "id": null,
+  "type": "flow",
+  "title": "四层区分：倡导的价值 ≠ 真实的认同"
+ },
+ {
+  "n": 84,
+  "id": null,
+  "type": "cards",
+  "title": "案例：精神、制度与资源如何共同作用"
+ },
+ {
+  "n": 85,
+  "id": "essential",
+  "type": "cards",
+  "title": "避免本质化：民族精神的边界与张力"
+ },
+ {
+  "n": 86,
+  "id": "ch9",
+  "type": "section",
+  "title": "实施过程、研究方法与伦理风险"
+ },
+ {
+  "n": 87,
+  "id": null,
+  "type": "cards",
+  "title": "从自然科学到社会科学：合成、表征与安全的类比"
+ },
+ {
+  "n": 88,
+  "id": "methods1",
+  "type": "table",
+  "title": "研究方法（1）：能回答什么，不能回答什么"
+ },
+ {
+  "n": 89,
+  "id": "methods2",
+  "type": "table",
+  "title": "研究方法（2）：定量与因果方法"
+ },
+ {
+  "n": 90,
+  "id": "ethics",
+  "type": "cards",
+  "title": "伦理维度：社会实践不可回避的六个问题"
+ },
+ {
+  "n": 91,
+  "id": "costs",
+  "type": "stats",
+  "title": "历史代价：人身伤亡与迫害的规模估计"
+ },
+ {
+  "n": 92,
+  "id": "ch10",
+  "type": "section",
+  "title": "实证数据与定量分析"
+ },
+ {
+  "n": 93,
+  "id": null,
+  "type": "cards",
+  "title": "数据使用规范：每一项数据必须回答的八个问题"
+ },
+ {
+  "n": 94,
+  "id": null,
+  "type": "chart",
+  "title": "经济：GDP实际增长率剧烈波动（1966—1978）"
+ },
+ {
+  "n": 95,
+  "id": "edu1",
+  "type": "chart",
+  "title": "教育（1）：基础教育在校生大幅扩张"
+ },
+ {
+  "n": 96,
+  "id": null,
+  "type": "chart",
+  "title": "教育（2）：高等教育的中断与断层"
+ },
+ {
+  "n": 97,
+  "id": "health",
+  "type": "stats",
+  "title": "健康：农村初级卫生的扩张及其制度依赖"
+ },
+ {
+  "n": 98,
+  "id": null,
+  "type": "stats",
+  "title": "人口流动与教育中断：一代人的轨迹"
+ },
+ {
+  "n": 99,
+  "id": "longrun",
+  "type": "table",
+  "title": "长期影响：主要实证研究汇总"
+ },
+ {
+  "n": 100,
+  "id": "causal",
+  "type": "cards",
+  "title": "相关 ≠ 因果：同期成果的四个归因陷阱"
+ },
+ {
+  "n": 101,
+  "id": "si",
+  "type": "cards",
+  "title": "关于“论文插图与补充材料（SI）”的说明"
+ },
+ {
+  "n": 102,
+  "id": "ch11",
+  "type": "section",
+  "title": "常见误解与纠正"
+ },
+ {
+  "n": 103,
+  "id": "mis1",
+  "type": "cards",
+  "title": "误解（1）：范围与归因"
+ },
+ {
+  "n": 104,
+  "id": "mis2",
+  "type": "cards",
+  "title": "误解（2）：概念混淆"
+ },
+ {
+  "n": 105,
+  "id": "mis3",
+  "type": "cards",
+  "title": "误解（3）：价值判断"
+ },
+ {
+  "n": 106,
+  "id": "ch12",
+  "type": "section",
+  "title": "历史独特性"
+ },
+ {
+  "n": 107,
+  "id": null,
+  "type": "cards",
+  "title": "四类独特性：用可检验的分类替代绝对判断"
+ },
+ {
+  "n": 108,
+  "id": null,
+  "type": "table",
+  "title": "十个独特性特征的检验（1–5）"
+ },
+ {
+  "n": 109,
+  "id": null,
+  "type": "table",
+  "title": "十个独特性特征的检验（6–10）"
+ },
+ {
+  "n": 110,
+  "id": "uniqconc",
+  "type": "cards",
+  "title": "独特性结论：“组合独特性”而非“史无前例”"
+ },
+ {
+  "n": 111,
+  "id": "ch13",
+  "type": "section",
+  "title": "跨文明比较、制度成熟度与人类雄心"
+ },
+ {
+  "n": 112,
+  "id": null,
+  "type": "table",
+  "title": "比较矩阵A：中国文明内部的纵向比较"
+ },
+ {
+  "n": 113,
+  "id": null,
+  "type": "table",
+  "title": "比较矩阵B：与其他革命实践的比较"
+ },
+ {
+  "n": 114,
+  "id": null,
+  "type": "table",
+  "title": "比较矩阵C：与现代制度模式的比较"
+ },
+ {
+  "n": 115,
+  "id": "irl",
+  "type": "ladder",
+  "title": "制度成熟度框架（IRL）：借鉴TRL的研究工具"
+ },
+ {
+  "n": 116,
+  "id": "irl2",
+  "type": "table",
+  "title": "IRL编码示例：八项制度实验的实施阶段"
+ },
+ {
+  "n": 117,
+  "id": null,
+  "type": "flow",
+  "title": "人类超越行为谱系：从自然限制到社会关系"
+ },
+ {
+  "n": 118,
+  "id": "epistemic",
+  "type": "cards",
+  "title": "探索未知社会可能性的价值与伦理边界"
+ },
+ {
+  "n": 119,
+  "id": "fourcap",
+  "type": "cycle",
+  "title": "四能力模型：一个文明能否同时创造、实践、反馈与纠错？"
+ },
+ {
+  "n": 120,
+  "id": "ch16",
+  "type": "section",
+  "title": "尚未解决的问题与结论"
+ },
+ {
+  "n": 121,
+  "id": null,
+  "type": "table",
+  "title": "十二个开放问题：已知与未知"
+ },
+ {
+  "n": 122,
+  "id": null,
+  "type": "cards",
+  "title": "AI、自动化与未来生产力：旧问题的新形式"
+ },
+ {
+  "n": 123,
+  "id": "verdict",
+  "type": "cards",
+  "title": "对核心命题的检验结论（有条件的判断）"
+ },
+ {
+  "n": 124,
+  "id": null,
+  "type": "closing",
+  "title": "人类能否超越自身创造的社会关系、文化秩序与制度结构，从历史的被动产物转变为自身文明的主动创造者？"
+ },
+ {
+  "n": 125,
+  "id": "appx",
+  "type": "section",
+  "title": "术语表 · 测验 · 参考文献 · 证据附录"
+ },
+ {
+  "n": 126,
+  "id": null,
+  "type": "table",
+  "title": "术语表（1）"
+ },
+ {
+  "n": 127,
+  "id": null,
+  "type": "table",
+  "title": "术语表（2）"
+ },
+ {
+  "n": 128,
+  "id": null,
+  "type": "table",
+  "title": "术语表（3）"
+ },
+ {
+  "n": 129,
+  "id": null,
+  "type": "quiz",
+  "title": "测验（1）：基础概念与历史事实"
+ },
+ {
+  "n": 130,
+  "id": null,
+  "type": "quiz",
+  "title": "测验（2）：数据、机制与因果"
+ },
+ {
+  "n": 131,
+  "id": null,
+  "type": "quiz",
+  "title": "测验（3）：比较、批判与文明哲学"
+ },
+ {
+  "n": 132,
+  "id": null,
+  "type": "refs",
+  "title": "参考文献（1/4）"
+ },
+ {
+  "n": 133,
+  "id": null,
+  "type": "refs",
+  "title": "参考文献（2/4）"
+ },
+ {
+  "n": 134,
+  "id": null,
+  "type": "refs",
+  "title": "参考文献（3/4）"
+ },
+ {
+  "n": 135,
+  "id": null,
+  "type": "refs",
+  "title": "参考文献（4/4）"
+ },
+ {
+  "n": 136,
+  "id": "evidence",
+  "type": "table",
+  "title": "证据附录：关键数据的来源、口径与核验状态"
+ },
+ {
+  "n": 137,
+  "id": null,
+  "type": "table",
+  "title": "图像出处清单与档案资源指南"
+ }
+]

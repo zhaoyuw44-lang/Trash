@@ -1,0 +1,9 @@
+# 小学与普通中学在校学生数（万人）
+# 单位: 万人
+# 来源: 教育部计划财务局编（1984）《中国教育成就：统计资料 1949–1983》。北京：人民教育出版社。[本deck引用数值须与原表逐项核对] | Deng, Z. & Treiman, D. J. (1997). The Impact of the Cultural Revolution on Trends in Educational Attainment in the People's Republic of China. American Journal of Sociology, 103(2), 391–428. DOI 待核验。 | Pepper, S. (1996). Radicalism and Education Reform in 20th-Century China. Cambridge: Cambridge University Press.
+# 核验状态: 见 evidence_appendix.md
+label,小学,普通中学
+1965,11620.9,933.8
+1970,10528,2641.9
+1976,15005.5,5836.5
+1978,14624,6548.3
